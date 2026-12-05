@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import OrderInfoModal from "@/components/OrderInfoModal";
+import PendingOrderRecovery from "@/components/checkout/PendingOrderRecovery";
 import { useLocale } from "next-intl";
 
 export default function OrderInfoModalWrapper() {
@@ -24,7 +25,7 @@ export default function OrderInfoModalWrapper() {
   };
 
   if (!orderId || !showModal) {
-    return null;
+    return <PendingOrderRecovery />;
   }
 
   return <OrderInfoModal orderId={orderId} onClose={handleClose} />;

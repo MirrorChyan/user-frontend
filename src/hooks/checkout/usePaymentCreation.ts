@@ -97,7 +97,7 @@ export function usePaymentCreation({
     );
     setLoading(false);
 
-    if (!result || result.response.code !== 0) {
+    if (!result || result.response.code !== 0 || !result.response.data?.custom_order_id) {
       addToast({
         color: "warning",
         description: t("createOrderError"),
@@ -107,7 +107,7 @@ export function usePaymentCreation({
 
     return {
       success: true,
-      data: result.response.data as CreateOrderType,
+      data: result.response.data,
       payOnNewPage: result.payOnNewPage,
     };
   }, [planInfo, paymentMethod, canTryH5, renewCdk, t]);

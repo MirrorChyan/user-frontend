@@ -18,6 +18,7 @@ import PaymentMethodSelector from "@/components/checkout/PaymentMethodSelector";
 import PaymentButton from "@/components/checkout/PaymentButton";
 import SecurityFooter from "@/components/checkout/SecurityFooter";
 import PaymentModalsContainer from "@/components/checkout/PaymentModalsContainer";
+import PendingOrderRecovery from "@/components/checkout/PendingOrderRecovery";
 import InAppBrowserWarningModal from "@/components/checkout/InAppBrowserWarningModal";
 import Spinner from "@/components/checkout/Spinner";
 import { usePlanInfo } from "@/hooks/checkout/usePlanInfo";
@@ -26,6 +27,7 @@ import { useOrderPolling } from "@/hooks/checkout/useOrderPolling";
 import { usePaymentCreation } from "@/hooks/checkout/usePaymentCreation";
 import { ApiPaymentMethod, getDefaultPaymentMethod, PaymentMethod } from "@/lib/utils/payment";
 import { track } from "@/lib/analytics";
+import { rememberPendingOrder, type PendingOrder } from "@/lib/utils/pendingOrders";
 
 export interface CheckoutProps {
   planId: Array<string>;
@@ -58,7 +60,8 @@ export default function Checkout(params: CheckoutProps) {
   const [showModal, setShowModal] = useState<ShowedType>("none");
   const [paymentUrl, setPaymentUrl] = useState<string>("");
   const [paymentHtml, setPaymentHtml] = useState<string>("");
-  const [customOrderId, setCustomOrderId] = useState<string>();
+  const [pendingOrder, setPendingOrder] = useState<PendingOrder>();
+  const customOrderId = pendingOrder?.customOrderId;
   const [renewCdk, setRenewCdk] = useState("");
   const [showInAppWarning, setShowInAppWarning] = useState(false);
   const [payOnNewPage, setPayOnNewPage] = useState(false);
@@ -71,7 +74,7 @@ export default function Checkout(params: CheckoutProps) {
   const paymentMethod: PaymentMethod =
     selectedPaymentMethod ?? (planInfo ? getDefaultPaymentMethod(planInfo) : "alipay");
   const priceInfo = usePriceCalculation({ planInfo, rate: params.rate });
-  const { orderInfo, isPolling } = useOrderPolling({ customOrderId, renewCdk });
+  const { orderInfo, isPolling } = useOrderPolling(pendingOrder);
 
   const reportedPaidOrder = useRef<string>(undefined);
   useEffect(() => {
@@ -97,6 +100,12 @@ export default function Checkout(params: CheckoutProps) {
     renewCdk,
   });
 
+  const startOrder = (customOrderId: string) => {
+    const order = { customOrderId, isRenewal: renewCdk.length > 0 };
+    rememberPendingOrder(order);
+    setPendingOrder(order);
+  };
+
   // 爱发电支付处理
   const handleAfdianPayment = () => {
     if (!planInfo) return;
@@ -109,12 +118,12 @@ export default function Checkout(params: CheckoutProps) {
       base +
       `&plan_id=${planId}&sku=%5B%7B%22sku_id%22%3A%22${skuId}%22%2C%22count%22%3A1%7D%5D&viokrz_ex=0&custom_order_id=${customOrderId}`;
     // 填了续费 CDK 时前面有 await 校验，弹窗可能被拦截，等待弹窗里保留支付链接兜底
+    startOrder(customOrderId);
     window.open(url, "_blank");
 
     setPaymentUrl(url);
     setPaymentHtml("");
     setShowModal(paymentMethod);
-    setCustomOrderId(customOrderId);
     reportOrderCreate();
   };
 
@@ -144,6 +153,7 @@ export default function Checkout(params: CheckoutProps) {
     reportOrderCreate();
 
     const orderInfo = result.data;
+    startOrder(orderInfo.custom_order_id);
     setPayOnNewPage(result.payOnNewPage ?? false);
 
     // 如果是移动端H5支付且有支付链接，自动打开
@@ -156,14 +166,13 @@ export default function Checkout(params: CheckoutProps) {
     setPaymentUrl(orderInfo.pay_url || "");
     setPaymentHtml(orderInfo.pay_url ? "" : orderInfo.html || "");
 
-    setCustomOrderId(orderInfo.custom_order_id);
     setShowModal(paymentMethod);
   };
 
-  // 用户关闭支付弹窗即取消本次支付：停止轮询并清空支付信息，回到结账表单
+  // 关闭弹窗只停止当前轮询，第三方支付仍可能完成。
   const handleCloseModal = () => {
     setShowModal("none");
-    setCustomOrderId(undefined);
+    setPendingOrder(undefined);
     // 表单支付弹窗按 paymentHtml 是否为空决定显示，需要一并清空
     setPaymentUrl("");
     setPaymentHtml("");
@@ -175,7 +184,12 @@ export default function Checkout(params: CheckoutProps) {
 
   // 参数校验
   if (params.planId.length !== 1 || hasError) {
-    return <NoOrder />;
+    return (
+      <>
+        <NoOrder />
+        <PendingOrderRecovery />
+      </>
+    );
   }
 
   return (
@@ -240,6 +254,7 @@ export default function Checkout(params: CheckoutProps) {
           </div>
         )}
 
+        {!pendingOrder && !paymentLoading && <PendingOrderRecovery />}
         {/* 支付弹窗 */}
         <PaymentModalsContainer
           showModal={showModal}

@@ -63,6 +63,7 @@ export default function Checkout(params: CheckoutProps) {
   const [pendingOrder, setPendingOrder] = useState<PendingOrder>();
   const customOrderId = pendingOrder?.customOrderId;
   const [renewCdk, setRenewCdk] = useState("");
+  const [validatingPayment, setValidatingPayment] = useState(false);
   const [showInAppWarning, setShowInAppWarning] = useState(false);
   const [payOnNewPage, setPayOnNewPage] = useState(false);
   const isMobile = isMobileDevice();
@@ -130,9 +131,11 @@ export default function Checkout(params: CheckoutProps) {
   // 支付处理
   const handlePayment = async () => {
     // 验证续费CDK
-    const isValidCdk = await renewalCdkInputRef.current?.validate();
-    if (isValidCdk === false) {
-      return;
+    setValidatingPayment(true);
+    try {
+      if ((await renewalCdkInputRef.current?.validate()) === false) return;
+    } finally {
+      setValidatingPayment(false);
     }
 
     // 在移动端的 App 内浏览器中使用支付宝时，弹出警告提示
@@ -247,14 +250,19 @@ export default function Checkout(params: CheckoutProps) {
               )}
 
               <div className={styles.paymentAction}>
-                <PaymentButton onClick={handlePayment} loading={paymentLoading} />
+                <PaymentButton
+                  onClick={handlePayment}
+                  loading={validatingPayment || paymentLoading}
+                />
                 <SecurityFooter />
               </div>
             </div>
           </div>
         )}
 
-        {!pendingOrder && !paymentLoading && <PendingOrderRecovery />}
+        {!pendingOrder && !validatingPayment && !paymentLoading && !showInAppWarning && (
+          <PendingOrderRecovery />
+        )}
         {/* 支付弹窗 */}
         <PaymentModalsContainer
           showModal={showModal}

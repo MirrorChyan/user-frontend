@@ -1,4 +1,8 @@
-import { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
+import type { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
+
+export function isAlipayOrderId(value: unknown): value is string {
+  return typeof value === "string" && /^ALN[a-zA-Z0-9]{29}$/.test(value);
+}
 
 export type PaymentMethod = "alipay" | "wechatPay" | "afdian";
 

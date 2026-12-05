@@ -22,7 +22,13 @@ export default function CdkDisplay({
       cancelAnimationFrame(frame);
       if (document.visibilityState !== "visible") return;
       frame = requestAnimationFrame(() => {
-        if (document.visibilityState === "visible") forgetPendingOrder(customOrderId);
+        if (document.visibilityState !== "visible") return;
+        forgetPendingOrder(customOrderId);
+        const url = new URL(window.location.href);
+        if (url.searchParams.get("payment_order") === customOrderId) {
+          url.searchParams.delete("payment_order");
+          window.history.replaceState(window.history.state, "", url);
+        }
       });
     };
     onVisible();

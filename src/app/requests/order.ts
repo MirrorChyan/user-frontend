@@ -10,9 +10,10 @@ export interface PaidOrder {
 
 export async function queryPaidOrder(
   order: PendingOrder,
-  signal: AbortSignal
+  signal: AbortSignal,
+  queryKey: "custom_order_id" | "order_id" = "custom_order_id"
 ): Promise<PaidOrder | null> {
-  const params = new URLSearchParams({ custom_order_id: order.customOrderId });
+  const params = new URLSearchParams({ [queryKey]: order.customOrderId });
   const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${params}`, {
     cache: "no-store",
     signal,

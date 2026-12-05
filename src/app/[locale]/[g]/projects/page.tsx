@@ -16,18 +16,20 @@ import { groupOf } from "@/lib/group";
 import ProjectsA from "@/components/design-a/ProjectsA";
 import { LanguageToolbar } from "@/components/LanguageSwitcher";
 import { DEPENDENCIES_TYPE_ID, GAME_TOOLS_TYPE_ID, listedProjects } from "@/lib/utils/project";
+import { isAlipayOrderId } from "@/lib/utils/payment";
 
 export default async function ProjectsPage({
   searchParams,
   params,
 }: {
-  searchParams: Promise<{ source?: string }>;
+  searchParams: Promise<{ source?: string; payment_order?: string }>;
   params: Promise<{ g: string }>;
 }) {
   const t = await getTranslations("GetStart");
   const p = await getTranslations("Projects");
   const projects = await getProjects();
-  const { source } = await searchParams;
+  const { source, payment_order } = await searchParams;
+  const returnedOrderId = isAlipayOrderId(payment_order) ? payment_order : undefined;
 
   const mainProjects = projects.filter(project => project.type_id === GAME_TOOLS_TYPE_ID);
   const dependenciesProjects = projects.filter(project => project.type_id === DEPENDENCIES_TYPE_ID);
@@ -38,7 +40,7 @@ export default async function ProjectsPage({
         <SourceTracker source={source} />
         <Exposure slot={Slot.PageGroup} />
         <Suspense fallback={null}>
-          <OrderInfoModalWrapper />
+          <OrderInfoModalWrapper returnedOrderId={returnedOrderId} />
           <DownloadModalWrapper />
         </Suspense>
         <ProjectsA projects={listedProjects(projects)} />
@@ -51,7 +53,7 @@ export default async function ProjectsPage({
       <SourceTracker source={source} />
       <Exposure slot={Slot.PageGroup} />
       <Suspense fallback={null}>
-        <OrderInfoModalWrapper />
+        <OrderInfoModalWrapper returnedOrderId={returnedOrderId} />
         <DownloadModalWrapper />
       </Suspense>
       <LanguageToolbar />

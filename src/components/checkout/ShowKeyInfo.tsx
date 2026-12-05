@@ -1,12 +1,12 @@
 import styles from "@/components/design-a/flow.module.css";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { CheckCircle, Gift, Layers, MessageCircle, TrendingUp } from "lucide-react";
-import { OrderInfoType } from "@/components/checkout/QRCodePayModal";
+import type { PaidOrder } from "@/app/requests/order";
+import CdkDisplay from "./CdkDisplay";
 import { addToast } from "@heroui/toast";
 import { getGroupUrl } from "@/lib/utils/constant";
 import { useState } from "react";
 import { DAY_MS, formatExpiry } from "@/lib/utils/date";
-import { copyText } from "@/lib/utils/clipboard";
 
 // 先展示少一天的到期时间，抽取额外天数后再加回来；
 // relativeDays 为抽取前的剩余天数，抽取后展示为 relativeDays + extraDays
@@ -58,31 +58,17 @@ async function fireConfetti() {
   frame();
 }
 
-export default function ShowKeyInfo(props: { info?: OrderInfoType }) {
+export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
   const t = useTranslations("ShowKey");
   const locale = useLocale();
   const format = useFormatter();
-  const info = props.info;
   const [showConfetti, setShowConfetti] = useState(false);
   const [extraDays, setExtraDays] = useState(0);
   const randomDays = 1;
 
   // 到期时间和剩余天数只在首次渲染时计算
-  const [{ initialExpiredTime, relativeDays }] = useState(() => getInitialExpiry(info?.expired_at));
+  const [{ initialExpiredTime, relativeDays }] = useState(() => getInitialExpiry(info.expired_at));
   const expiredTime = initialExpiredTime + extraDays * DAY_MS;
-
-  if (!info) {
-    return <></>;
-  }
-
-  const copyToClipboard = async () => {
-    if (!info.cdk) return;
-    const copied = await copyText(info.cdk);
-    addToast({
-      color: copied ? "success" : "danger",
-      description: copied ? t("copySuccess") : t("copyFailed"),
-    });
-  };
 
   const handleJoinQQGroup = async () => {
     window.open(await getGroupUrl(), "_blank");
@@ -115,15 +101,7 @@ export default function ShowKeyInfo(props: { info?: OrderInfoType }) {
         <h4 className="mb-4 text-xl font-semibold text-gray-900 dark:text-white">
           {info.is_renewal ? t("renewalSuccess") : t("thanksForBuying")}
         </h4>
-        <p className="mb-2 text-base text-gray-600 dark:text-gray-300">{t("yourKey")}</p>
-        <div className={styles.keyBox} onClick={copyToClipboard}>
-          <span className="cursor-pointer font-mono text-indigo-600 select-all dark:text-indigo-400">
-            {info.cdk}
-          </span>
-          <button className="ml-2 text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400">
-            {t("copy")}
-          </button>
-        </div>
+        <CdkDisplay cdk={info.cdk} customOrderId={info.customOrderId} />
         {info.expired_at && (
           <div className="mb-4">
             {showConfetti ? (

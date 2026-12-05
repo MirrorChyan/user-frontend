@@ -6,17 +6,13 @@ import ShowKeyInfo from "@/components/checkout/ShowKeyInfo";
 import { Loader2 } from "lucide-react";
 import QQGroupLink from "@/components/QQGroupLink";
 import HtmlFormPayPage from "@/components/checkout/HtmlFormPayPage";
-
-export interface OrderInfoType {
-  cdk?: string;
-  expired_at?: string;
-}
+import type { PaidOrder } from "@/app/requests/order";
 
 export interface HtmlFormPayModalProps {
   open: boolean;
   paymentHtml?: string;
   paymentType: string;
-  orderInfo?: OrderInfoType;
+  orderInfo?: PaidOrder;
   planInfo?: {
     title: string;
     price: string;

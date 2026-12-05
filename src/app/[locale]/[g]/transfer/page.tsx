@@ -217,7 +217,7 @@ export default function Transmission() {
       const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/transfer?${params}`);
       const { ec, msg } = await response.json();
       if (ec === 200) {
-        router.replace(`/show-key?order_id=${encodeURIComponent(showOrderId)}`);
+        router.replace(`/projects?order_id=${encodeURIComponent(showOrderId)}`);
       } else {
         alert(msg);
       }

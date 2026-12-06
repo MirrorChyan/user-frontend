@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { addToast, closeToast } from "@heroui/toast";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { queryPaidOrder, type PaidOrder } from "@/app/requests/order";
@@ -21,10 +22,15 @@ function currentReturnId() {
   return new URLSearchParams(window.location.search).get("payment_order");
 }
 
+interface RecoveryCallbacks {
+  onPaid: (order: PaidOrder) => void;
+  onReturnSettled?: (paid: boolean) => void;
+}
+
 function startRecovery(
   returnedOrderId: string | undefined,
   allowUnstoredReturn: boolean,
-  onPaid: (order: PaidOrder) => void
+  { onPaid, onReturnSettled }: RecoveryCallbacks
 ) {
   const orders = getPendingOrders();
   const returned = orders.find(order => order.customOrderId === returnedOrderId);
@@ -33,40 +39,64 @@ function startRecovery(
     (allowUnstoredReturn && returnedOrderId
       ? { customOrderId: returnedOrderId, isRenewal: false }
       : orders[0]);
+  const watchReturn = !!returnedOrderId && priority?.customOrderId === returnedOrderId;
+  // 回跳订单的记录已被清除，说明其他标签页已经展示过 CDK。
+  if (returnedOrderId && !watchReturn) onReturnSettled?.(true);
   if (!priority) return;
   const priorityId = priority.customOrderId;
 
-  const requests = new Map<string, AbortController>();
+  const requests = new Map<string, { controller: AbortController; paid: Promise<boolean> }>();
   let stopped = false;
-  const timers = RETRY_AT_MS.map(delay => setTimeout(() => void check(priority), delay));
+  let returnSettled = false;
+  function settleReturn(paid: boolean) {
+    if (!watchReturn || returnSettled || stopped) return;
+    returnSettled = true;
+    onReturnSettled?.(paid);
+  }
 
-  async function check(order: PendingOrder) {
+  const timers = RETRY_AT_MS.map((delay, index) =>
+    setTimeout(async () => {
+      const paid = await check(priority);
+      if (index === RETRY_AT_MS.length - 1) settleReturn(paid);
+    }, delay)
+  );
+
+  function check(order: PendingOrder): Promise<boolean> {
     const id = order.customOrderId;
-    const isReturn = id === returnedOrderId;
+    const inflight = requests.get(id);
+    if (inflight) return inflight.paid;
+    if (stopped) return Promise.resolve(false);
     // 换浏览器回跳且存储不可用时，仍可凭 URL 里的订单号取回 CDK。
-    const pending = () => (isReturn && allowUnstoredReturn) || hasPendingOrder(id);
-    if (stopped || requests.has(id) || !pending()) return;
+    const pending = () => (id === returnedOrderId && allowUnstoredReturn) || hasPendingOrder(id);
+    if (!pending()) return Promise.resolve(true);
 
-    const request = new AbortController();
-    requests.set(id, request);
-    const timeout = setTimeout(() => request.abort(), 10_000);
-    // order_id 支持后端向支付宝确认尚未入账的回跳订单。
-    const result = await queryPaidOrder(
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
+    // order_id 查不到账单时后端会向支付平台确认，只对本次付款使用，避免旧单反复请求平台。
+    const paid = queryPaidOrder(
       order,
-      request.signal,
-      isReturn ? "order_id" : "custom_order_id"
-    ).catch(() => null);
-    clearTimeout(timeout);
-    requests.delete(id);
-    if (result && !stopped && pending()) {
-      if (id === priorityId) timers.forEach(clearTimeout);
-      onPaid(result);
-    }
+      controller.signal,
+      id === priorityId ? "order_id" : "custom_order_id"
+    )
+      .catch(() => null)
+      .then(result => {
+        clearTimeout(timeout);
+        requests.delete(id);
+        if (!result || stopped || !pending()) return false;
+        if (id === priorityId) {
+          timers.forEach(clearTimeout);
+          settleReturn(true);
+        }
+        onPaid(result);
+        return true;
+      });
+    requests.set(id, { controller, paid });
+    return paid;
   }
 
   // 先取本次付款的结果，再依次查旧单。慢旧单不会推迟本次付款的重试。
   void (async () => {
-    await check(priority);
+    if (await check(priority)) settleReturn(true);
     for (const order of orders) {
       if (stopped) return;
       if (order.customOrderId !== priorityId) await check(order);
@@ -76,7 +106,7 @@ function startRecovery(
   return () => {
     stopped = true;
     timers.forEach(clearTimeout);
-    requests.forEach(request => request.abort());
+    requests.forEach(({ controller }) => controller.abort());
   };
 }
 
@@ -96,25 +126,55 @@ export default function PendingOrderRecovery({ returnedOrderId }: { returnedOrde
       allowUnstoredReturn = !hasPendingOrder(returnedOrderId);
     }
     let stop: (() => void) | undefined;
+    let returnSettled = false;
+    let checkingToast: string | null = null;
+    function closeCheckingToast() {
+      if (checkingToast) closeToast(checkingToast);
+      checkingToast = null;
+    }
     function onVisibilityChange() {
       stop?.();
+      closeCheckingToast();
       if (document.visibilityState !== "visible") return;
       const id = currentReturnId() === returnedOrderId ? returnedOrderId : undefined;
-      stop = startRecovery(id, allowUnstoredReturn, result => {
-        setPaidOrders(queue =>
-          queue.some(order => order.customOrderId === result.customOrderId)
-            ? queue
-            : [...queue, result]
-        );
+      if (id && !returnSettled) {
+        checkingToast = addToast({
+          title: t("checkingPaymentStatus"),
+          // 不会完成的 promise 让 toast 保持加载状态，由 closeCheckingToast 关闭。
+          promise: new Promise(() => {}),
+          timeout: 0,
+          hideCloseButton: true,
+        });
+      }
+      stop = startRecovery(id, allowUnstoredReturn, {
+        onPaid: result => {
+          setPaidOrders(queue =>
+            queue.some(order => order.customOrderId === result.customOrderId)
+              ? queue
+              : [...queue, result]
+          );
+        },
+        onReturnSettled: paid => {
+          returnSettled = true;
+          closeCheckingToast();
+          if (paid || !id) return;
+          addToast({
+            color: "warning",
+            title: t("paymentNotConfirmed"),
+            description: t("paymentNotConfirmedDesc", { orderId: id }),
+            timeout: 0,
+          });
+        },
       });
     }
     onVisibilityChange();
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       stop?.();
+      closeCheckingToast();
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [returnedOrderId]);
+  }, [returnedOrderId, t]);
 
   if (!paidOrder) return null;
   function showNextOrder() {

@@ -118,8 +118,8 @@ export default function Checkout(params: CheckoutProps) {
     const url =
       base +
       `&plan_id=${planId}&sku=%5B%7B%22sku_id%22%3A%22${skuId}%22%2C%22count%22%3A1%7D%5D&viokrz_ex=0&custom_order_id=${customOrderId}`;
-    // 填了续费 CDK 时前面有 await 校验，弹窗可能被拦截，等待弹窗里保留支付链接兜底
     startOrder(customOrderId);
+    // 填了续费 CDK 时前面有 await 校验，弹窗可能被拦截，等待弹窗里保留支付链接兜底
     window.open(url, "_blank");
 
     setPaymentUrl(url);

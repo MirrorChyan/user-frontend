@@ -6,19 +6,13 @@ import QRCodeImage from "@/components/checkout/QRCodeImage";
 import ShowKeyInfo from "@/components/checkout/ShowKeyInfo";
 import { Loader2 } from "lucide-react";
 import QQGroupLink from "@/components/QQGroupLink";
-
-export interface OrderInfoType {
-  cdk?: string;
-  expired_at?: string;
-  created_at?: string;
-  is_renewal?: boolean;
-}
+import type { PaidOrder } from "@/app/requests/order";
 
 export interface QRCodePayModalProps {
   open: boolean;
   paymentUrl?: string;
   paymentType: string;
-  orderInfo?: OrderInfoType;
+  orderInfo?: PaidOrder;
   planInfo?: {
     title: string;
     price: string;

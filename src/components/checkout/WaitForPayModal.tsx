@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import AppDialog from "@/components/AppDialog";
 import ShowKeyInfo from "@/components/checkout/ShowKeyInfo";
-import { OrderInfoType } from "@/components/checkout/QRCodePayModal";
+import type { PaidOrder } from "@/app/requests/order";
 import QQGroupLink from "@/components/QQGroupLink";
 
 interface WaitForPayModalProps {
@@ -13,7 +13,7 @@ interface WaitForPayModalProps {
   paymentUrl?: string;
   isLoading?: boolean;
   onClose?: () => void;
-  orderInfo?: OrderInfoType;
+  orderInfo?: PaidOrder;
 }
 
 export default function WaitForPayModal({
@@ -29,7 +29,7 @@ export default function WaitForPayModal({
 
   return (
     <AppDialog open={open} title={paymentType} onClose={onClose}>
-      {isLoading ? (
+      {isLoading || !orderInfo ? (
         <>
           <div className="flex flex-col items-center justify-center py-10">
             <div className="mb-4 h-16 w-16 animate-spin rounded-full border-t-2 border-b-2 border-pink-500"></div>

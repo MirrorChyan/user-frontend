@@ -88,7 +88,9 @@
     "linkCopied": "Link Copied",
     "understood": "Got it",
     "paymentPageNotOpened": "If the payment page didn't open automatically, tap the button below",
-    "openPaymentPage": "Open payment page"
+    "openPaymentPage": "Open payment page",
+    "paymentNotConfirmed": "Payment not confirmed yet",
+    "paymentNotConfirmedDesc": "If you have paid, refresh this page in a few minutes or contact us with order number {orderId}."
   },
   "GetKey": {
     "title": "Welcome to MirrorChyan",

@@ -83,7 +83,9 @@
     "linkCopied": "链接已复制",
     "understood": "我知道了",
     "paymentPageNotOpened": "如果支付页面没有自动打开，请点击下方按钮",
-    "openPaymentPage": "打开支付页面"
+    "openPaymentPage": "打开支付页面",
+    "paymentNotConfirmed": "暂未查到付款结果",
+    "paymentNotConfirmedDesc": "如已付款，请过几分钟刷新本页，或凭订单号 {orderId} 联系我们。"
   },
   "GetKey": {
     "title": "欢迎使用Mirror酱",

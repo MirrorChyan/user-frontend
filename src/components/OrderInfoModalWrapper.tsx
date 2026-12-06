@@ -25,7 +25,9 @@ export default function OrderInfoModalWrapper({ returnedOrderId }: { returnedOrd
   };
 
   if (!orderId || !showModal) {
-    return <PendingOrderRecovery key={returnedOrderId} returnedOrderId={returnedOrderId} />;
+    return (
+      <PendingOrderRecovery key={returnedOrderId} returnedOrderId={returnedOrderId} showDialog />
+    );
   }
 
   return <OrderInfoModal orderId={orderId} onClose={handleClose} />;

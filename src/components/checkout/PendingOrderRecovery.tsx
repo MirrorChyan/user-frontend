@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { addToast, closeToast } from "@heroui/toast";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/routing";
 import { useEffect, useState } from "react";
 import { queryPaidOrder, type PaidOrder } from "@/app/requests/order";
 import AppDialog from "@/components/AppDialog";
@@ -110,8 +111,16 @@ function startRecovery(
   };
 }
 
-export default function PendingOrderRecovery({ returnedOrderId }: { returnedOrderId?: string }) {
+export default function PendingOrderRecovery({
+  returnedOrderId,
+  showDialog = false,
+}: {
+  returnedOrderId?: string;
+  // 只有项目页展示 CDK 弹窗，其他页面找回后跳转到项目页，由项目页重新查单并展示。
+  showDialog?: boolean;
+}) {
   const t = useTranslations("Checkout");
+  const router = useRouter();
   const [paidOrders, setPaidOrders] = useState<PaidOrder[]>([]);
   const paidOrder = paidOrders[0];
 
@@ -148,6 +157,11 @@ export default function PendingOrderRecovery({ returnedOrderId }: { returnedOrde
       }
       stop = startRecovery(id, allowUnstoredReturn, {
         onPaid: result => {
+          if (!showDialog) {
+            stop?.();
+            router.push("/projects");
+            return;
+          }
           setPaidOrders(queue =>
             queue.some(order => order.customOrderId === result.customOrderId)
               ? queue
@@ -155,9 +169,11 @@ export default function PendingOrderRecovery({ returnedOrderId }: { returnedOrde
           );
         },
         onReturnSettled: paid => {
+          // 每次回到前台都会重新补查，警告只在本页首次得出结论时提示一次。
+          const firstSettle = !returnSettled;
           returnSettled = true;
           closeCheckingToast();
-          if (paid || !id) return;
+          if (!firstSettle || paid || !id) return;
           addToast({
             color: "warning",
             title: t("paymentNotConfirmed"),
@@ -174,7 +190,7 @@ export default function PendingOrderRecovery({ returnedOrderId }: { returnedOrde
       closeCheckingToast();
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [returnedOrderId, t]);
+  }, [returnedOrderId, showDialog, router, t]);
 
   if (!paidOrder) return null;
   function showNextOrder() {

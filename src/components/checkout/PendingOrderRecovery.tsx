@@ -169,9 +169,11 @@ export default function PendingOrderRecovery({
           );
         },
         onReturnSettled: paid => {
+          // 每次回到前台都会重新补查，警告只在本页首次得出结论时提示一次。
+          const firstSettle = !returnSettled;
           returnSettled = true;
           closeCheckingToast();
-          if (paid || !id) return;
+          if (!firstSettle || paid || !id) return;
           addToast({
             color: "warning",
             title: t("paymentNotConfirmed"),

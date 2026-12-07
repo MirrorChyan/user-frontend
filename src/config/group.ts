@@ -13,6 +13,8 @@ export const SLOTS = [
   { name: Slot.PageGroup, values: ["b"], exposure: ExposureScope.Page },
 ] as const;
 
+export const PREVIEW_COOKIE = "mc_pre";
+
 // 以下与上报服务端约定，改动需同步
 export const VISITOR_COOKIE = "mc_vid";
 export const VISITOR_MAX_AGE = 60 * 60 * 24 * 365;

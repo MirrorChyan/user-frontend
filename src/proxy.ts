@@ -34,20 +34,18 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
     const [, locale, ...rest] = target.pathname.split("/");
     if (rest[0]) {
       const { segment, cookie, session } = split(request, event, visitor);
+      const explicitPreview = request.nextUrl.searchParams.has(PREVIEW_PARAM);
       target.pathname = `/${locale}/${segment}/${rest.join("/")}`;
       response = NextResponse.rewrite(target, { headers: response.headers });
-      if (cookie !== request.cookies.get(GROUP_COOKIE)?.value) {
+      if (explicitPreview || cookie !== request.cookies.get(GROUP_COOKIE)?.value) {
         response.cookies.set(GROUP_COOKIE, cookie ?? "", {
           ...cookieOptions,
           ...(cookie ? (session ? {} : { maxAge: GROUP_MAX_AGE }) : { maxAge: 0 }),
         });
       }
-      // 仅显式预览链接更新会话状态，普通请求可以独立清理旧归因 Cookie。
-      if (request.nextUrl.searchParams.has(PREVIEW_PARAM)) {
-        const preview = session ? segment : "";
-        if (preview !== (request.cookies.get(PREVIEW_COOKIE)?.value ?? "")) {
-          response.cookies.set(PREVIEW_COOKIE, preview, cookieOptions);
-        }
+      // 显式开启和退出都写入会话状态，以最后生效的响应为准。
+      if (explicitPreview) {
+        response.cookies.set(PREVIEW_COOKIE, session ? segment : "", cookieOptions);
       }
     }
   }

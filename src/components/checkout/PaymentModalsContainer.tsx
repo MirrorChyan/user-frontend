@@ -4,15 +4,9 @@ import WaitForPayModal from "./WaitForPayModal";
 import HtmlFormPayModal from "./HtmlFormPayModal";
 import PaymentIcon from "./PaymentIcon";
 import { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
+import type { PaidOrder } from "@/app/requests/order";
 
 type ShowedType = "none" | "alipay" | "wechatPay" | "afdian";
-
-interface OrderInfoType {
-  cdk?: string;
-  expired_at?: string;
-  created_at?: string;
-  is_renewal?: boolean;
-}
 
 interface PaymentModalsContainerProps {
   showModal: ShowedType;
@@ -20,7 +14,7 @@ interface PaymentModalsContainerProps {
   paymentHtml: string;
   planInfo: PlanInfoDetail | undefined;
   rate: number;
-  orderInfo: OrderInfoType | undefined;
+  orderInfo: PaidOrder | undefined;
   isPolling: boolean;
   payOnNewPage: boolean;
   onClose: () => void;

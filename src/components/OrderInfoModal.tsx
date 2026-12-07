@@ -1,16 +1,13 @@
 "use client";
 
-import styles from "@/components/design-a/flow.module.css";
-
 import { useTranslations, useFormatter } from "next-intl";
 import AppDialog from "@/components/AppDialog";
 import { useEffect, useMemo, useState } from "react";
-import { OrderInfoType } from "@/components/checkout/QRCodePayModal";
+import CdkDisplay from "@/components/checkout/CdkDisplay";
 import { AlertCircle, CheckCircle } from "lucide-react";
 import QQGroupLink from "@/components/QQGroupLink";
 import { Link } from "@/i18n/routing";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
-import { addToast } from "@heroui/toast";
 import { formatExpiry, isPast } from "@/lib/utils/date";
 
 interface OrderInfoModalProps {
@@ -19,7 +16,12 @@ interface OrderInfoModalProps {
 }
 
 type OrderQueryResult = {
-  orderInfo: OrderInfoType | null;
+  orderInfo: {
+    cdk?: string;
+    expired_at?: string;
+    order_id?: string;
+    custom_order_id?: string;
+  } | null;
   isExpired: boolean;
   error: string | null;
 };
@@ -61,34 +63,6 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
     if (!expiredAt) return null;
     return format.relativeTime(new Date(expiredAt), new Date());
   }, [expiredAt, format]);
-
-  const copyToClipboard = () => {
-    if (!orderInfo?.cdk) return;
-
-    if (!navigator?.clipboard?.writeText) {
-      addToast({
-        color: "danger",
-        description: t("copyFailed"),
-      });
-      return;
-    }
-
-    navigator.clipboard
-      .writeText(orderInfo.cdk)
-      .then(() => {
-        addToast({
-          color: "success",
-          description: t("copySuccess"),
-        });
-      })
-      .catch(err => {
-        console.error(err);
-        addToast({
-          color: "danger",
-          description: t("copyFailed"),
-        });
-      });
-  };
 
   useEffect(() => {
     if (!orderId) return;
@@ -149,15 +123,14 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
           <h4 className="mb-4 text-xl font-semibold text-gray-900 dark:text-white">
             {isExpired ? t("orderExpired") : t("thanksForBuying")}
           </h4>
-          <p className="mb-2 text-base text-gray-600 dark:text-gray-300">{t("yourKey")}</p>
-          <div className={styles.keyBox} onClick={copyToClipboard}>
-            <span className="font-mono text-indigo-600 select-all dark:text-indigo-400">
-              {orderInfo.cdk}
-            </span>
-            <button className="ml-2 text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400">
-              {t("copy")}
-            </button>
-          </div>
+          <CdkDisplay
+            cdk={orderInfo.cdk}
+            customOrderId={
+              orderInfo.order_id === orderId || orderInfo.cdk === orderId
+                ? orderInfo.custom_order_id
+                : orderId
+            }
+          />
           {orderInfo.expired_at && formattedTime && (
             <p className="mb-4 text-gray-600 dark:text-gray-300">
               <span>{t("expireAt", { time: formattedTime })}</span>

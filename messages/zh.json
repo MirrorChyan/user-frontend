@@ -13,6 +13,7 @@
     "description": "Mirror酱是一个第三方应用分发平台，让开源应用的更新更简单。<br></br>用户付费使用，收益与开发者共享。此外，Mirror酱本身也是开源的。",
     "getKey": "查询CDK",
     "subscribeCdk": "订阅CDK",
+    "plansHeading": "选择使用时长",
     "discussion": "交流反馈",
     "disclaimer": "用户协议",
     "apiDoc": "集成文档",

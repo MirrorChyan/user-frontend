@@ -1357,6 +1357,140 @@
     display: none;
   }
 }
+.wideBanner {
+  width: 100%;
+  min-height: 120px;
+  margin: 0;
+  padding: 20px 24px;
+  border-radius: 18px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+}
+
+.wideBanner .bannerCopy {
+  font-size: clamp(18px, 2.2vw, 23px);
+}
+
+.wideBanner .avatars img {
+  display: block;
+  width: clamp(34px, 3.8vw, 46px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.planPanel {
+  min-width: 0;
+  padding: clamp(16px, 2.6vw, 28px);
+  border: 1px solid var(--a-border);
+  border-radius: 20px;
+  background: var(--a-bg);
+  box-shadow: 0 10px 32px rgb(36 27 86 / 5%);
+}
+
+.planPanel h2 {
+  margin: 0 0 14px;
+  color: var(--a-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.planRows {
+  display: grid;
+  gap: 10px;
+  container-type: inline-size;
+}
+
+.planRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(8px, 1.1vw, 14px);
+  min-height: 68px;
+  padding: 10px clamp(10px, 1.3vw, 15px);
+  border: 1px solid var(--a-border);
+  border-radius: 12px;
+  background: var(--a-bg);
+}
+
+.planRow:hover,
+.popularRow {
+  border-color: var(--a-accent);
+  background: var(--a-tint);
+}
+
+.popularRow .planSymbol {
+  color: var(--a-accent);
+}
+
+.rowName {
+  font-size: 18px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.rowPrice {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  justify-content: end;
+  column-gap: 4px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowPrice strong {
+  font-size: clamp(20px, 2.3vw, 26px);
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.rowPrice del {
+  grid-column: 1 / -1;
+  justify-self: end;
+  color: var(--a-muted);
+  font-size: 11px;
+}
+
+.rowArrow {
+  color: var(--a-accent);
+}
+
+@container (max-width: 360px) {
+  .rowName {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 768px) {
+  .planPanel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .planRows {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+
+  .planRow {
+    min-height: 84px;
+  }
+}
+
+@media (max-width: 767px) {
+  .wideBanner {
+    align-items: center;
+    padding-inline: 16px;
+  }
+
+  .wideBanner .avatars {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .projectCard,
   .projectBanner {

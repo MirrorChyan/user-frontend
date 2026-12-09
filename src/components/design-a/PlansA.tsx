@@ -11,18 +11,23 @@ export default function PlansA({
   homePlans,
   morePlans,
   C2URate,
+  rows = false,
 }: {
   homePlans: Plan[];
   morePlans: Plan[];
   C2URate: number;
+  rows?: boolean;
 }) {
   const t = useTranslations("GetStart");
   const [expanded, setExpanded] = useState(false);
+  const gridClassName = rows ? styles.planRows : styles.planGrid;
+  const heading = t(rows ? "plansHeading" : "subscribeCdk");
   return (
-    <section className={styles.plans} aria-label={t("subscribeCdk")}>
-      <div className={styles.planGrid}>
+    <section className={rows ? styles.planPanel : styles.plans} aria-label={heading}>
+      {rows && <h2>{heading}</h2>}
+      <div className={gridClassName}>
         {homePlans.map(plan => (
-          <PlanCardA key={plan.plan_id} plan={plan} C2URate={C2URate} />
+          <PlanCardA key={plan.plan_id} plan={plan} C2URate={C2URate} row={rows} />
         ))}
       </div>
       {morePlans.length > 0 && (
@@ -36,13 +41,16 @@ export default function PlansA({
           >
             {expanded ? t("hide") : t("more")}
           </button>
-          {expanded && (
-            <div className={styles.planGrid} id="additional-plans">
-              {morePlans.map(plan => (
-                <PlanCardA key={plan.plan_id} plan={plan} C2URate={C2URate} />
+          <div
+            className={expanded ? gridClassName : undefined}
+            id="additional-plans"
+            hidden={!expanded}
+          >
+            {expanded &&
+              morePlans.map(plan => (
+                <PlanCardA key={plan.plan_id} plan={plan} C2URate={C2URate} row={rows} />
               ))}
-            </div>
-          )}
+          </div>
         </>
       )}
     </section>

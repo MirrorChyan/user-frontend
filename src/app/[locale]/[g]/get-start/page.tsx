@@ -11,8 +11,9 @@ import Announcement from "@/components/home/Announcement";
 import { Slot } from "@/config/group";
 import { groupOf } from "@/lib/group";
 import HomeA from "@/components/design-a/HomeA";
+import HomeD from "@/components/design-d/HomeD";
 
-const homeLayouts = { b: HomeA };
+const homeLayouts = { b: HomeA, d: HomeD };
 
 export default async function GetStart({
   searchParams,

@@ -174,7 +174,8 @@ export function split(request: NextRequest, event: NextFetchEvent, id: string | 
   const values: string[] = [];
   const tags: string[] = [];
   SLOTS.forEach((slot, i) => {
-    const allowed = slotValues(i);
+    const previewOnly: readonly string[] = slot.previewOnly;
+    const allowed = slotValues(i).filter(value => !previewOnly.includes(value));
     // 单一候选组使用普通页面浏览统计，避免沿用已结束实验的曝光标记。
     const result: Result =
       id && allowed.length > 1

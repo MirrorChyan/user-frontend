@@ -1,0 +1,104 @@
+.page {
+  background: color-mix(in srgb, var(--a-bg) 60%, var(--a-soft));
+}
+
+.main {
+  flex: 1;
+  width: min(100%, 1140px);
+  margin-inline: auto;
+  padding: clamp(24px, 6vh, 64px) 36px 36px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  grid-template-areas:
+    "intro subscriptions"
+    "banner subscriptions";
+  align-items: start;
+  gap: 26px clamp(28px, 5vw, 66px);
+}
+
+.intro {
+  grid-area: intro;
+}
+
+.subscriptions {
+  grid-area: subscriptions;
+}
+
+.banner {
+  grid-area: banner;
+}
+
+.intro > div {
+  padding: 0;
+  text-align: start;
+}
+
+.page .intro h1 {
+  max-width: 100%;
+  font-size: clamp(32px, 5vw, 60px);
+  line-height: 1.23;
+  letter-spacing: -0.035em;
+  white-space: normal;
+  text-wrap: initial;
+}
+
+.page .intro h1 > span {
+  display: block;
+  margin-inline-start: 0;
+}
+
+.page .intro p {
+  margin: 15px 0 0;
+  max-width: 31em;
+  text-wrap: pretty;
+}
+
+@media (min-width: 768px) {
+  .split {
+    grid-template-rows: max-content 1fr;
+    row-gap: 22px;
+  }
+
+  .subscriptions {
+    display: grid;
+    align-self: stretch;
+  }
+
+  .page .banner {
+    align-self: stretch;
+    padding-block: 16px;
+  }
+
+  .page .intro p {
+    margin-top: 18px;
+  }
+}
+
+@media (max-width: 767px) {
+  .main {
+    padding-inline: 22px;
+    padding-bottom: 28px;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "banner" "subscriptions";
+  }
+
+  .page .intro h1 {
+    font-size: clamp(32px, 12vw, 52px);
+  }
+
+  .page .intro p:lang(zh) {
+    max-width: none;
+    font-size: min(16px, calc((100vw - 56px) / 32));
+    white-space: nowrap;
+  }
+
+  .page .intro p:lang(zh) br {
+    display: revert;
+  }
+}

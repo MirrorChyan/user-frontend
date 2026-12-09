@@ -8,9 +8,9 @@ export enum ExposureScope {
 }
 
 // 取值是单个小写字母，第一个是默认组
-// page_group: b = 首页 A 与 Projects A1，覆盖全部流量。
+// page_group: b = 默认首页 A；d = 首页 D（预览）。项目页均使用 Projects A1。
 export const SLOTS = [
-  { name: Slot.PageGroup, values: ["b"], exposure: ExposureScope.Page },
+  { name: Slot.PageGroup, values: ["b", "d"], previewOnly: ["d"], exposure: ExposureScope.Page },
 ] as const;
 
 export const PREVIEW_COOKIE = "mc_pre";

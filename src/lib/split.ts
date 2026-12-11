@@ -3,6 +3,7 @@ import type { NextFetchEvent, NextRequest } from "next/server";
 import {
   BOT_UA,
   GROUP_COOKIE,
+  PREVIEW_COOKIE,
   PREVIEW_PARAM,
   PREVIEW_PREFIX,
   SLOTS,
@@ -13,7 +14,7 @@ import {
   SPLIT_VARIATION_FORMAT,
 } from "@/config/group";
 
-import { defaultSegment, isSegment, slotValues } from "./group";
+import { defaultSegment, previewSegment, slotValues } from "./group";
 
 type Range = [number, number];
 
@@ -162,21 +163,23 @@ export interface Split {
 export function split(request: NextRequest, event: NextFetchEvent, id: string | undefined): Split {
   if (BOT_UA.test(request.headers.get("user-agent") ?? "")) return { segment: defaultSegment() };
 
-  const current = request.cookies.get(GROUP_COOKIE)?.value;
-  const preview =
-    request.nextUrl.searchParams.get(PREVIEW_PARAM) ??
-    (current?.startsWith(PREVIEW_PREFIX) ? current.slice(PREVIEW_PREFIX.length) : undefined);
-  if (preview && isSegment(preview)) {
+  const preview = previewSegment(
+    request.cookies.get(GROUP_COOKIE)?.value,
+    request.nextUrl.searchParams.get(PREVIEW_PARAM) ?? request.cookies.get(PREVIEW_COOKIE)?.value
+  );
+  if (preview) {
     return { segment: preview, cookie: PREVIEW_PREFIX + preview, session: true };
   }
 
-  const all = id ? currentFeatures(event) : undefined;
   const values: string[] = [];
   const tags: string[] = [];
   SLOTS.forEach((slot, i) => {
     const allowed = slotValues(i);
+    // 单一候选组使用普通页面浏览统计，避免沿用已结束实验的曝光标记。
     const result: Result =
-      all && id ? evaluate(all[slot.name], slot.name, id) : { value: undefined };
+      id && allowed.length > 1
+        ? evaluate(currentFeatures(event)?.[slot.name], slot.name, id)
+        : { value: undefined };
     const value =
       typeof result.value === "string" && allowed.includes(result.value) ? result.value : undefined;
     if (result.key === undefined) {

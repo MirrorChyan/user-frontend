@@ -50,16 +50,27 @@ export function groupOf<S extends Slot>(segment: string, slot: S): SlotValue<S> 
   return (segment[i] ?? SLOTS[i].values[0]) as SlotValue<S>;
 }
 
+export function previewSegment(
+  groupCookie: string | undefined,
+  selected: string | undefined
+): string | undefined {
+  const segment =
+    selected ??
+    (groupCookie?.startsWith(PREVIEW_PREFIX)
+      ? groupCookie.slice(PREVIEW_PREFIX.length)
+      : undefined);
+  return segment && isSegment(segment) ? segment : undefined;
+}
+
 export function exposureOf(
   cookie: string | undefined,
-  slot: Slot
+  slot: Slot,
+  selectedPreview?: string
 ): { e: string; v: string } | undefined {
-  if (!cookie) return undefined;
   const i = slotIndex(slot);
-  if (cookie.startsWith(PREVIEW_PREFIX)) {
-    const value = cookie[PREVIEW_PREFIX.length + i];
-    return value ? { e: "pre", v: value } : undefined;
-  }
+  const preview = previewSegment(cookie, selectedPreview);
+  if (preview) return { e: "pre", v: preview[i] };
+  if (!cookie || cookie.startsWith(PREVIEW_PREFIX)) return undefined;
   const [e, v] = (cookie.split(".")[i] ?? "").split("_");
   return e && v ? { e, v } : undefined;
 }

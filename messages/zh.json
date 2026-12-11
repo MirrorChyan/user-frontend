@@ -249,7 +249,7 @@
   "Dashboard": {
     "title": "Mirror酱の看板",
     "monthInput": "月份",
-    "rid": "RID",
+    "rid": "RID（如有多个以逗号分割）",
     "token": "Token",
     "tooltip": "通过请求源查询",
     "confirm": "确认",

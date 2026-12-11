@@ -255,7 +255,7 @@
   "Dashboard": {
     "title": "MirrorChyan Dashboard",
     "monthInput": "Month",
-    "rid": "RID",
+    "rid": "RID (separate multiple IDs with commas)",
     "token": "Token",
     "tooltip": "Query through UserAgent",
     "confirm": "Confirm",

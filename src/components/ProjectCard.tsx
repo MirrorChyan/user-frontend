@@ -130,6 +130,28 @@ function getInitialSelection(
   return { channel, os, arch };
 }
 
+// 仅在弹窗正文变矮且遮住 CDK 输入区时滚动，收起键盘时保留用户的滚动位置。
+function keepCdkVisible(field: HTMLDivElement | null) {
+  const body = field?.closest<HTMLElement>("[data-modal-body]");
+  if (!field || !body) return;
+
+  let previousHeight = body.clientHeight;
+  const observer = new ResizeObserver(() => {
+    const height = body.clientHeight;
+    const shrank = height < previousHeight;
+    previousHeight = height;
+    if (!shrank || height === 0 || !field.matches(":focus-within")) return;
+
+    const viewport = body.getBoundingClientRect();
+    const rect = field.getBoundingClientRect();
+    if (rect.top >= viewport.top && rect.bottom <= viewport.bottom) return;
+
+    body.scrollTop += rect.top - viewport.top - (viewport.height - rect.height) / 2;
+  });
+  observer.observe(body);
+  return () => observer.disconnect();
+}
+
 export default function ProjectCard({
   appearance: Card,
   ...props
@@ -545,7 +567,7 @@ export default function ProjectCard({
         scrollBehavior="inside"
         classNames={{
           wrapper: "sm:items-center",
-          base: `${styles.dialog} max-sm:my-2 max-sm:mx-2 max-sm:max-h-[calc(100vh-1rem)] max-sm:h-[calc(100vh-1rem)]`,
+          base: `${styles.dialog} max-sm:my-2 max-sm:mx-2 max-sm:max-h-[calc(100%-1rem)] max-sm:h-[calc(100%-1rem)]`,
           header: styles.dialogHeader,
           body: styles.dialogBody,
         }}
@@ -556,7 +578,7 @@ export default function ProjectCard({
             {!downloadStarted && (
               <ModalHeader className="flex flex-col gap-1">{`${t("download")} ${name}`}</ModalHeader>
             )}
-            <ModalBody>
+            <ModalBody data-modal-body>
               {downloadStarted ? (
                 <div className="space-y-6 py-8">
                   <div className="text-center">
@@ -839,7 +861,7 @@ export default function ProjectCard({
                   </div>
 
                   <div className="flex flex-row gap-3">
-                    <div className="flex-1">
+                    <div ref={keepCdkVisible} className="flex-1">
                       <Input
                         label="CDK"
                         placeholder={t("noCDKey")}

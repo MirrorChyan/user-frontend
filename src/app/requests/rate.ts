@@ -1,44 +1,58 @@
 type Rates = {
-  rates: {
-    CNY: number;
-    USD: number;
-  };
+  base?: string;
+  rates?: Record<string, number>;
 };
 
 // 外部汇率接口无响应时不能让页面一直挂起
 const REQUEST_TIMEOUT = 5000;
 // 所有接口都不可用且没有缓存时使用的近似汇率，避免价格显示为 NaN
-const FALLBACK_RATE = 0.14;
+const FALLBACK_RATE = 0.149;
+// 超出这个区间说明接口的计价基准或数据有误
+const MIN_RATE = 0.1;
+const MAX_RATE = 0.2;
 
-// 按顺序尝试，前一个失败时才会请求下一个
+// 按优先级排列
 const RATE_SOURCES = [
   "https://api.exchangerate-api.com/v4/latest/CNY",
-  "https://allratestoday.com/api/compat/exchangerate-host/latest?base=CNY",
+  // 欧洲央行参考汇率，不要求注明来源
+  "https://api.frankfurter.dev/v1/latest?base=CNY&symbols=USD",
 ];
 
-async function fetchUSDRate(url: string): Promise<number> {
+async function fetchUSDRate(url: string, signal: AbortSignal): Promise<number> {
   const res: Response = await fetch(url, {
     // 由 Next.js 数据缓存保存 24 小时
     next: { revalidate: 86400 },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT),
+    signal,
   });
   if (!res.ok) {
     throw new Error(`status ${res.status}`);
   }
   const response: Rates = await res.json();
+  if (response.base !== "CNY") {
+    throw new Error(`unexpected base ${response.base}`);
+  }
   const rate = response.rates?.USD;
-  if (typeof rate !== "number" || !(rate > 0)) {
+  // 写成取反的形式，NaN 也会被判为无效
+  if (typeof rate !== "number" || !(rate >= MIN_RATE && rate <= MAX_RATE)) {
     throw new Error(`invalid rate ${rate}`);
   }
   return rate;
 }
 
 export async function getUSDRate(): Promise<number> {
-  for (const url of RATE_SOURCES) {
-    try {
-      return await fetchUSDRate(url);
-    } catch (error) {
+  // 同时请求并共用一个超时，避免逐个超时叠加
+  const signal = AbortSignal.timeout(REQUEST_TIMEOUT);
+  const requests = RATE_SOURCES.map(url =>
+    // 提前返回后仍在进行的请求失败时，不能产生未处理的 rejection
+    fetchUSDRate(url, signal).catch((error: unknown) => {
       console.error(`Get USD Rate error (${url}):`, error);
+      return null;
+    })
+  );
+  for (const request of requests) {
+    const rate = await request;
+    if (rate !== null) {
+      return rate;
     }
   }
   return FALLBACK_RATE;

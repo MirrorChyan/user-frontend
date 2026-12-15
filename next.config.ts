@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   compress: true,
   compiler: {
-    removeConsole: isProduction,
+    removeConsole: isProduction ? { exclude: ["error"] } : false,
   },
   experimental: {
     optimizePackageImports: ["@heroui/react", "lucide-react", "lodash", "date-fns"],

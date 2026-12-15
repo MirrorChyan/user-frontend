@@ -12,4 +12,7 @@ overrides:
   # GHSA-mrhx-c7xc-m3w5: zod <4.6.6 — via eslint-plugin-react-hooks（仅开发）
   eslint-plugin-react-hooks>zod: ^4.6.6
   # GHSA-g3hv-75wg-m249: minimatch >=7 <11.0.1 — typescript-estree 声明 ^10，无 10.x 修复版，跨大版本锁到 11（仅开发）
-  "@typescript-eslint/typescript-estree>minimatch": ^11.0.1
+  # GHSA-3924-r96c-gp9w: minimatch >=11.0.6 <=11.0.9
+  "@typescript-eslint/typescript-estree>minimatch": ^11.0.10
+  # GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f: cross-spawn <7.1.1 — via eslint / lint-staged → execa（仅开发）
+  cross-spawn: ^7.1.1

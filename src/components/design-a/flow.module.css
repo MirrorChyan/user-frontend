@@ -407,6 +407,25 @@
   padding: 26px 28px;
 }
 
+/* 加在 Modal 的 wrapper 上。HeroUI 让 wrapper 高度跟随 visualViewport（含软键盘），据此调整弹窗布局。 */
+.dialogViewport {
+  container: dialog-viewport / size;
+}
+
+/* 可视高度不足（矮屏、横屏、软键盘弹出）时整个弹窗一起滚动，避免固定的标题栏和底栏挤掉正文。 */
+@container dialog-viewport (max-height: 30rem) {
+  .dialog {
+    max-height: calc(100% - 1rem);
+    margin-block: 0.5rem;
+    overflow-y: auto;
+  }
+
+  .dialogBody {
+    flex: 1 0 auto;
+    overflow-y: visible;
+  }
+}
+
 .keyBox {
   display: flex;
   align-items: center;

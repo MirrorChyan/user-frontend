@@ -130,25 +130,52 @@ function getInitialSelection(
   return { channel, os, arch };
 }
 
-// 仅在弹窗正文变矮且遮住 CDK 输入区时滚动，收起键盘时保留用户的滚动位置。
-function keepCdkVisible(field: HTMLDivElement | null) {
-  const body = field?.closest<HTMLElement>("[data-modal-body]");
-  if (!field || !body) return;
+function findScrollContainer(element: HTMLElement, boundary: HTMLElement) {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    const scrollable = overflowY === "auto" || overflowY === "scroll";
+    if (scrollable && node.scrollHeight > node.clientHeight) return node;
+    if (node === boundary) break;
+  }
+  return null;
+}
 
-  let previousHeight = body.clientHeight;
+// 软键盘弹出后弹窗随可视区域变矮，HeroUI 不会把正在输入的 CDK 滚回可见范围。
+// 仅在弹窗变矮且 CDK 输入区聚焦、显示不完整时滚动，收起键盘时保留用户的滚动位置。
+function keepCdkVisible(field: HTMLDivElement | null) {
+  const dialog = field?.closest<HTMLElement>("[role=dialog]");
+  if (!field || !dialog) return;
+
+  let previousHeight = dialog.clientHeight;
   const observer = new ResizeObserver(() => {
-    const height = body.clientHeight;
+    const height = dialog.clientHeight;
     const shrank = height < previousHeight;
     previousHeight = height;
-    if (!shrank || height === 0 || !field.matches(":focus-within")) return;
+    if (!shrank || !field.matches(":focus-within")) return;
 
-    const viewport = body.getBoundingClientRect();
+    // 可视高度不足时滚动的是整个弹窗而不是正文，所以按实际的滚动容器计算。
+    const scroller = findScrollContainer(field, dialog);
+    if (!scroller) return;
+
+    // 可见范围取滚动容器与 visualViewport 的交集，页面缩放或平移时也成立。
+    const box = scroller.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const top = viewport ? Math.max(box.top, viewport.offsetTop) : box.top;
+    const bottom = viewport
+      ? Math.min(box.bottom, viewport.offsetTop + viewport.height)
+      : box.bottom;
+    if (bottom <= top) return;
+
     const rect = field.getBoundingClientRect();
-    if (rect.top >= viewport.top && rect.bottom <= viewport.bottom) return;
+    if (rect.top >= top && rect.bottom <= bottom) return;
 
-    body.scrollTop += rect.top - viewport.top - (viewport.height - rect.height) / 2;
+    // 用平滑滚动衔接 react-aria 在键盘弹出时发起的滚动，避免中途瞬移。
+    scroller.scrollTo({
+      top: scroller.scrollTop + rect.top - top - (bottom - top - rect.height) / 2,
+      behavior: "smooth",
+    });
   });
-  observer.observe(body);
+  observer.observe(dialog);
   return () => observer.disconnect();
 }
 
@@ -566,8 +593,11 @@ export default function ProjectCard({
         placement="center"
         scrollBehavior="inside"
         classNames={{
-          wrapper: "sm:items-center",
-          base: `${styles.dialog} max-sm:my-2 max-sm:mx-2 max-sm:max-h-[calc(100%-1rem)] max-sm:h-[calc(100%-1rem)]`,
+          wrapper: `${styles.dialogViewport} sm:items-center`,
+          base: [
+            styles.dialog,
+            "max-sm:mx-2 max-sm:my-2 max-sm:h-[calc(100%-1rem)] max-sm:max-h-[calc(100%-1rem)]",
+          ].join(" "),
           header: styles.dialogHeader,
           body: styles.dialogBody,
         }}
@@ -578,7 +608,7 @@ export default function ProjectCard({
             {!downloadStarted && (
               <ModalHeader className="flex flex-col gap-1">{`${t("download")} ${name}`}</ModalHeader>
             )}
-            <ModalBody data-modal-body>
+            <ModalBody>
               {downloadStarted ? (
                 <div className="space-y-6 py-8">
                   <div className="text-center">
@@ -869,6 +899,8 @@ export default function ProjectCard({
                         type={isPasswordVisible ? "text" : "password"}
                         onChange={e => setCdk(e.target.value)}
                         className="w-full"
+                        // 字号小于 16px 时 iOS Safari 聚焦会自动放大页面，弹窗随之缩小
+                        classNames={{ input: "pointer-coarse:text-base" }}
                         endContent={
                           <div className="flex h-5/6">
                             <button

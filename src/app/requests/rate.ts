@@ -10,6 +10,8 @@ const FALLBACK_RATE = 0.149;
 // 超出这个区间说明接口的计价基准或数据有误
 const MIN_RATE = 0.1;
 const MAX_RATE = 0.2;
+// 当前接口超过这个时间还没有结果时，不等它失败就请求下一个
+const HEDGE_DELAY = 1000;
 
 // 按优先级排列
 const RATE_SOURCES = [
@@ -39,21 +41,37 @@ async function fetchUSDRate(url: string, signal: AbortSignal): Promise<number> {
   return rate;
 }
 
-export async function getUSDRate(): Promise<number> {
-  // 同时请求并共用一个超时，避免逐个超时叠加
+export function getUSDRate(): Promise<number> {
+  // 所有请求共用一个超时，避免逐个超时叠加
   const signal = AbortSignal.timeout(REQUEST_TIMEOUT);
-  const requests = RATE_SOURCES.map(url =>
-    // 提前返回后仍在进行的请求失败时，不能产生未处理的 rejection
-    fetchUSDRate(url, signal).catch((error: unknown) => {
-      console.error(`Get USD Rate error (${url}):`, error);
-      return null;
-    })
-  );
-  for (const request of requests) {
-    const rate = await request;
-    if (rate !== null) {
-      return rate;
-    }
-  }
-  return FALLBACK_RATE;
+  return new Promise(resolve => {
+    let started = 0;
+    let failed = 0;
+    let done = false;
+    const startNext = () => {
+      if (done || started >= RATE_SOURCES.length) {
+        return;
+      }
+      const url = RATE_SOURCES[started++];
+      const hedge = setTimeout(startNext, HEDGE_DELAY);
+      fetchUSDRate(url, signal).then(
+        rate => {
+          clearTimeout(hedge);
+          done = true;
+          resolve(rate);
+        },
+        (error: unknown) => {
+          clearTimeout(hedge);
+          console.error(`Get USD Rate error (${url}):`, error);
+          failed++;
+          if (failed === RATE_SOURCES.length) {
+            resolve(FALLBACK_RATE);
+          } else {
+            startNext();
+          }
+        }
+      );
+    };
+    startNext();
+  });
 }

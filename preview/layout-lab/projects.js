@@ -1,7 +1,7 @@
 const projectLayout = document.body.dataset.projectLayout;
 const catalog = window.MC_PROJECTS;
 const text = window.MC_COPY;
-const pageSize = projectLayout === "a1" ? 30 : 10;
+const pageSize = projectLayout === "grid" ? 30 : 10;
 const state = { query: "", category: "all", os: "all", page: 1, selected: catalog[0].resource };
 let activeDownload = null;
 const escapeHtml = value =>
@@ -84,12 +84,12 @@ function categoryControls() {
     .join("");
 }
 function header() {
-  return `<header class="site-header"><a class="brand" href="index.html?layout=a" target="_top" aria-label="Mirror酱首页"><span class="brand-logo" aria-hidden="true"><img src="assets/mirrorchyan-logo.webp" alt="" width="39" height="39"></span><span>Mirror<span class="brand-chyan">酱</span><small>MIRRORCHYAN</small></span></a><nav aria-label="主导航"><a href="index.html?layout=a" target="_top">${text.GetStart.subscribeCdk}</a><a class="nav-current" href="#projects">接入应用</a><a href="https://github.com/MirrorChyan/docs" target="_blank" rel="noopener">${text.GetStart.apiDoc} ↗</a></nav><button class="header-lookup" type="button" data-shortcut="lookup">${symbol("key", 14)} ${text.GetStart.getKey} <span>↗</span></button></header>`;
+  return `<header class="site-header"><a class="brand" href="index.html?layout=plans" target="_top" aria-label="Mirror酱首页"><span class="brand-logo" aria-hidden="true"><img src="assets/mirrorchyan-logo.webp" alt="" width="39" height="39"></span><span>Mirror<span class="brand-chyan">酱</span><small>MIRRORCHYAN</small></span></a><nav aria-label="主导航"><a href="index.html?layout=plans" target="_top">${text.GetStart.subscribeCdk}</a><a class="nav-current" href="#projects">接入应用</a><a href="https://github.com/MirrorChyan/docs" target="_blank" rel="noopener">${text.GetStart.apiDoc} ↗</a></nav><button class="header-lookup" type="button" data-shortcut="lookup">${symbol("key", 14)} ${text.GetStart.getKey} <span>↗</span></button></header>`;
 }
 function hero() {
   const title = escapeHtml(text.GetStart.title).replace("更新你的App", "<span>更新你的App</span>");
   const description = text.GetStart.description.split("<br></br>").map(escapeHtml).join("<br>");
-  return `<section class="projects-hero"><div class="project-breadcrumb"><a href="index.html?layout=a" target="_top">首页</a><span>/</span><span>项目列表</span></div><div class="hero-heading"><div><span class="eyebrow"><span class="status-dot"></span> MIRRORCHYAN / PROJECTS</span><h1>${title}</h1><p>${description}</p></div><div class="catalog-total"><strong>${catalog.length}<span>↗</span></strong><span>已接入应用</span></div></div></section>`;
+  return `<section class="projects-hero"><div class="project-breadcrumb"><a href="index.html?layout=plans" target="_top">首页</a><span>/</span><span>项目列表</span></div><div class="hero-heading"><div><span class="eyebrow"><span class="status-dot"></span> MIRRORCHYAN / PROJECTS</span><h1>${title}</h1><p>${description}</p></div><div class="catalog-total"><strong>${catalog.length}<span>↗</span></strong><span>已接入应用</span></div></div></section>`;
 }
 function searchControl() {
   return `<label class="project-search">${symbol("search", 17)}<input id="project-search" type="search" placeholder="搜索项目名称或简介" aria-label="搜索项目名称或简介" autocomplete="off"><kbd>/</kbd></label>`;
@@ -101,7 +101,7 @@ function sidebar() {
   return `<aside class="project-sidebar"><span class="sidebar-caption">项目分类</span><nav class="project-categories" aria-label="项目分类">${categoryControls()}</nav><div class="sidebar-system"><span class="sidebar-caption">筛选系统</span>${osSelect("sidebar-os-filter")}</div><a class="sidebar-integrate" href="https://github.com/MirrorChyan/docs" target="_blank" rel="noopener"><span class="integrate-icon">${symbol("plus", 23)}</span><strong>${text.Projects.joinUs}</strong><p>${text.Projects.contactUs}</p><span>${text.GetStart.apiDoc} ↗</span></a></aside>`;
 }
 function shortcuts() {
-  return `<section class="projects-shortcuts"><span>${symbol("key", 17)} ${text.Projects.shortcuts}</span><a href="index.html?layout=a" target="_top">${text.GetStart.subscribeCdk} ↗</a><button data-shortcut="lookup" type="button">${text.GetStart.getKey} ↗</button><button data-shortcut="transfer" type="button">${text.GetStart.transfer} ↗</button><a href="https://pd.qq.com/g/MirrorChyan" target="_blank" rel="noopener">${text.GetStart.discussion} ↗</a></section>`;
+  return `<section class="projects-shortcuts"><span>${symbol("key", 17)} ${text.Projects.shortcuts}</span><a href="index.html?layout=plans" target="_top">${text.GetStart.subscribeCdk} ↗</a><button data-shortcut="lookup" type="button">${text.GetStart.getKey} ↗</button><button data-shortcut="transfer" type="button">${text.GetStart.transfer} ↗</button><a href="https://pd.qq.com/g/MirrorChyan" target="_blank" rel="noopener">${text.GetStart.discussion} ↗</a></section>`;
 }
 function integrationBar() {
   return `<section class="project-join-bar"><span>${symbol("plus", 22)}</span><div><strong>${text.Projects.joinUs}</strong><p>${text.Projects.contactUs}</p></div><a href="https://github.com/MirrorChyan/docs" target="_blank" rel="noopener">${text.GetStart.apiDoc} ${symbol("arrow", 15)}</a></section>`;
@@ -111,10 +111,10 @@ function footer() {
 }
 function layout() {
   const toolbar = `<div class="project-toolbar">${searchControl()}${osSelect()}</div>`;
-  return `${header()}<main class="projects-main">${hero()}<section class="project-workspace ${projectLayout}" id="projects">${projectLayout === "a2" ? sidebar() : ""}<div class="project-results">${projectLayout !== "a2" ? `<div class="top-categories project-categories" aria-label="项目分类">${categoryControls()}</div>` : ""}${toolbar}<div class="results-heading"><h2 id="category-heading">全部项目 <span>${catalog.length}</span></h2><span id="results-caption" aria-live="polite">保持项目默认顺序</span></div><div id="catalog-results"></div><div class="project-pagination" id="pagination"></div></div></section>${integrationBar()}${shortcuts()}</main>${footer()}`;
+  return `${header()}<main class="projects-main">${hero()}<section class="project-workspace ${projectLayout}" id="projects">${projectLayout === "sidebar" ? sidebar() : ""}<div class="project-results">${projectLayout !== "sidebar" ? `<div class="top-categories project-categories" aria-label="项目分类">${categoryControls()}</div>` : ""}${toolbar}<div class="results-heading"><h2 id="category-heading">全部项目 <span>${catalog.length}</span></h2><span id="results-caption" aria-live="polite">保持项目默认顺序</span></div><div id="catalog-results"></div><div class="project-pagination" id="pagination"></div></div></section>${integrationBar()}${shortcuts()}</main>${footer()}`;
 }
 document.querySelector("#projects-app").innerHTML =
-  `${new URLSearchParams(location.search).has("embed") ? "" : `<div class="standalone-note"><a href="projects.html?layout=${projectLayout}">← Projects 布局评审</a><span>Phase 1 · A 风格 · 本地演示</span></div>`}${layout()}<dialog id="project-dialog" aria-labelledby="project-dialog-title"><form method="dialog"><button class="dialog-close" aria-label="关闭弹窗">×</button></form><div id="project-dialog-content"></div></dialog>`;
+  `${new URLSearchParams(location.search).has("embed") ? "" : `<div class="standalone-note"><a href="projects.html?layout=${projectLayout}">← Projects 布局评审</a><span>Projects 原型 · 本地演示</span></div>`}${layout()}<dialog id="project-dialog" aria-labelledby="project-dialog-title"><form method="dialog"><button class="dialog-close" aria-label="关闭弹窗">×</button></form><div id="project-dialog-content"></div></dialog>`;
 const projectDialog = document.querySelector("#project-dialog");
 function matches() {
   const query = state.query.toLowerCase().trim();
@@ -169,14 +169,14 @@ function renderResults() {
   if (!results.length) {
     document.querySelector("#catalog-results").innerHTML =
       `<div class="catalog-empty">${symbol("search", 29)}<h3>没有找到匹配的项目</h3><p>请调整关键词、项目分类或系统筛选。</p><button data-reset type="button">清除筛选 ${symbol("arrow", 14)}</button></div>`;
-  } else if (projectLayout === "a3") {
+  } else if (projectLayout === "details") {
     if (!page.some(project => project.resource === state.selected))
       state.selected = page[0].resource;
     document.querySelector("#catalog-results").innerHTML =
       `<div class="master-detail"><div class="master-list" aria-label="项目列表">${page.map(masterRow).join("")}</div><div class="desktop-detail">${detailPanel(catalog.find(project => project.resource === state.selected))}</div></div>`;
   } else {
     document.querySelector("#catalog-results").innerHTML =
-      `<div class="${projectLayout === "a1" ? "catalog-grid" : "catalog-list"}">${page.map(projectLayout === "a1" ? projectCard : projectRow).join("")}</div>`;
+      `<div class="${projectLayout === "grid" ? "catalog-grid" : "catalog-list"}">${page.map(projectLayout === "grid" ? projectCard : projectRow).join("")}</div>`;
   }
   document.querySelector("#pagination").innerHTML = results.length
     ? `<span>显示 ${(state.page - 1) * pageSize + 1}–${Math.min(state.page * pageSize, results.length)} / ${results.length} 个项目</span><div><button type="button" data-page="${state.page - 1}" ${state.page === 1 ? "disabled" : ""} aria-label="上一页">←</button><span>${state.page} <small>/ ${pageCount}</small></span><button type="button" data-page="${state.page + 1}" ${state.page === pageCount ? "disabled" : ""} aria-label="下一页">→</button></div>`
@@ -232,7 +232,7 @@ function showDownload(resource) {
   }
   activeDownload = { project, selected: {} };
   openDialog(
-    `<span class="dialog-eyebrow">MIRRORCHYAN / DOWNLOAD</span><div class="download-title">${avatar(project, 43)}<div><h2 id="project-dialog-title">${text.Download.download} ${escapeHtml(project.name)}</h2><p>${text.Download.prepare}</p></div></div><p class="download-project-desc">${escapeHtml(project.desc)}</p><form id="download-form"><div id="download-selects" class="download-selects"></div><label class="download-field cdk-field">${text.Download.cdkey}<input id="demo-cdk" value="DEMO-CDK-XXXX-XXXX" autocomplete="off" aria-describedby="local-download-note"></label><div class="download-cdk-link"><span id="local-download-note">本地演示，请勿输入真实 CDK</span><a href="index.html?layout=a" target="_top">${text.Download.buyCDKey} ↗</a></div><div class="download-legal">${escapeHtml(text.Download.disclaimer.replaceAll("{rid}", project.name)).replaceAll("&lt;br&gt;&lt;/br&gt;", "<br>")} <a href="https://mirrorchyan.com/disclaimer.html" target="_blank" rel="noopener">${text.Download.disclaimerLink}</a></div><button class="button primary demo-download-button" type="submit">${symbol("download", 17)} ${text.Download.download}</button><div id="download-result" role="status"></div></form>`
+    `<span class="dialog-eyebrow">MIRRORCHYAN / DOWNLOAD</span><div class="download-title">${avatar(project, 43)}<div><h2 id="project-dialog-title">${text.Download.download} ${escapeHtml(project.name)}</h2><p>${text.Download.prepare}</p></div></div><p class="download-project-desc">${escapeHtml(project.desc)}</p><form id="download-form"><div id="download-selects" class="download-selects"></div><label class="download-field cdk-field">${text.Download.cdkey}<input id="demo-cdk" value="DEMO-CDK-XXXX-XXXX" autocomplete="off" aria-describedby="local-download-note"></label><div class="download-cdk-link"><span id="local-download-note">本地演示，请勿输入真实 CDK</span><a href="index.html?layout=plans" target="_top">${text.Download.buyCDKey} ↗</a></div><div class="download-legal">${escapeHtml(text.Download.disclaimer.replaceAll("{rid}", project.name)).replaceAll("&lt;br&gt;&lt;/br&gt;", "<br>")} <a href="https://mirrorchyan.com/disclaimer.html" target="_blank" rel="noopener">${text.Download.disclaimerLink}</a></div><button class="button primary demo-download-button" type="submit">${symbol("download", 17)} ${text.Download.download}</button><div id="download-result" role="status"></div></form>`
   );
   renderDownloadFields();
 }

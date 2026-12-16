@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 export default function SecurityFooter() {
   const t = useTranslations("Checkout");
   return (
-    <div className="mt-5 text-center text-sm text-(--a-muted)">
+    <div className="mt-5 text-center text-sm text-(--mc-muted)">
       <p className="flex items-center justify-center gap-1.5">
         <ShieldCheck className="size-4" />
         {t("securePayment")}

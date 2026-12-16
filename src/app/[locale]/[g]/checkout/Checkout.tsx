@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -201,7 +201,7 @@ export default function Checkout(params: CheckoutProps) {
         <h1 className={styles.title}>{t("checkoutTitle")}</h1>
         <button
           onClick={() => router.replace("/")}
-          className="flex min-h-11 cursor-pointer items-center gap-1.5 text-(--a-accent) hover:underline"
+          className="flex min-h-11 cursor-pointer items-center gap-1.5 text-(--mc-accent) hover:underline"
         >
           <ArrowLeft className="size-4" />
           {t("backToPlans")}
@@ -210,8 +210,8 @@ export default function Checkout(params: CheckoutProps) {
       <p className={styles.description}>{t("completeYourOrder")}</p>
 
       {!planInfo ? (
-        <div role="status" className="flex flex-col items-center gap-4 py-32 text-(--a-muted)">
-          <Spinner className="text-(--a-accent)" />
+        <div role="status" className="flex flex-col items-center gap-4 py-32 text-(--mc-muted)">
+          <Spinner className="text-(--mc-accent)" />
           {t("loadingPlanInfo")}
         </div>
       ) : (

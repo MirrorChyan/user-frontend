@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 
 import {
   ArrowDownTrayIcon,
@@ -138,9 +138,9 @@ export function DownloadStatus({
   const t = useTranslations("Download");
 
   return (
-    <div className="space-y-4 pt-6 text-(--a-ink)">
+    <div className="space-y-4 pt-6 text-(--mc-ink)">
       <div className="text-center" role="status">
-        <span className="mb-4 inline-grid size-16 place-items-center rounded-full bg-(--a-tint) text-(--a-accent)">
+        <span className="mb-4 inline-grid size-16 place-items-center rounded-full bg-(--mc-tint) text-(--mc-accent)">
           {loading ? (
             <ArrowPathIcon className="size-8 motion-safe:animate-spin" />
           ) : (
@@ -149,18 +149,18 @@ export function DownloadStatus({
         </span>
         <h3 className="mb-2 text-xl font-semibold wrap-anywhere">{title}</h3>
         {autoDownloaded && (
-          <p className="text-(--a-muted)">{loading ? t("pleaseWait") : t("downloadInProgress")}</p>
+          <p className="text-(--mc-muted)">{loading ? t("pleaseWait") : t("downloadInProgress")}</p>
         )}
         {!loading &&
           !inAppBrowser &&
           (autoDownloaded ? (
-            <p className="mt-2 text-sm text-(--a-muted)">
+            <p className="mt-2 text-sm text-(--mc-muted)">
               {t("manualDownloadHint")}
               <a
                 href={url}
                 target={newTab ? "_blank" : undefined}
                 rel="noopener noreferrer"
-                className="ml-1 inline-flex min-h-11 items-center text-(--a-accent) underline"
+                className="ml-1 inline-flex min-h-11 items-center text-(--mc-accent) underline"
               >
                 {t("manualDownloadLink")}
               </a>
@@ -180,17 +180,17 @@ export function DownloadStatus({
 
       {inAppBrowser && <InAppDownloadNotice url={url} />}
 
-      <div className="space-y-3 rounded-2xl bg-(--a-soft) p-4 text-sm">
+      <div className="space-y-3 rounded-2xl bg-(--mc-soft) p-4 text-sm">
         <div className="flex gap-3">
           <ExclamationTriangleIcon className="size-5 shrink-0 text-amber-700 dark:text-amber-400" />
           <div>
             <h4 className="font-semibold">{t("importantNote")}</h4>
-            <p className="mt-1 text-(--a-muted)">{t("downloadWarning")}</p>
+            <p className="mt-1 text-(--mc-muted)">{t("downloadWarning")}</p>
           </div>
         </div>
         <button
           type="button"
-          className="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-2 border-t border-(--a-border) pt-3 text-left text-(--a-accent) hover:underline"
+          className="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-2 border-t border-(--mc-border) pt-3 text-left text-(--mc-accent) hover:underline"
           onClick={() => {
             getGroupUrl().then(url => {
               window.open(url, "_blank");

@@ -3,7 +3,7 @@
 import type { FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { KeyIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 import PaymentIcon from "@/components/checkout/PaymentIcon";
 import { useRouter } from "@/i18n/routing";
 import QQGroupLink from "@/components/QQGroupLink";

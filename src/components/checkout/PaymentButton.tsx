@@ -1,4 +1,4 @@
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 import { Button } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import Spinner from "./Spinner";

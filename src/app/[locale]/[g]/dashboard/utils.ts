@@ -1,6 +1,6 @@
 // 销售构成、请求趋势与图例使用相同调色板，文字颜色仍随主题切换。
 export const CHART_COLORS = [
-  "var(--a-accent)",
+  "var(--mc-accent)",
   "#12947e",
   "#9163d4",
   "#db772d",

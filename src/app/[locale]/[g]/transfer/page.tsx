@@ -8,7 +8,7 @@ import {
   ArrowRightIcon,
   ExclamationCircleIcon,
 } from "@heroicons/react/24/outline";
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 
 import { useRouter } from "@/i18n/routing";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
@@ -306,7 +306,7 @@ export default function Transmission() {
           />
         </div>
         <div className={styles.transferAction}>
-          <p id="transfer-tip" className="flex items-start gap-2 text-sm text-(--a-muted)">
+          <p id="transfer-tip" className="flex items-start gap-2 text-sm text-(--mc-muted)">
             <ExclamationCircleIcon className="size-5 shrink-0" />
             {t("transferTip")}
           </p>

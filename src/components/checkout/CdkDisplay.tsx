@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { addToast } from "@heroui/toast";
 import { copyText } from "@/lib/utils/clipboard";
 import { forgetPendingOrder } from "@/lib/utils/pendingOrders";
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 
 export default function CdkDisplay({
   cdk,
@@ -50,10 +50,10 @@ export default function CdkDisplay({
 
   return (
     <>
-      <p className="mb-2 text-sm text-(--a-muted)">{t("yourKey")}</p>
+      <p className="mb-2 text-sm text-(--mc-muted)">{t("yourKey")}</p>
       <button type="button" className={styles.keyBox} onClick={copy}>
         <span className="font-mono select-all">{cdk}</span>
-        <span className="flex items-center gap-1.5 text-sm font-medium text-(--a-accent)">
+        <span className="flex items-center gap-1.5 text-sm font-medium text-(--mc-accent)">
           <Copy className="size-4" />
           {t("copy")}
         </span>

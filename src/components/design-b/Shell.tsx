@@ -4,16 +4,15 @@ import { ArrowUpRightIcon, KeyIcon } from "@heroicons/react/24/outline";
 import { Link } from "@/i18n/routing";
 import IcpInfo from "@/components/home/IcpInfo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
-import styles from "./design-a.module.css";
-import flow from "./flow.module.css";
+import styles from "./design-b.module.css";
 
-export async function HeaderA({ current }: { current?: "home" | "projects" }) {
+export async function HeaderB({ current }: { current?: "home" | "projects" }) {
   const t = await getTranslations("GetStart");
-  const a = await getTranslations("LayoutA");
+  const layout = await getTranslations("Layout");
   const locale = await getLocale();
   return (
     <header className={styles.header}>
-      <Link href="/get-start" className={styles.brand} aria-label={a("home")}>
+      <Link href="/get-start" className={styles.brand} aria-label={layout("home")}>
         <img
           className={styles.brandIcon}
           src="/brand/mirrorchyan-logo.webp"
@@ -26,12 +25,12 @@ export async function HeaderA({ current }: { current?: "home" | "projects" }) {
           <small>MIRRORCHYAN</small>
         </span>
       </Link>
-      <nav aria-label={a("navigation")}>
+      <nav aria-label={layout("navigation")}>
         <Link href="/get-start" aria-current={current === "home" ? "page" : undefined}>
           {t("subscribeCdk")}
         </Link>
         <Link href="/projects" aria-current={current === "projects" ? "page" : undefined}>
-          {a("projects")}
+          {layout("projects")}
         </Link>
         <a href="https://github.com/MirrorChyan/docs" target="_blank" rel="noreferrer">
           {t("apiDoc")} <ArrowUpRightIcon />
@@ -49,46 +48,7 @@ export async function HeaderA({ current }: { current?: "home" | "projects" }) {
   );
 }
 
-/** Shared frame for user flows that are outside the homepage/catalog experiment. */
-export function PageFrameA({ children }: { children: React.ReactNode }) {
-  return (
-    <div className={`${styles.page} ${flow.frame}`}>
-      <HeaderA />
-      <main className={flow.main}>{children}</main>
-      <FooterA />
-    </div>
-  );
-}
-
-/** Developer workspace: keep its navigation separate from the public website. */
-export async function DashboardFrameA({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
-  const t = await getTranslations("Metadata");
-  return (
-    <div className={`${styles.page} ${flow.frame}`}>
-      <header className={flow.dashboardHeader}>
-        <Link href="/dashboard" className={styles.brand} aria-label={t("dashboard")}>
-          <img
-            className={styles.brandIcon}
-            src="/brand/mirrorchyan-logo.webp"
-            alt=""
-            width="40"
-            height="40"
-          />
-          <span>
-            {locale === "zh" ? "Mirror酱" : "MirrorChyan"}
-            <small>MIRRORCHYAN</small>
-          </span>
-        </Link>
-        <span className={flow.dashboardLabel}>DASHBOARD</span>
-        <LanguageSwitcher className={flow.dashboardLanguage} />
-      </header>
-      <main className={flow.wideMain}>{children}</main>
-    </div>
-  );
-}
-
-export async function HeroA({ compact = false }: { compact?: boolean }) {
+export async function HeroB({ compact = false }: { compact?: boolean }) {
   const t = await getTranslations("GetStart");
   const locale = await getLocale();
   const title = t("title");
@@ -122,7 +82,7 @@ export async function HeroA({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export async function ShortcutsA({ showSubscribe = false }: { showSubscribe?: boolean }) {
+export async function ShortcutsB({ showSubscribe = false }: { showSubscribe?: boolean }) {
   const t = await getTranslations("GetStart");
   const p = await getTranslations("Projects");
   return (
@@ -152,7 +112,7 @@ export async function ShortcutsA({ showSubscribe = false }: { showSubscribe?: bo
 }
 
 /** 只有首页显式开启备案信息。 */
-export async function FooterA({ showIcp = false }: { showIcp?: boolean }) {
+export async function FooterB({ showIcp = false }: { showIcp?: boolean }) {
   const t = await getTranslations("GetStart");
   return (
     <footer className={styles.footer}>

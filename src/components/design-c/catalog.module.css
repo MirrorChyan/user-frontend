@@ -21,7 +21,7 @@
 }
 
 .intro span {
-  color: var(--a-muted);
+  color: var(--mc-muted);
   font-size: 1.375rem;
   font-weight: 500;
 }
@@ -42,7 +42,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 4px;
-  background: color-mix(in srgb, var(--a-ink) 6%, var(--a-soft));
+  background: color-mix(in srgb, var(--mc-ink) 6%, var(--mc-soft));
   border-radius: 16px;
 }
 
@@ -55,26 +55,26 @@
 
 .categories button[aria-pressed="true"] {
   font-weight: 600;
-  background: var(--a-bg);
+  background: var(--mc-bg);
   box-shadow: 0 1px 5px rgb(0 0 0 / 12%);
 }
 
 :global(.dark) .categories button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--a-ink) 16%, var(--a-bg));
+  background: color-mix(in srgb, var(--mc-ink) 16%, var(--mc-bg));
 }
 
 .categories button span {
   margin-left: 8px;
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 
 .categories button:hover,
 .results button,
 .integrationAction,
 .empty button {
-  color: var(--a-accent);
+  color: var(--mc-accent);
 }
 
 .catalog button:enabled,
@@ -97,9 +97,9 @@
   min-height: 48px;
   padding-inline: 16px;
   border-radius: 16px;
-  background: var(--a-bg);
-  color: var(--a-ink);
-  border: 1px solid var(--a-border);
+  background: var(--mc-bg);
+  color: var(--mc-ink);
+  border: 1px solid var(--mc-border);
 }
 
 .search {
@@ -110,7 +110,7 @@
 
 .search svg,
 .search input::placeholder {
-  color: var(--a-muted);
+  color: var(--mc-muted);
   opacity: 1;
 }
 
@@ -122,7 +122,7 @@
 }
 
 .search:focus-within {
-  outline: 2px solid var(--a-accent);
+  outline: 2px solid var(--mc-accent);
   outline-offset: 2px;
 }
 
@@ -155,7 +155,7 @@
   justify-content: space-between;
   gap: 12px;
   font-size: 0.9375rem;
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 
 .results {
@@ -178,8 +178,8 @@
 .integration,
 .empty {
   border-radius: 22px;
-  background: var(--a-bg);
-  box-shadow: var(--a-shadow);
+  background: var(--mc-bg);
+  box-shadow: var(--mc-shadow);
 }
 
 .card {
@@ -205,8 +205,8 @@
   height: 64px;
   place-items: center;
   border-radius: 15px;
-  background: var(--a-soft);
-  color: var(--a-accent);
+  background: var(--mc-soft);
+  color: var(--mc-accent);
   font-size: 1.5rem;
   font-weight: 600;
   object-fit: cover;
@@ -228,7 +228,7 @@
 .integration p {
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   margin-top: 6px;
 }
 
@@ -248,13 +248,13 @@
   width: 44px;
   height: 44px;
   place-items: center;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   border-radius: 50%;
 }
 
 .website:hover {
-  color: var(--a-accent);
-  background: var(--a-soft);
+  color: var(--mc-accent);
+  background: var(--mc-soft);
 }
 
 .actions {
@@ -263,7 +263,7 @@
   justify-content: space-between;
   gap: 8px;
   font-size: 0.8125rem;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   text-wrap: pretty;
 }
 
@@ -285,9 +285,9 @@
   min-height: 36px;
   padding: 6px 16px;
   border-radius: 999px;
-  background: var(--a-tint);
+  background: var(--mc-tint);
   font-size: 0.875rem;
-  color: var(--a-accent);
+  color: var(--mc-accent);
 }
 
 /* 按钮覆盖整张卡片，右上角的项目主页链接保留独立的点击区域。 */
@@ -303,7 +303,7 @@
 .download:focus-visible,
 .pagination button[aria-current="page"] {
   color: white;
-  background: var(--a-button);
+  background: var(--mc-button);
 }
 
 .catalog .download:focus-visible {
@@ -311,7 +311,7 @@
 }
 
 .download:focus-visible::after {
-  outline: 2px solid var(--a-accent);
+  outline: 2px solid var(--mc-accent);
   outline-offset: 3px;
 }
 
@@ -331,15 +331,15 @@
   min-width: 44px;
   min-height: 44px;
   border-radius: 999px;
-  color: var(--a-accent);
+  color: var(--mc-accent);
 }
 
 .pagination button:enabled:not([aria-current]):hover {
-  background: var(--a-bg);
+  background: var(--mc-bg);
 }
 
 .pagination button:disabled {
-  color: var(--a-muted);
+  color: var(--mc-muted);
   opacity: 0.6;
 }
 
@@ -354,7 +354,7 @@
 .empty {
   padding: 56px 24px;
   text-align: center;
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 
 .empty > svg {
@@ -367,7 +367,7 @@
   font-size: 1.375rem;
   font-weight: 600;
   margin: 16px 0 8px;
-  color: var(--a-ink);
+  color: var(--mc-ink);
 }
 
 .empty button {
@@ -389,8 +389,8 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  color: var(--a-accent);
-  background: var(--a-tint);
+  color: var(--mc-accent);
+  background: var(--mc-tint);
 }
 
 .integrationAction {

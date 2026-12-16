@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import AppDialog from "@/components/AppDialog";
-import PlanTitle from "@/components/design-c/PlanTitle";
+import PlanTitle from "@/components/PlanTitle";
 import ShowKeyInfo from "@/components/checkout/ShowKeyInfo";
 import Spinner from "./Spinner";
 import QQGroupLink from "@/components/QQGroupLink";
@@ -42,27 +42,27 @@ export default function QRCodePayModal({
         <ShowKeyInfo info={orderInfo} />
       ) : (
         <div className="text-center">
-          <p className="text-sm text-(--a-muted)">
+          <p className="text-sm text-(--mc-muted)">
             {t("productTitle")}: <PlanTitle title={planInfo.title} />
           </p>
           <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
             <span className="sr-only">{t("amountToPay")}</span>
             {gT("priceSymbol")} {currentPrice}
           </p>
-          <div className="mx-auto my-5 w-fit max-w-full rounded-2xl border border-(--a-border) bg-white p-2">
+          <div className="mx-auto my-5 w-fit max-w-full rounded-2xl border border-(--mc-border) bg-white p-2">
             {children}
           </div>
           <p className="font-medium">{t("scanQRCodeToPay")}</p>
           {isPolling && (
             <div
               role="status"
-              className="mt-2 flex items-center justify-center gap-2 text-sm text-(--a-muted)"
+              className="mt-2 flex items-center justify-center gap-2 text-sm text-(--mc-muted)"
             >
               <Spinner size="sm" />
               {t("checkingPaymentStatus")}
             </div>
           )}
-          <div className="mt-6 border-t border-(--a-border) pt-5 text-sm text-(--a-muted)">
+          <div className="mt-6 border-t border-(--mc-border) pt-5 text-sm text-(--mc-muted)">
             <p>{t("paymentNote")}</p>
             <QQGroupLink text={t("paymentIssue")} />
           </div>

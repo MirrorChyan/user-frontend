@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { ChartBarIcon } from "@heroicons/react/24/outline";
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 import { useTranslations } from "next-intl";
 import { Button, Switch } from "@heroui/react";
 import { addToast, closeAll } from "@heroui/toast";
@@ -105,8 +105,8 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
             onValueChange={setIsUa}
             classNames={{
               base: "min-h-11 max-w-none flex-row-reverse justify-between",
-              wrapper: "me-0 group-data-[selected=true]:bg-[var(--a-button)]",
-              label: "text-[var(--a-ink)] text-sm",
+              wrapper: "me-0 group-data-[selected=true]:bg-[var(--mc-button)]",
+              label: "text-[var(--mc-ink)] text-sm",
             }}
           >
             {t("tooltip")}

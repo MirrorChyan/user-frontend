@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 
 import AppDialog from "@/components/AppDialog";
 import { Accordion, AccordionItem, Button, Input } from "@heroui/react";
@@ -111,7 +111,7 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
             key="renewal"
             aria-label={t("renewalTitle")}
             title={
-              <span className="flex items-center gap-2 text-(--a-accent)">
+              <span className="flex items-center gap-2 text-(--mc-accent)">
                 <RefreshCw className="size-4 shrink-0" />
                 {t("renewalTitle")}
               </span>

@@ -4,10 +4,10 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import type { Plan } from "@/app/requests/plan";
-import PlanCardA from "./PlanCardA";
-import styles from "./design-a.module.css";
+import PlanCardB from "./PlanCardB";
+import styles from "./design-b.module.css";
 
-export default function PlansA({
+export default function PlansB({
   homePlans,
   morePlans,
   C2URate,
@@ -22,7 +22,7 @@ export default function PlansA({
     <section className={styles.plans} aria-label={t("subscribeCdk")}>
       <div className={styles.planGrid}>
         {homePlans.map(plan => (
-          <PlanCardA key={plan.plan_id} plan={plan} C2URate={C2URate} />
+          <PlanCardB key={plan.plan_id} plan={plan} C2URate={C2URate} />
         ))}
       </div>
       {morePlans.length > 0 && (
@@ -39,7 +39,7 @@ export default function PlansA({
           {expanded && (
             <div className={styles.planGrid} id="additional-plans">
               {morePlans.map(plan => (
-                <PlanCardA key={plan.plan_id} plan={plan} C2URate={C2URate} />
+                <PlanCardB key={plan.plan_id} plan={plan} C2URate={C2URate} />
               ))}
             </div>
           )}

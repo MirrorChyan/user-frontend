@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 import Spinner from "./Spinner";
 import { useTranslations } from "next-intl";
 import AppDialog from "@/components/AppDialog";
@@ -32,12 +32,12 @@ export default function WaitForPayModal({
   return (
     <AppDialog open={open} title={paymentType} onClose={onClose}>
       {isLoading || !orderInfo ? (
-        <div className="text-center text-sm text-(--a-muted)">
+        <div className="text-center text-sm text-(--mc-muted)">
           <div
             role="status"
             className="flex flex-col items-center justify-center gap-4 py-8 text-base"
           >
-            <Spinner className="text-(--a-accent)" />
+            <Spinner className="text-(--mc-accent)" />
             {orderT("ProcessingOrder")}
           </div>
           {paymentUrl && (
@@ -53,7 +53,7 @@ export default function WaitForPayModal({
               </a>
             </>
           )}
-          <div className="mt-6 border-t border-(--a-border) pt-5">
+          <div className="mt-6 border-t border-(--mc-border) pt-5">
             <p>{t("paymentNote")}</p>
             <QQGroupLink text={t("paymentIssue")} />
           </div>

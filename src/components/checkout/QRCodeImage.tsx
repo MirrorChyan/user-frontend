@@ -55,7 +55,7 @@ export default function QRCodeImage({ value, size = 256, logo }: QRCodeImageProp
           {logo && <div className="absolute inset-0 flex items-center justify-center">{logo}</div>}
         </>
       ) : (
-        <div role="status" className="text-(--a-button)">
+        <div role="status" className="text-(--mc-button)">
           <Spinner />
           <span className="sr-only">{t("generatingQRCode")}</span>
         </div>

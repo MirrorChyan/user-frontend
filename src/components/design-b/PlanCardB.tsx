@@ -7,9 +7,9 @@ import type { Plan } from "@/app/requests/plan";
 import { Link } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
 import { usePlanDisplay } from "@/hooks/usePlanDisplay";
-import styles from "./design-a.module.css";
+import styles from "./design-b.module.css";
 
-export default function PlanCardA({ plan, C2URate }: { plan: Plan; C2URate: number }) {
+export default function PlanCardB({ plan, C2URate }: { plan: Plan; C2URate: number }) {
   const t = useTranslations("GetStart");
   const { planName, price, originalPrice } = usePlanDisplay(plan, C2URate);
   return (

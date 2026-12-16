@@ -102,27 +102,10 @@ button {
   border-radius: 7px;
   font-weight: 600;
 }
-.layout-tabs button span {
-  display: inline-grid;
-  place-items: center;
-  font:
-    600 10px "Segoe UI",
-    sans-serif;
-  border: 1px solid #dce0e6;
-  width: 17px;
-  height: 17px;
-  border-radius: 4px;
-  margin-right: 4px;
-}
 .layout-tabs button[aria-pressed="true"] {
   background: #fff;
   color: #343e52;
   box-shadow: 0 2px 5px #15244012;
-}
-.layout-tabs button[aria-pressed="true"] span {
-  background: #5b55e8;
-  color: white;
-  border-color: #5b55e8;
 }
 .lab-tools {
   display: flex;
@@ -357,9 +340,6 @@ iframe {
   .layout-tabs button {
     padding: 8px 6px;
     font-size: 11px;
-  }
-  .layout-tabs button span {
-    display: none;
   }
   .preview-area {
     padding: 10px 6px;

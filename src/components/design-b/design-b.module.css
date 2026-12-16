@@ -1,15 +1,15 @@
 .page {
-  --a-bg: #fff;
-  --a-soft: #f8f9fc;
-  --a-ink: #30364a;
-  --a-muted: #606b80;
-  --a-border: #e5e8f0;
-  --a-accent: #584bd9;
-  --a-tint: #f2efff;
+  --mc-bg: #fff;
+  --mc-soft: #f8f9fc;
+  --mc-ink: #30364a;
+  --mc-muted: #606b80;
+  --mc-border: #e5e8f0;
+  --mc-accent: #584bd9;
+  --mc-tint: #f2efff;
   min-height: 100vh;
   font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  background: var(--a-bg);
-  color: var(--a-ink);
+  background: var(--mc-bg);
+  color: var(--mc-ink);
   padding-bottom: 20px;
 }
 /*
@@ -93,7 +93,7 @@
   letter-spacing: 1.8px;
   font-weight: 600;
   margin-top: 4px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 .header nav {
   display: flex;
@@ -102,7 +102,7 @@
   margin-left: auto;
   margin-right: 18px;
   font-size: 12px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 .header nav a {
   display: flex;
@@ -114,14 +114,14 @@
   height: 12px;
 }
 .header nav a[aria-current="page"] {
-  color: var(--a-accent);
+  color: var(--mc-accent);
   font-weight: 600;
 }
 .lookup {
   display: flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid var(--a-border);
+  border: 1px solid var(--mc-border);
   border-radius: 7px;
   padding: 10px 13px;
   font-size: 12px;
@@ -133,7 +133,7 @@
 }
 .lookup svg:last-child {
   margin-left: 8px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 .hero {
   text-align: center;
@@ -155,12 +155,12 @@
 .hero h1 > span {
   display: inline;
   margin-left: 0.1em;
-  color: var(--a-accent);
+  color: var(--mc-accent);
 }
 .hero p {
   font-size: 16px;
   line-height: 1.9;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   margin: 24px auto 0;
   max-width: 720px;
 }
@@ -179,16 +179,16 @@
   min-height: 88px;
   margin: 40px auto 0;
   padding: 22px 24px;
-  border: 1px solid var(--a-border);
+  border: 1px solid var(--mc-border);
   border-radius: 14px;
-  color: var(--a-ink);
-  background: linear-gradient(110deg, var(--a-tint), var(--a-bg));
+  color: var(--mc-ink);
+  background: linear-gradient(110deg, var(--mc-tint), var(--mc-bg));
   transition:
     border-color 150ms,
     box-shadow 150ms;
 }
 .projectBanner:hover {
-  border-color: var(--a-accent);
+  border-color: var(--mc-accent);
   box-shadow: 0 4px 16px rgb(88 75 217 / 6%);
 }
 .bannerCopy {
@@ -204,7 +204,7 @@
 .bannerCopy svg {
   width: 18px;
   height: 18px;
-  color: var(--a-accent);
+  color: var(--mc-accent);
 }
 .avatars {
   display: flex;
@@ -216,9 +216,9 @@
   height: 40px;
   object-fit: cover;
   flex-shrink: 0;
-  border: 2px solid var(--a-bg);
+  border: 2px solid var(--mc-bg);
   border-radius: 10px;
-  background: var(--a-soft);
+  background: var(--mc-soft);
 }
 .plans {
   margin-top: 32px;
@@ -232,15 +232,15 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 1px solid var(--a-border);
+  border: 1px solid var(--mc-border);
   border-radius: 14px;
   padding: 24px;
-  background: var(--a-bg);
+  background: var(--mc-bg);
   box-shadow: 0 4px 18px #33395903;
 }
 .popularPlan {
   border-color: #8f81ea;
-  background: linear-gradient(135deg, var(--a-tint), var(--a-bg) 75%);
+  background: linear-gradient(135deg, var(--mc-tint), var(--mc-bg) 75%);
   box-shadow: 0 7px 24px #6355cb10;
 }
 .planSymbol {
@@ -249,7 +249,7 @@
   display: grid;
   place-content: center;
   color: #9c96b9;
-  background: var(--a-soft);
+  background: var(--mc-soft);
   border-radius: 9px;
 }
 .planHeading {
@@ -262,8 +262,8 @@
   height: 21px;
 }
 .popularPlan .planSymbol {
-  color: var(--a-accent);
-  background: var(--a-tint);
+  color: var(--mc-accent);
+  background: var(--mc-tint);
 }
 .planCard h3 {
   font-size: 16px;
@@ -288,14 +288,14 @@
 }
 .planPrice del {
   font-size: 13px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   margin-left: 4px;
 }
 .planAction {
   margin-top: auto;
   border: 1px solid #dcd7f3;
   border-radius: 7px;
-  color: var(--a-accent);
+  color: var(--mc-accent);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -305,15 +305,15 @@
   font-weight: 600;
 }
 .planAction:hover {
-  background: var(--a-tint);
+  background: var(--mc-tint);
 }
 .planAction svg {
   width: 16px;
   height: 16px;
 }
 .popularPlan .planAction {
-  background: var(--a-accent);
-  border-color: var(--a-accent);
+  background: var(--mc-accent);
+  border-color: var(--mc-accent);
   color: #fff;
 }
 .popularPlan .planAction:hover {
@@ -323,7 +323,7 @@
   display: block;
   padding: 9px 18px;
   margin: 17px auto;
-  color: var(--a-accent);
+  color: var(--mc-accent);
   font-size: 12px;
 }
 .shortcuts {
@@ -331,11 +331,11 @@
   display: flex;
   align-items: center;
   gap: 23px;
-  background: var(--a-soft);
-  border: 1px solid var(--a-border);
+  background: var(--mc-soft);
+  border: 1px solid var(--mc-border);
   border-radius: 10px;
   padding: 20px 23px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 .shortcuts > span {
   display: flex;
@@ -359,7 +359,7 @@
   font-size: 11px;
 }
 .shortcuts a:hover {
-  color: var(--a-accent);
+  color: var(--mc-accent);
 }
 .shortcuts a svg {
   width: 12px;
@@ -368,14 +368,14 @@
 .footer {
   max-width: 1068px;
   margin: 0 auto;
-  border-top: 1px solid var(--a-border);
+  border-top: 1px solid var(--mc-border);
   padding: 26px 0 6px;
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
   align-items: center;
   justify-content: space-between;
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 .footerLinks {
   display: flex;
@@ -419,12 +419,12 @@
   white-space: nowrap;
 }
 .compactHero h1 > span {
-  color: var(--a-accent);
+  color: var(--mc-accent);
 }
 .compactHero p {
   font-size: 11px;
   line-height: 2;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   margin-top: 15px;
 }
 .catalogTotal {
@@ -434,12 +434,12 @@
   flex-shrink: 0;
   gap: 6px;
   margin-top: 16px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   font-size: 13px;
   line-height: 1.5;
 }
 .catalogTotal strong {
-  color: var(--a-accent);
+  color: var(--mc-accent);
   font-size: 36px;
   font-weight: 650;
   letter-spacing: -1px;
@@ -450,14 +450,14 @@
   align-items: center;
   gap: 7px;
   padding-bottom: 17px;
-  border-bottom: 1px solid var(--a-border);
+  border-bottom: 1px solid var(--mc-border);
   margin-bottom: 20px;
 }
 .categories button {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   padding: 10px 13px;
   border: 1px solid transparent;
   border-radius: 7px;
@@ -473,8 +473,8 @@
   margin-left: 3px;
 }
 .categories button[aria-pressed="true"] {
-  color: var(--a-accent);
-  background: var(--a-tint);
+  color: var(--mc-accent);
+  background: var(--mc-tint);
   border-color: #e8e1fc;
   font-weight: 600;
 }
@@ -494,12 +494,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid var(--a-border);
+  border: 1px solid var(--mc-border);
   border-radius: 8px;
   padding: 12px 14px;
   flex: 1;
-  background: var(--a-soft);
-  color: var(--a-muted);
+  background: var(--mc-soft);
+  color: var(--mc-muted);
 }
 .search input {
   border: none;
@@ -508,7 +508,7 @@
   min-width: 0;
   width: 100%;
   font-size: 12px;
-  color: var(--a-ink);
+  color: var(--mc-ink);
 }
 .search input:focus-visible {
   outline: none;
@@ -518,20 +518,20 @@
   outline-offset: 3px;
 }
 .search input::placeholder {
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 .systemFilter {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   font-size: 11px;
 }
 .systemFilter select {
-  color: var(--a-ink);
-  background: var(--a-bg);
-  border: 1px solid var(--a-border);
+  color: var(--mc-ink);
+  background: var(--mc-bg);
+  border: 1px solid var(--mc-border);
   border-radius: 7px;
   padding: 11px 25px 11px 12px;
   min-width: 135px;
@@ -552,14 +552,14 @@
 .catalogHeading h2 > span {
   font-size: 10px;
   margin-left: 6px;
-  background: var(--a-soft);
+  background: var(--mc-soft);
   padding: 3px 7px;
   border-radius: 4px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 .catalogHeading > span {
   font-size: 10px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 .projectGrid {
   display: grid;
@@ -569,8 +569,8 @@
 .projectCard {
   position: relative;
   isolation: isolate;
-  border: 1px solid var(--a-border);
-  background: var(--a-bg);
+  border: 1px solid var(--mc-border);
+  background: var(--mc-bg);
   border-radius: 12px;
   padding: 21px 20px 0;
   display: flex;
@@ -597,16 +597,16 @@
   height: 46px;
   object-fit: cover;
   border-radius: 11px;
-  border: 1px solid var(--a-border);
-  background: var(--a-soft);
+  border: 1px solid var(--mc-border);
+  background: var(--mc-soft);
   flex-shrink: 0;
 }
 .projectInitial {
   display: grid;
   place-content: center;
   font-size: 24px;
-  color: var(--a-accent);
-  background: var(--a-tint);
+  color: var(--mc-accent);
+  background: var(--mc-tint);
 }
 .cardHeading > div {
   min-width: 0;
@@ -619,7 +619,7 @@
 }
 .cardHeading > div > span {
   font-size: 10px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   display: block;
   margin-top: 5px;
 }
@@ -628,7 +628,7 @@
   z-index: 2;
   margin-left: auto;
   align-self: flex-start;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   padding: 2px;
   flex-shrink: 0;
 }
@@ -638,7 +638,7 @@
 }
 .projectDescription {
   font-size: 12px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   line-height: 1.85;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -666,10 +666,10 @@
   font-size: 9px;
   line-height: 1.6;
   padding: 2px 6px;
-  color: var(--a-muted);
-  border: 1px solid var(--a-border);
+  color: var(--mc-muted);
+  border: 1px solid var(--mc-border);
   border-radius: 4px;
-  background: var(--a-soft);
+  background: var(--mc-soft);
 }
 .cardActions {
   display: flex;
@@ -678,7 +678,7 @@
   gap: 10px;
   margin-top: auto;
   padding: 13px 0;
-  border-top: 1px solid var(--a-border);
+  border-top: 1px solid var(--mc-border);
 }
 .downloadAction {
   display: inline-flex;
@@ -689,8 +689,8 @@
   padding: 7px 11px;
   border-radius: 6px;
   border: 1px solid #e7e0fa;
-  color: var(--a-accent);
-  background: var(--a-tint);
+  color: var(--mc-accent);
+  background: var(--mc-tint);
   cursor: pointer;
 }
 /* One native button covers the card; the project website remains a separate link. */
@@ -705,7 +705,7 @@
   outline: none;
 }
 .downloadAction:focus-visible::after {
-  outline: 2px solid var(--a-accent);
+  outline: 2px solid var(--mc-accent);
   outline-offset: 4px;
 }
 .downloadAction svg {
@@ -724,12 +724,12 @@
   flex-wrap: wrap;
   gap: 20px;
   font-size: 12px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   margin-top: 28px;
   padding: 20px;
-  border: 1px solid var(--a-border);
+  border: 1px solid var(--mc-border);
   border-radius: 12px;
-  background: var(--a-soft);
+  background: var(--mc-soft);
 }
 .paginationControls,
 .pageNumbers {
@@ -739,7 +739,7 @@
   gap: 8px;
 }
 .pagination button {
-  border: 1px solid var(--a-border);
+  border: 1px solid var(--mc-border);
   border-radius: 8px;
   min-width: 42px;
   min-height: 44px;
@@ -748,8 +748,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--a-bg);
-  color: var(--a-accent);
+  background: var(--mc-bg);
+  color: var(--mc-accent);
   font-size: 13px;
   font-weight: 550;
   cursor: pointer;
@@ -763,8 +763,8 @@
   cursor: not-allowed;
 }
 .pagination button:not(:disabled):hover {
-  background: var(--a-tint);
-  border-color: var(--a-accent);
+  background: var(--mc-tint);
+  border-color: var(--mc-accent);
 }
 .pagination .pageStep {
   padding-inline: 15px;
@@ -782,7 +782,7 @@
 }
 .pageGap {
   padding-inline: 2px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
 }
 .mobilePage {
   display: none;
@@ -790,10 +790,10 @@
 .empty {
   padding: 50px 20px;
   text-align: center;
-  border: 1px dashed var(--a-border);
+  border: 1px dashed var(--mc-border);
   border-radius: 10px;
-  background: var(--a-soft);
-  color: var(--a-muted);
+  background: var(--mc-soft);
+  color: var(--mc-muted);
 }
 .empty > svg {
   width: 28px;
@@ -813,8 +813,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--a-accent);
-  background: var(--a-tint);
+  color: var(--mc-accent);
+  background: var(--mc-tint);
   padding: 9px 13px;
   border-radius: 6px;
   margin-top: 20px;
@@ -829,19 +829,19 @@
   align-items: center;
   gap: 15px;
   border: 1px dashed #dcd5ef;
-  background: var(--a-bg);
+  background: var(--mc-bg);
   border-radius: 10px;
   padding: 19px 22px;
   margin-top: 30px;
 }
 .integration:hover {
-  border-color: var(--a-accent);
-  background: var(--a-soft);
+  border-color: var(--mc-accent);
+  background: var(--mc-soft);
 }
 .integration > span:first-child {
   width: 36px;
   height: 36px;
-  background: var(--a-tint);
+  background: var(--mc-tint);
   color: #a392c5;
   border-radius: 8px;
   display: grid;
@@ -854,7 +854,7 @@
 }
 .integration p {
   font-size: 11px;
-  color: var(--a-muted);
+  color: var(--mc-muted);
   margin-top: 5px;
 }
 .integrationAction {
@@ -862,7 +862,7 @@
   align-items: center;
   gap: 18px;
   font-size: 11px;
-  color: var(--a-accent);
+  color: var(--mc-accent);
   margin-left: auto;
   white-space: nowrap;
 }
@@ -874,13 +874,13 @@
   margin-top: 22px;
 }
 :global(.dark) .page {
-  --a-bg: #111624;
-  --a-soft: #191f30;
-  --a-ink: #e1e3ed;
-  --a-muted: #969fb4;
-  --a-border: #2b334a;
-  --a-accent: #aaa0f6;
-  --a-tint: #28243e;
+  --mc-bg: #111624;
+  --mc-soft: #191f30;
+  --mc-ink: #e1e3ed;
+  --mc-muted: #969fb4;
+  --mc-border: #2b334a;
+  --mc-accent: #aaa0f6;
+  --mc-tint: #28243e;
 }
 :global(.dark) .page .planAction,
 :global(.dark) .page .downloadAction,
@@ -1294,7 +1294,7 @@
     margin-top: 24px;
     padding: 18px 0 0;
     border: 0;
-    border-top: 1px solid var(--a-border);
+    border-top: 1px solid var(--mc-border);
     border-radius: 0;
     background: none;
   }
@@ -1312,13 +1312,13 @@
     justify-content: center;
     align-items: baseline;
     min-width: 46px;
-    color: var(--a-ink);
+    color: var(--mc-ink);
     font-size: 14px;
     font-weight: 600;
     white-space: pre;
   }
   .mobilePage small {
-    color: var(--a-muted);
+    color: var(--mc-muted);
     font-size: 12px;
     font-weight: 400;
   }

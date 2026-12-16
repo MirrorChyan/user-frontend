@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import Exposure from "@/components/Exposure";
 import { Slot } from "@/config/group";
 import { groupOf } from "@/lib/group";
-import ProjectsA from "@/components/design-a/ProjectsA";
+import ProjectsB from "@/components/design-b/ProjectsB";
 import ProjectsC from "@/components/design-c/ProjectsC";
 import { listedProjects } from "@/lib/utils/project";
 import { isAlipayOrderId } from "@/lib/utils/payment";
@@ -23,7 +23,7 @@ export default async function ProjectsPage({
   const returnedOrderId = isAlipayOrderId(payment_order) ? payment_order : undefined;
 
   const group = groupOf((await params).g, Slot.PageGroup);
-  const Projects = group === "c" ? ProjectsC : ProjectsA;
+  const Projects = group === "c" ? ProjectsC : ProjectsB;
 
   return (
     <>

@@ -1,30 +1,35 @@
 const labConfig = window.LAYOUT_LAB || {};
 const concepts = labConfig.concepts || {
-  a: { title: "A · 套餐直达", description: "Phase 1 采用 A 方向；B / C / D 保留备选，暂不上线。" },
-  b: {
-    title: "B · 应用优先",
-    description: "备选方案，Phase 1 暂不上线。先找应用，再进入订阅。",
-  },
-  c: {
-    title: "C · 极简品牌",
-    description: "备选方案，Phase 1 暂不上线。保留深色排版和更新流程。",
-  },
-  d: {
-    title: "D · 分步引导",
-    description: "备选方案，Phase 1 暂不上线。保留分步选择的交互方向。",
-  },
+  plans: { title: "套餐直达", description: "先展示订阅套餐，方便直接比较价格。" },
+  apps: { title: "应用优先", description: "先查找接入的应用，再进入订阅。" },
+  brand: { title: "极简品牌", description: "用深色排版和示意图展示更新流程。" },
+  steps: { title: "分步引导", description: "选择订阅时长后，再确认方案。" },
 };
 const query = new URLSearchParams(location.search);
 const layoutKeys = Object.keys(concepts);
 const layoutFile = key => concepts[key].file || `${key}.html`;
 const storageKey = labConfig.storageKey || "mc-layout-shortlist";
-let layout = concepts[query.get("layout")] ? query.get("layout") : layoutKeys[0];
+// 只在读取旧原型书签和浏览器收藏时转换旧编号。
+const oldIds = {
+  a: "plans",
+  b: "apps",
+  c: "brand",
+  d: "steps",
+  a1: "grid",
+  a2: "sidebar",
+  a3: "details",
+};
+const conceptKey = id => oldIds[id] ?? id;
+const requested = conceptKey(query.get("layout"));
+let layout = layoutKeys.includes(requested) ? requested : layoutKeys[0];
 let device = query.get("device") === "mobile" ? "mobile" : "desktop";
 let comparing = query.get("compare") === "1";
 let favorites = [];
 try {
   favorites = JSON.parse(localStorage.getItem(storageKey) || "[]");
-  if (!Array.isArray(favorites)) favorites = [];
+  favorites = Array.isArray(favorites)
+    ? favorites.map(conceptKey).filter(key => layoutKeys.includes(key))
+    : [];
 } catch {
   /* Local file/private browsing still supports preview. */
 }

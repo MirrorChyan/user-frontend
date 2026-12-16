@@ -13,14 +13,14 @@ import {
 import type { ProjectCardProps } from "@/components/ProjectCard";
 import ProjectCardView from "@/components/ProjectCardView";
 import { DEPENDENCIES_TYPE_ID, GAME_TOOLS_TYPE_ID } from "@/lib/utils/project";
+import { supportedSystems, systemLabel } from "@/lib/utils/projectPlatform";
 import ProjectCardC from "./ProjectCardC";
-import { supportedSystems, systemLabel } from "../design-a/platform";
 import styles from "./catalog.module.css";
 
 const PAGE_SIZE = 30;
 
 export default function ProjectsCatalogC({ projects }: { projects: ProjectCardProps[] }) {
-  const a = useTranslations("LayoutA");
+  const layout = useTranslations("Layout");
   const c = useTranslations("LayoutC");
   const p = useTranslations("Projects");
   const params = useSearchParams();
@@ -75,9 +75,9 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
     catalog?.scrollIntoView({ block: "start" });
   };
   return (
-    <section id="catalog" className={styles.catalog} tabIndex={-1} aria-label={a("projects")}>
+    <section id="catalog" className={styles.catalog} tabIndex={-1} aria-label={layout("projects")}>
       <div className={styles.toolbar}>
-        <div className={styles.categories} role="group" aria-label={a("categories")}>
+        <div className={styles.categories} role="group" aria-label={p("categories")}>
           {categories.map(item => (
             <button
               key={item.id}
@@ -125,16 +125,16 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
         <label className={styles.systemFilter}>
           <select
             value={system}
-            aria-label={a("filterSystem")}
+            aria-label={p("filterSystem")}
             onChange={event => {
               setSystem(event.target.value);
               setPage(1);
             }}
           >
-            <option value="all">{a("allSystems")}</option>
+            <option value="all">{p("allSystems")}</option>
             {["windows", "macos", "linux", "android"].map(value => (
               <option key={value} value={value}>
-                {systemLabel(value, a("genericResource"))}
+                {systemLabel(value, p("genericResource"))}
               </option>
             ))}
           </select>
@@ -143,11 +143,11 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
       </div>
       <div className={hasFilter ? styles.results : "sr-only"}>
         <span aria-live="polite">
-          {hasFilter ? a("resultsCount", { count: filtered.length }) : a("defaultOrder")}
+          {hasFilter ? p("resultsCount", { count: filtered.length }) : p("defaultOrder")}
         </span>
         {hasFilter && filtered.length > 0 && (
           <button type="button" onClick={reset}>
-            {a("clearFilters")}
+            {p("clearFilters")}
           </button>
         )}
       </div>
@@ -158,18 +158,18 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
       ) : (
         <div className={styles.empty}>
           <MagnifyingGlassIcon />
-          <h2>{a("noResults")}</h2>
-          <p>{a("noResultsHint")}</p>
+          <h2>{p("noResults")}</h2>
+          <p>{p("noResultsHint")}</p>
           <button type="button" onClick={reset}>
-            {a("clearFilters")}
+            {p("clearFilters")}
             <ArrowRightIcon />
           </button>
         </div>
       )}
       {pages > 1 && (
-        <nav className={styles.pagination} aria-label={a("pagination")}>
+        <nav className={styles.pagination} aria-label={p("pagination")}>
           <span aria-live="polite">
-            {a("showing", {
+            {p("showing", {
               start: (activePage - 1) * PAGE_SIZE + 1,
               end: Math.min(activePage * PAGE_SIZE, filtered.length),
               total: filtered.length,
@@ -179,12 +179,12 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
             <button
               type="button"
               className={styles.pageStep}
-              aria-label={a("previousPage")}
+              aria-label={p("previousPage")}
               disabled={activePage <= 1}
               onClick={() => changePage(activePage - 1)}
             >
               <ArrowLeftIcon />
-              {a("previousPage")}
+              {p("previousPage")}
             </button>
             <div className={styles.pageNumbers}>
               {pageNumbers.map((number, index) => (
@@ -194,7 +194,7 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
                   )}
                   <button
                     type="button"
-                    aria-label={a("pageNumber", { page: number })}
+                    aria-label={p("pageNumber", { page: number })}
                     aria-current={number === activePage ? "page" : undefined}
                     onClick={() => changePage(number)}
                   >
@@ -210,11 +210,11 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
             <button
               type="button"
               className={styles.pageStep}
-              aria-label={a("nextPage")}
+              aria-label={p("nextPage")}
               disabled={activePage >= pages}
               onClick={() => changePage(activePage + 1)}
             >
-              {a("nextPage")}
+              {p("nextPage")}
               <ArrowRightIcon />
             </button>
           </div>

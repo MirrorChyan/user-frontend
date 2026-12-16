@@ -1,4 +1,4 @@
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { CheckCircle, Gift, Layers, MessageCircle, TrendingUp } from "lucide-react";
 import type { PaidOrder } from "@/app/requests/order";
@@ -99,7 +99,7 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
       </h2>
       <CdkDisplay cdk={info.cdk} customOrderId={info.customOrderId} />
       {info.expired_at && (
-        <div className="mb-4 text-sm text-(--a-muted)" role="status">
+        <div className="mb-4 text-sm text-(--mc-muted)" role="status">
           {showConfetti ? (
             <>
               {t.rich("timeConfettiAfter", {
@@ -127,7 +127,7 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
         <Gift />
         {showConfetti ? t.rich("confettiGotText", { days: randomDays }) : t("getRandomDaysText")}
       </button>
-      <p className="mt-6 text-sm text-(--a-muted)">{t("lostCDK")}</p>
+      <p className="mt-6 text-sm text-(--mc-muted)">{t("lostCDK")}</p>
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
         <button onClick={handleJoinQQGroup} className={styles.secondary}>
           <MessageCircle />

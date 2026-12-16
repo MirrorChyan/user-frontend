@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 import { useTranslations } from "next-intl";
 import AppDialog from "@/components/AppDialog";
 import { useState } from "react";
@@ -42,7 +42,7 @@ export default function InAppBrowserWarningModal({
       dismissable
       size="md"
     >
-      <p className="mb-3 text-(--a-muted)">{t("inAppBrowserWarningDesc")}</p>
+      <p className="mb-3 text-(--mc-muted)">{t("inAppBrowserWarningDesc")}</p>
       {onSwitchToWechat && (
         <Button onPress={handleSwitchToWechat} className={styles.primary}>
           {t("switchToWechatPay")}

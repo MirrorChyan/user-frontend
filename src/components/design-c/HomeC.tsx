@@ -7,7 +7,9 @@ import type { ProjectCardProps } from "@/components/ProjectCard";
 import { displayAppCount, listedProjects } from "@/lib/utils/project";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { Link } from "@/i18n/routing";
-import { FooterC, HeaderC, ShortcutsC } from "./Shell";
+import { Footer, Header } from "@/components/layout/Shell";
+import shell from "@/components/layout/shell.module.css";
+import ShortcutsC from "./ShortcutsC";
 import PlansC from "./PlansC";
 import styles from "./design-c.module.css";
 
@@ -24,14 +26,14 @@ export default async function HomeC({
   projects: ProjectCardProps[];
   announcement?: { summary: string; details: string };
 }) {
-  const a = await getTranslations("LayoutA");
+  const layout = await getTranslations("Layout");
   const c = await getTranslations("LayoutC");
   const listed = listedProjects(projects);
   const appCount = displayAppCount(listed.length);
   const featuredProjects = listed.filter(project => project.image).slice(0, 6);
   return (
-    <div className={styles.page} data-page-design="c">
-      <HeaderC current="home" />
+    <div className={shell.page} data-page-design="c">
+      <Header current="home" />
       <main className={styles.homeMain}>
         {announcement && (
           <details className={styles.announcement}>
@@ -43,7 +45,7 @@ export default async function HomeC({
           <h1>{c.rich("headline", { br: () => <br /> })}</h1>
           <p>{c.rich("intro", { br: () => <br /> })}</p>
           <Link href="/projects" className={styles.browse}>
-            {appCount ? c("browse", { appCount }) : a("projects")}
+            {appCount ? c("browse", { appCount }) : layout("projects")}
             <ChevronRightIcon />
             <span className={styles.artwork} aria-hidden="true">
               <span className={styles.cloud}>
@@ -64,7 +66,7 @@ export default async function HomeC({
         <PlansC homePlans={homePlans} morePlans={morePlans} C2URate={C2URate} />
         <ShortcutsC />
       </main>
-      <FooterC showIcp />
+      <Footer showIcp />
     </div>
   );
 }

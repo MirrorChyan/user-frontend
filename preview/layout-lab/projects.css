@@ -494,8 +494,8 @@ body {
   gap: 10px;
   align-items: center;
 }
-/* A2: a compact directory with persistent category navigation. */
-.project-workspace.a2 {
+/* A compact directory with persistent category navigation. */
+.project-workspace.sidebar {
   display: grid;
   grid-template-columns: 174px minmax(0, 1fr);
   gap: 30px;
@@ -586,13 +586,13 @@ body {
   display: block;
   margin-top: 15px;
 }
-.a2 .project-search {
+.sidebar .project-search {
   max-width: none;
 }
-.a2 .project-toolbar {
+.sidebar .project-toolbar {
   margin-bottom: 20px;
 }
-.a2 .results-heading {
+.sidebar .results-heading {
   margin-bottom: 13px;
 }
 .catalog-list {
@@ -672,8 +672,8 @@ body {
   width: 12px;
   height: 12px;
 }
-/* A3: project selection and a full detail panel, with mobile detail dialogs. */
-.a3 .project-toolbar {
+/* Project selection and a full detail panel, with mobile detail dialogs. */
+.details .project-toolbar {
   margin-bottom: 20px;
 }
 .master-detail {
@@ -1130,7 +1130,7 @@ body {
     font-size: 6px;
     padding: 2px 5px;
   }
-  .project-workspace.a2 {
+  .project-workspace.sidebar {
     grid-template-columns: 150px minmax(0, 1fr);
     gap: 23px;
   }
@@ -1257,7 +1257,7 @@ body {
   .project-detail-link {
     font-size: 8px;
   }
-  .project-workspace.a2 {
+  .project-workspace.sidebar {
     grid-template-columns: 136px minmax(0, 1fr);
     gap: 18px;
   }
@@ -1419,7 +1419,7 @@ body {
   .results-heading h2 {
     font-size: 12px;
   }
-  .project-workspace.a2 {
+  .project-workspace.sidebar {
     display: block;
     padding-top: 17px;
   }
@@ -1454,29 +1454,29 @@ body {
     width: 12px;
     height: 12px;
   }
-  .a2 .project-toolbar {
+  .sidebar .project-toolbar {
     margin-bottom: 20px;
   }
-  .a2 .catalog-row {
+  .sidebar .catalog-row {
     padding: 16px 13px;
     gap: 13px;
     min-height: 94px;
   }
-  .a2 .row-identity {
+  .sidebar .row-identity {
     gap: 12px;
   }
-  .a2 .row-identity > .project-icon {
+  .sidebar .row-identity > .project-icon {
     width: 37px;
     height: 37px;
   }
-  .a2 .row-identity h3 {
+  .sidebar .row-identity h3 {
     font-size: 11px;
   }
-  .a2 .row-identity .project-desc {
+  .sidebar .row-identity .project-desc {
     font-size: 9px;
     -webkit-line-clamp: 2;
   }
-  .a2 .row-actions .project-download {
+  .sidebar .row-actions .project-download {
     font-size: 8px;
     padding: 7px 9px;
   }
@@ -1729,36 +1729,36 @@ body {
     width: 25px;
     height: 24px;
   }
-  .a2 .catalog-row {
+  .sidebar .catalog-row {
     padding: 15px 11px;
     min-height: 97px;
     gap: 11px;
   }
-  .a2 .row-identity {
+  .sidebar .row-identity {
     gap: 10px;
   }
-  .a2 .row-identity > .project-icon {
+  .sidebar .row-identity > .project-icon {
     width: 33px;
     height: 33px;
     border-radius: 8px;
   }
-  .a2 .row-identity h3 {
+  .sidebar .row-identity h3 {
     font-size: 10px;
   }
-  .a2 .row-identity .project-desc {
+  .sidebar .row-identity .project-desc {
     font-size: 8px;
     margin-top: 5px;
     line-height: 1.8;
   }
-  .a2 .row-actions .project-download {
+  .sidebar .row-actions .project-download {
     padding: 7px 8px;
     gap: 4px;
     font-size: 7px;
   }
-  .a2 .row-actions .project-download > .icon {
+  .sidebar .row-actions .project-download > .icon {
     display: none;
   }
-  .a2 .project-toolbar .project-search {
+  .sidebar .project-toolbar .project-search {
     flex-basis: auto;
   }
   .projects-main + .site-footer {
@@ -1849,7 +1849,7 @@ body {
   }
 }
 
-.a2 .project-toolbar > .os-filter {
+.sidebar .project-toolbar > .os-filter {
   display: none;
 }
 .project-join-bar {
@@ -1897,7 +1897,7 @@ body {
   margin-top: 20px;
 }
 @media (max-width: 700px) {
-  .a2 .project-toolbar > .os-filter {
+  .sidebar .project-toolbar > .os-filter {
     display: flex;
   }
 }

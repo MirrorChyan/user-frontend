@@ -95,7 +95,7 @@ export default function HtmlFormPayPage({ paymentHtml }: HtmlFormPayPageProps) {
       {!ready && (
         <div
           role="status"
-          className="flex aspect-square w-60 max-w-full items-center justify-center text-(--a-button)"
+          className="flex aspect-square w-60 max-w-full items-center justify-center text-(--mc-button)"
         >
           <Spinner />
           <span className="sr-only">{t("generatingQRCode")}</span>

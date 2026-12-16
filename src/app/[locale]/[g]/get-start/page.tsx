@@ -10,7 +10,7 @@ import Exposure from "@/components/Exposure";
 import Announcement from "@/components/home/Announcement";
 import { Slot } from "@/config/group";
 import { groupOf } from "@/lib/group";
-import HomeA from "@/components/design-a/HomeA";
+import HomeB from "@/components/design-b/HomeB";
 import HomeC from "@/components/design-c/HomeC";
 
 export default async function GetStart({
@@ -41,14 +41,14 @@ export default async function GetStart({
       {group === "c" ? (
         <HomeC {...homeProps} announcement={notice} />
       ) : (
-        <HomeA {...homeProps}>
+        <HomeB {...homeProps}>
           {notice && (
             <Announcement
               summary={notice.summary}
               content={<ReactMarkdown>{notice.details}</ReactMarkdown>}
             />
           )}
-        </HomeA>
+        </HomeB>
       )}
     </>
   );

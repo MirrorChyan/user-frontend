@@ -15,11 +15,11 @@ export default function InAppDownloadNotice({ url }: { url: string }) {
   };
 
   return (
-    <div className="rounded-2xl bg-(--a-soft) p-4 text-left">
+    <div className="rounded-2xl bg-(--mc-soft) p-4 text-left">
       <h4 className="text-sm font-semibold">{t("inAppBrowserTitle")}</h4>
-      <p className="mt-1 text-sm leading-relaxed text-(--a-muted)">{t("inAppBrowserDesc")}</p>
+      <p className="mt-1 text-sm leading-relaxed text-(--mc-muted)">{t("inAppBrowserDesc")}</p>
       <Button
-        className="mt-3 h-auto min-h-11 rounded-full bg-(--a-button) py-2 whitespace-normal text-white"
+        className="mt-3 h-auto min-h-11 rounded-full bg-(--mc-button) py-2 whitespace-normal text-white"
         onPress={handleCopy}
       >
         {copied ? t("linkCopied") : t("copyDownloadLink")}

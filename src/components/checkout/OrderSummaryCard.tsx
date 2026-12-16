@@ -1,5 +1,5 @@
-import styles from "@/components/design-c/flow.module.css";
-import PlanTitle from "@/components/design-c/PlanTitle";
+import styles from "@/components/layout/flow.module.css";
+import PlanTitle from "@/components/PlanTitle";
 import { ReceiptText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
@@ -41,7 +41,7 @@ export default function OrderSummaryCard({
         </div>
         <div>
           <dt>{t(hasDiscount ? "originalPrice" : "Price")}</dt>
-          <dd className={hasDiscount ? "text-(--a-muted) line-through" : undefined}>
+          <dd className={hasDiscount ? "text-(--mc-muted) line-through" : undefined}>
             {gT("priceSymbol")} {originPrice}
           </dd>
         </div>

@@ -73,7 +73,7 @@ export default function QQGroupLink({ text }: QQGroupProps) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex min-h-11 items-center text-(--a-accent) hover:underline"
+      className="inline-flex min-h-11 items-center text-(--mc-accent) hover:underline"
     >
       {text}
     </a>

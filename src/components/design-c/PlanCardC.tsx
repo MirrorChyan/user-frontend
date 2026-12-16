@@ -5,7 +5,7 @@ import type { Plan } from "@/app/requests/plan";
 import { Link } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
 import { usePlanDisplay } from "@/hooks/usePlanDisplay";
-import PlanTitle from "./PlanTitle";
+import PlanTitle from "@/components/PlanTitle";
 import styles from "./design-c.module.css";
 
 export default function PlanCardC({ plan, C2URate }: { plan: Plan; C2URate: number }) {

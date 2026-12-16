@@ -4,7 +4,7 @@ import { ArrowUpRightIcon, ArrowDownTrayIcon } from "@heroicons/react/24/outline
 import { useTranslations } from "next-intl";
 
 import type { ProjectCardProps } from "@/components/ProjectCard";
-import { supportedSystems, systemLabel } from "../design-a/platform";
+import { supportedSystems, systemLabel } from "@/lib/utils/projectPlatform";
 import styles from "./catalog.module.css";
 
 export default function ProjectCardC({
@@ -17,10 +17,9 @@ export default function ProjectCardC({
   onOpen: () => void;
 }) {
   const t = useTranslations("Projects");
-  const a = useTranslations("LayoutA");
   const d = useTranslations("Download");
   const platforms = supportedSystems(project.support);
-  const action = project.download ? d("download") : a("internalUpdate");
+  const action = project.download ? d("download") : t("internalUpdate");
 
   return (
     <article className={styles.card}>
@@ -58,7 +57,7 @@ export default function ProjectCardC({
       </div>
       <div className={styles.actions}>
         <span>
-          {platforms.map(system => systemLabel(system, a("genericResource"))).join(" · ")}
+          {platforms.map(system => systemLabel(system, t("genericResource"))).join(" · ")}
         </span>
         <button
           type="button"

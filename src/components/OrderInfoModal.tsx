@@ -3,7 +3,7 @@
 import { useTranslations, useFormatter } from "next-intl";
 import AppDialog from "@/components/AppDialog";
 import { useEffect, useMemo, useState } from "react";
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 import Spinner from "@/components/checkout/Spinner";
 import CdkDisplay from "@/components/checkout/CdkDisplay";
 import { AlertCircle, CheckCircle } from "lucide-react";
@@ -88,9 +88,9 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
       {loading ? (
         <div
           role="status"
-          className="flex flex-col items-center justify-center gap-4 py-12 text-(--a-muted)"
+          className="flex flex-col items-center justify-center gap-4 py-12 text-(--mc-muted)"
         >
-          <Spinner className="text-(--a-accent)" />
+          <Spinner className="text-(--mc-accent)" />
           {t("loading")}
         </div>
       ) : orderInfo && orderInfo.cdk ? (
@@ -112,7 +112,7 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
             }
           />
           {orderInfo.expired_at && formattedTime && (
-            <p className="text-sm text-(--a-muted)">
+            <p className="text-sm text-(--mc-muted)">
               <span>{t("expireAt", { time: formattedTime })}</span>
               {!isExpired && relativeTime && <span>{t("timeLeft", { relativeTime })}</span>}
             </p>

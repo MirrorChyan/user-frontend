@@ -1,4 +1,4 @@
-import { PageFrameC } from "@/components/design-c/Shell";
+import { PageFrame } from "@/components/layout/Shell";
 import { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -25,5 +25,5 @@ export default async function Layout({
   // 否则 next-intl 会改读请求头，页面无法静态生成
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PageFrameC>{children}</PageFrameC>;
+  return <PageFrame>{children}</PageFrame>;
 }

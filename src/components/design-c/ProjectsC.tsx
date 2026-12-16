@@ -4,23 +4,24 @@ import { PlusIcon, ArrowUpRightIcon } from "@heroicons/react/24/outline";
 
 import type { ProjectCardProps } from "@/components/ProjectCard";
 import { displayAppCount } from "@/lib/utils/project";
-import { FooterC, HeaderC, ShortcutsC } from "./Shell";
+import { Footer, Header } from "@/components/layout/Shell";
+import shell from "@/components/layout/shell.module.css";
+import ShortcutsC from "./ShortcutsC";
 import ProjectsCatalogC from "./ProjectsCatalogC";
-import shell from "./design-c.module.css";
 import styles from "./catalog.module.css";
 
 export default async function ProjectsC({ projects }: { projects: ProjectCardProps[] }) {
-  const a = await getTranslations("LayoutA");
+  const layout = await getTranslations("Layout");
   const c = await getTranslations("LayoutC");
   const t = await getTranslations("GetStart");
   const p = await getTranslations("Projects");
 
   return (
     <div className={shell.page} data-page-design="c">
-      <HeaderC current="projects" />
+      <Header current="projects" />
       <main className={styles.main}>
         <div className={styles.intro}>
-          <h1>{a("projects")}</h1>
+          <h1>{layout("projects")}</h1>
           <span>{displayAppCount(projects.length)}+</span>
         </div>
         <Suspense fallback={null}>
@@ -46,7 +47,7 @@ export default async function ProjectsC({ projects }: { projects: ProjectCardPro
         </a>
         <ShortcutsC showSubscribe />
       </main>
-      <FooterC />
+      <Footer />
     </div>
   );
 }

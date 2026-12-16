@@ -233,11 +233,25 @@
   },
   "Projects": {
     "joinUs": "加入我们",
-    "contactUs": "集成Mirror酱到您的项目",
     "openProjectHomepage": "访问项目官网查看详细文档和使用说明",
     "onlyInternalUpdate": "{name} 目前只能通过应用本身更新",
     "dependencies": "依赖组件",
-    "shortcuts": "快捷入口"
+    "shortcuts": "快捷入口",
+    "categories": "项目分类",
+    "filterSystem": "筛选系统",
+    "allSystems": "全部系统",
+    "genericResource": "通用资源",
+    "internalUpdate": "应用内更新",
+    "defaultOrder": "保持项目默认顺序",
+    "resultsCount": "找到 {count} 个项目",
+    "noResults": "没有找到匹配的项目",
+    "noResultsHint": "请调整关键词、项目分类或系统筛选。",
+    "clearFilters": "清除筛选",
+    "pagination": "项目分页",
+    "pageNumber": "第 {page} 页",
+    "previousPage": "上一页",
+    "nextPage": "下一页",
+    "showing": "显示 {start}–{end} / {total} 个项目"
   },
   "Common": {
     "ok": "确定",
@@ -320,35 +334,22 @@
     "yearInput": "年份",
     "noSales": "暂无销售记录"
   },
-  "LayoutA": {
+  "Layout": {
     "home": "首页",
     "projects": "接入应用",
     "navigation": "主导航",
-    "breadcrumb": "面包屑导航",
-    "allProjects": "全部项目",
-    "applicationProjects": "应用项目",
-    "categories": "项目分类",
-    "search": "搜索项目名称或简介",
-    "filterSystem": "筛选系统",
-    "allSystems": "全部系统",
-    "genericResource": "通用资源",
-    "internalUpdate": "应用内更新",
-    "viewDetails": "查看详情",
-    "defaultOrder": "保持项目默认顺序",
-    "resultsCount": "找到 {count} 个项目",
-    "noResults": "没有找到匹配的项目",
-    "noResultsHint": "请调整关键词、项目分类或系统筛选。",
-    "clearFilters": "清除筛选",
-    "pagination": "项目分页",
-    "pageNumber": "第 {page} 页",
-    "previousPage": "上一页",
-    "nextPage": "下一页",
-    "showing": "显示 {start}–{end} / {total} 个项目"
-  },
-  "LayoutC": {
     "subscribe": "订阅 CDK",
     "lookup": "查询 CDK",
     "transfer": "时长转移",
+    "source": "Mirror 酱源码"
+  },
+  "LayoutB": {
+    "allProjects": "全部项目",
+    "applicationProjects": "应用项目",
+    "search": "搜索项目名称或简介",
+    "contactUs": "集成Mirror酱到您的项目"
+  },
+  "LayoutC": {
     "headline": "使用 Mirror 酱<br></br>更新你的 App",
     "intro": "Mirror 酱是开源的第三方应用分发平台。<br></br>订阅下载加速服务，收益与开发者共享。",
     "browse": "查看 {appCount}+ 款接入应用",
@@ -357,7 +358,6 @@
     "popular": "推荐",
     "morePlans": "更多方案",
     "noPlans": "暂时无法加载订阅方案，请稍后刷新页面。",
-    "source": "Mirror 酱源码",
     "allProjects": "全部项目",
     "applicationProjects": "应用项目",
     "search": "搜索项目",

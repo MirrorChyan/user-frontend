@@ -21,7 +21,7 @@ import {
   startOfMonth,
 } from "date-fns";
 import { RevenueType } from "@/app/[locale]/[g]/dashboard/page";
-import styles from "@/components/design-c/dashboard.module.css";
+import styles from "@/components/dashboard/dashboard.module.css";
 import { useTranslations } from "next-intl";
 
 type PropsType = {
@@ -159,7 +159,7 @@ export default function SalesLineChart({ revenueData, date }: PropsType) {
               ? format(data.time, "yyyy-MM-dd")
               : format(data.time, "yyyy-MM-dd HH:mm")}
           </p>
-          <p className="text-[var(--a-accent)]">
+          <p className="text-[var(--mc-accent)]">
             {showSales
               ? `${t("amount")}: ${data.amount.toFixed(2)}${t("unit.amount")}`
               : `${t("count")}: ${data.count}${t("unit.count")}`}
@@ -212,14 +212,14 @@ export default function SalesLineChart({ revenueData, date }: PropsType) {
             bottom: 8,
           }}
         >
-          <CartesianGrid stroke="var(--a-border)" vertical={false} />
+          <CartesianGrid stroke="var(--mc-border)" vertical={false} />
 
           {/* 数据已按天/小时补齐为连续序列，用分类轴即可等距排布（recharts 3 不再支持分类轴配合 time 比例尺） */}
           <XAxis
             dataKey="time"
             tickFormatter={timeFormatter}
             minTickGap={20}
-            tick={{ fill: "var(--a-muted)", fontSize: 12 }}
+            tick={{ fill: "var(--mc-muted)", fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             tickMargin={8}
@@ -227,7 +227,7 @@ export default function SalesLineChart({ revenueData, date }: PropsType) {
 
           <YAxis
             width="auto"
-            tick={{ fill: "var(--a-muted)", fontSize: 12 }}
+            tick={{ fill: "var(--mc-muted)", fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             tickMargin={8}
@@ -239,16 +239,16 @@ export default function SalesLineChart({ revenueData, date }: PropsType) {
             ariaLabel={t("lineChart.slide")}
             startIndex={startIndex}
             endIndex={endIndex}
-            stroke="var(--a-accent)"
+            stroke="var(--mc-accent)"
             tickFormatter={timeFormatter}
-            fill="var(--a-soft)"
+            fill="var(--mc-soft)"
             travellerWidth={12}
             height={36}
           >
             <LineChart>
               <Line
                 dataKey={showSales ? "amount" : "count"}
-                stroke="var(--a-accent)"
+                stroke="var(--mc-accent)"
                 dot={false}
                 isAnimationActive={false}
               />
@@ -259,14 +259,14 @@ export default function SalesLineChart({ revenueData, date }: PropsType) {
             isAnimationActive={false}
             type="monotone"
             dataKey={showSales ? "amount" : "count"}
-            stroke="var(--a-accent)"
+            stroke="var(--mc-accent)"
             strokeWidth={2}
             // 不画数据点（按小时统计时有 720 个），悬停时仍显示 activeDot
             dot={false}
             activeDot={{
               r: 6,
-              fill: "var(--a-bg)",
-              stroke: "var(--a-accent)",
+              fill: "var(--mc-bg)",
+              stroke: "var(--mc-accent)",
               strokeWidth: 2,
             }}
           />
@@ -274,7 +274,7 @@ export default function SalesLineChart({ revenueData, date }: PropsType) {
           {/* recharts 3 按 JSX 顺序决定层级，Tooltip 放在最后才不会被折线遮挡 */}
           <Tooltip
             content={renderTooltip}
-            cursor={{ stroke: "var(--a-muted)", strokeDasharray: "3 3" }}
+            cursor={{ stroke: "var(--mc-muted)", strokeDasharray: "3 3" }}
           />
         </LineChart>
       </ResponsiveContainer>

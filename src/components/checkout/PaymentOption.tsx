@@ -1,4 +1,4 @@
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 import { useTranslations } from "next-intl";
 import type { PaymentMethod } from "@/lib/utils/payment";
 import PaymentIcon from "./PaymentIcon";
@@ -20,7 +20,7 @@ export default function PaymentOption({
       <PaymentIcon type={method === "wechatPay" ? "wechat" : method} className="size-8 shrink-0" />
       <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-medium">
         {t(method)}
-        {recommend && <span className="text-sm text-(--a-accent)">{t("recommend")}</span>}
+        {recommend && <span className="text-sm text-(--mc-accent)">{t("recommend")}</span>}
       </span>
       <input
         type="radio"

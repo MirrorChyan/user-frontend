@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "@/components/design-c/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 
 import { useMemo, useRef, useState, type ComponentType } from "react";
 import {
@@ -589,11 +589,11 @@ export default function ProjectCard({
                         alt=""
                         width={64}
                         height={64}
-                        className="size-16 shrink-0 rounded-2xl bg-(--a-soft) object-cover"
+                        className="size-16 shrink-0 rounded-2xl bg-(--mc-soft) object-cover"
                       />
                     ) : (
                       <span
-                        className="grid size-16 shrink-0 place-items-center rounded-2xl bg-(--a-tint) text-2xl font-semibold text-(--a-accent)"
+                        className="grid size-16 shrink-0 place-items-center rounded-2xl bg-(--mc-tint) text-2xl font-semibold text-(--mc-accent)"
                         aria-hidden="true"
                       >
                         {avatarText}
@@ -607,7 +607,7 @@ export default function ProjectCard({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={e => e.stopPropagation()}
-                          className="inline-flex min-h-11 items-center gap-1 text-balance text-(--a-accent) hover:underline"
+                          className="inline-flex min-h-11 items-center gap-1 text-balance text-(--mc-accent) hover:underline"
                         >
                           <ArrowTopRightOnSquareIcon className="size-4 shrink-0" />
                           {p("openProjectHomepage")}
@@ -659,7 +659,7 @@ export default function ProjectCard({
                             type="button"
                             aria-label={isPasswordVisible ? common("hideCdk") : common("showCdk")}
                             onClick={() => setIsPasswordVisible(!isPasswordVisible)}
-                            className="-mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-(--a-muted) hover:text-(--a-ink)"
+                            className="-mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-(--mc-muted) hover:text-(--mc-ink)"
                           >
                             {isPasswordVisible ? (
                               <EyeSlashIcon className="size-5" />
@@ -675,7 +675,7 @@ export default function ProjectCard({
                       target="_blank"
                       size="sm"
                       underline="hover"
-                      className="min-h-11 self-end text-(--a-accent) sm:self-center"
+                      className="min-h-11 self-end text-(--mc-accent) sm:self-center"
                     >
                       {t("buyCDKey")}
                     </Link>
@@ -711,14 +711,14 @@ export default function ProjectCard({
                 </div>
               )}
               {!downloadStarted && (
-                <div className="mt-2 text-sm leading-relaxed text-(--a-muted)">
+                <div className="mt-2 text-sm leading-relaxed text-(--mc-muted)">
                   {t.rich("disclaimer", {
                     rid: name,
                     br: () => <br />,
                   })}
                   <a
                     href="/disclaimer.html"
-                    className="text-(--a-accent) underline underline-offset-2"
+                    className="text-(--mc-accent) underline underline-offset-2"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -742,7 +742,7 @@ export default function ProjectCard({
               ) : (
                 <>
                   <Button
-                    className="min-h-11 rounded-full bg-transparent text-base text-(--a-accent) max-[420px]:col-span-full max-[420px]:row-start-2"
+                    className="min-h-11 rounded-full bg-transparent text-base text-(--mc-accent) max-[420px]:col-span-full max-[420px]:row-start-2"
                     variant="light"
                     onPress={onModalClose}
                   >

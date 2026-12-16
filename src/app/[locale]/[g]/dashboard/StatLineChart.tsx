@@ -14,7 +14,7 @@ import {
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { CHART_COLORS } from "@/app/[locale]/[g]/dashboard/utils";
-import styles from "@/components/design-c/dashboard.module.css";
+import styles from "@/components/dashboard/dashboard.module.css";
 import { StatData } from "@/app/[locale]/[g]/dashboard/page";
 
 type Props = {
@@ -70,7 +70,7 @@ function StatChart({ data, title, rids, animationCycle }: StatChartProps) {
             <button
               type="button"
               aria-label={t("statChart.unpin")}
-              className="flex size-11 items-center justify-center rounded-full bg-[var(--a-soft)] text-[var(--a-ink)]"
+              className="flex size-11 items-center justify-center rounded-full bg-[var(--mc-soft)] text-[var(--mc-ink)]"
               onClick={() => setPinned(false)}
             >
               <X size={14} />
@@ -87,7 +87,7 @@ function StatChart({ data, title, rids, animationCycle }: StatChartProps) {
               </p>
             ))}
         </div>
-        <p className="mt-2 text-xs text-[var(--a-muted)]">
+        <p className="mt-2 text-xs text-[var(--mc-muted)]">
           {pinned ? t("statChart.unpinHint") : t("statChart.pinHint")}
         </p>
       </div>
@@ -107,10 +107,10 @@ function StatChart({ data, title, rids, animationCycle }: StatChartProps) {
               if (state.isTooltipActive && state.activeTooltipIndex != null) setPinned(true);
             }}
           >
-            <CartesianGrid stroke="var(--a-border)" vertical={false} />
+            <CartesianGrid stroke="var(--mc-border)" vertical={false} />
             <XAxis
               dataKey="date"
-              tick={{ fill: "var(--a-muted)", fontSize: 12 }}
+              tick={{ fill: "var(--mc-muted)", fontSize: 12 }}
               tickLine={false}
               axisLine={false}
               tickMargin={8}
@@ -118,7 +118,7 @@ function StatChart({ data, title, rids, animationCycle }: StatChartProps) {
             />
             <YAxis
               tickFormatter={yTickFormatter}
-              tick={{ fill: "var(--a-muted)", fontSize: 12 }}
+              tick={{ fill: "var(--mc-muted)", fontSize: 12 }}
               tickLine={false}
               axisLine={false}
               tickMargin={8}
@@ -138,7 +138,7 @@ function StatChart({ data, title, rids, animationCycle }: StatChartProps) {
                 }
                 activeDot={{
                   r: 6,
-                  fill: "var(--a-bg)",
+                  fill: "var(--mc-bg)",
                   stroke: CHART_COLORS[i % CHART_COLORS.length],
                   strokeWidth: 2,
                 }}
@@ -161,7 +161,7 @@ function StatChart({ data, title, rids, animationCycle }: StatChartProps) {
       */}
         <div
           aria-hidden
-          className="stat-line-reveal pointer-events-none absolute inset-y-0 right-0 left-[60px] bg-[var(--a-bg)]"
+          className="stat-line-reveal pointer-events-none absolute inset-y-0 right-0 left-[60px] bg-[var(--mc-bg)]"
         />
       </div>
     </section>

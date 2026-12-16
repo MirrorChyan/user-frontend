@@ -6,11 +6,11 @@ import type { ProjectCardProps } from "@/components/ProjectCard";
 import { displayAppCount, listedProjects } from "@/lib/utils/project";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { Link } from "@/i18n/routing";
-import { FooterA, HeaderA, HeroA, ShortcutsA } from "./Shell";
-import PlansA from "./PlansA";
-import styles from "./design-a.module.css";
+import { FooterB, HeaderB, HeroB, ShortcutsB } from "./Shell";
+import PlansB from "./PlansB";
+import styles from "./design-b.module.css";
 
-export default async function HomeA({
+export default async function HomeB({
   homePlans,
   morePlans,
   C2URate,
@@ -30,10 +30,10 @@ export default async function HomeA({
   const appCount = displayAppCount(listed.length);
   const featuredProjects = listed.filter(project => project.image).slice(0, 6);
   return (
-    <div className={`${styles.page} ${styles.homePage}`} data-page-design="a">
-      <HeaderA current="home" />
+    <div className={`${styles.page} ${styles.homePage}`} data-page-design="b">
+      <HeaderB current="home" />
       <main className={styles.homeMain}>
-        <HeroA />
+        <HeroB />
         {children}
         <Link href="/projects" className={styles.projectBanner}>
           <span className={styles.bannerCopy}>
@@ -52,10 +52,10 @@ export default async function HomeA({
             ))}
           </span>
         </Link>
-        <PlansA homePlans={homePlans} morePlans={morePlans} C2URate={C2URate} />
-        <ShortcutsA />
+        <PlansB homePlans={homePlans} morePlans={morePlans} C2URate={C2URate} />
+        <ShortcutsB />
       </main>
-      <FooterA showIcp />
+      <FooterB showIcp />
     </div>
   );
 }

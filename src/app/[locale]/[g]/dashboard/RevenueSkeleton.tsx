@@ -1,4 +1,4 @@
-import styles from "@/components/design-c/dashboard.module.css";
+import styles from "@/components/dashboard/dashboard.module.css";
 import { Skeleton } from "@heroui/react";
 
 /** 收益看板按需加载期间的占位骨架 */

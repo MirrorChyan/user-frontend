@@ -9,7 +9,7 @@ import {
   ServerStackIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import styles from "@/components/design-c/dashboard.module.css";
+import styles from "@/components/dashboard/dashboard.module.css";
 import { Popover, PopoverContent, PopoverTrigger } from "@heroui/react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip, TooltipContentProps } from "recharts";
 import { RevenueType, StatData } from "@/app/[locale]/[g]/dashboard/page";
@@ -147,7 +147,7 @@ function SalesPieChart({
               data={data}
               outerRadius={73}
               innerRadius={53}
-              stroke="var(--a-bg)"
+              stroke="var(--mc-bg)"
               dataKey="count"
               // recharts 3 的饼图动画每帧都会重建全部扇区，改用 CSS 入场动画
               isAnimationActive={false}

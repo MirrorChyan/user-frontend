@@ -8,7 +8,7 @@ import {
 } from "@/app/[locale]/[g]/dashboard/utils";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import styles from "@/components/design-c/dashboard.module.css";
+import styles from "@/components/dashboard/dashboard.module.css";
 import { groupBy } from "lodash";
 
 type PropsType = {

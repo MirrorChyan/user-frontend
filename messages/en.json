@@ -239,11 +239,25 @@
   "Projects": {
     "title": "Project List",
     "joinUs": "Join us",
-    "contactUs": "Integrate MirrorChyan into your project",
     "openProjectHomepage": "Visit project website for detailed documentation and usage guide",
     "onlyInternalUpdate": "{name} currently only be updated through the application itself",
     "dependencies": "Dependencies",
-    "shortcuts": "Shortcuts"
+    "shortcuts": "Shortcuts",
+    "categories": "Project categories",
+    "filterSystem": "Filter by system",
+    "allSystems": "All systems",
+    "genericResource": "Universal",
+    "internalUpdate": "In-app update",
+    "defaultOrder": "Default project order",
+    "resultsCount": "{count} matching projects",
+    "noResults": "No matching projects",
+    "noResultsHint": "Try another keyword, category, or system.",
+    "clearFilters": "Clear filters",
+    "pagination": "Project pagination",
+    "pageNumber": "Page {page}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "showing": "Showing {start}–{end} of {total} projects"
   },
   "Common": {
     "ok": "OK",
@@ -326,35 +340,22 @@
     "yearInput": "Year",
     "noSales": "No sales yet"
   },
-  "LayoutA": {
+  "Layout": {
     "home": "Home",
     "projects": "Projects",
     "navigation": "Main navigation",
-    "breadcrumb": "Breadcrumb",
-    "allProjects": "All projects",
-    "applicationProjects": "Applications",
-    "categories": "Project categories",
-    "search": "Search project names or descriptions",
-    "filterSystem": "Filter by system",
-    "allSystems": "All systems",
-    "genericResource": "Universal",
-    "internalUpdate": "In-app update",
-    "viewDetails": "View details",
-    "defaultOrder": "Default project order",
-    "resultsCount": "{count} matching projects",
-    "noResults": "No matching projects",
-    "noResultsHint": "Try another keyword, category, or system.",
-    "clearFilters": "Clear filters",
-    "pagination": "Project pagination",
-    "pageNumber": "Page {page}",
-    "previousPage": "Previous page",
-    "nextPage": "Next page",
-    "showing": "Showing {start}–{end} of {total} projects"
-  },
-  "LayoutC": {
     "subscribe": "Plans",
     "lookup": "Find CDK",
     "transfer": "Transfer time",
+    "source": "Source code"
+  },
+  "LayoutB": {
+    "allProjects": "All projects",
+    "applicationProjects": "Applications",
+    "search": "Search project names or descriptions",
+    "contactUs": "Integrate MirrorChyan into your project"
+  },
+  "LayoutC": {
     "headline": "Update your apps<br></br>with MirrorChyan.",
     "intro": "Get faster downloads and updates for open-source apps. We share subscription revenue with developers.",
     "browse": "Browse {appCount}+ apps",
@@ -363,7 +364,6 @@
     "popular": "Popular",
     "morePlans": "More plans",
     "noPlans": "Plans are unavailable. Refresh the page to try again.",
-    "source": "Source code",
     "allProjects": "All",
     "applicationProjects": "Apps",
     "search": "Search projects",

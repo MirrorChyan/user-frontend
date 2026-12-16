@@ -95,7 +95,7 @@
   "GetKey": {
     "title": "Welcome to MirrorChyan",
     "thanksForBuying": "Thanks for Sponsoring",
-    "orderId": "Order ID",
+    "orderId": "WeChat Pay (米诺斯工作室): Merchant order number (starts with WeN)<br></br>Alipay (米诺斯工作室): Merchant order number (starts with ALN)",
     "getKey": "Query CDKey",
     "haveQuestion": "Problem with query?",
     "queryOrderId": "Query Order ID",

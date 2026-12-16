@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { ChartBarIcon } from "@heroicons/react/24/outline";
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/design-c/flow.module.css";
 import { useTranslations } from "next-intl";
 import { Button, Switch } from "@heroui/react";
 import { addToast, closeAll } from "@heroui/toast";

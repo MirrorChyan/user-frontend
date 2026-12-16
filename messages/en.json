@@ -206,7 +206,8 @@
     "7003": "Your CDKey has reached the most downloads today",
     "7004": "Current cdk cannot download this resource, please check your cdk type",
     "resourceName": "Resource Name",
-    "os": "System",
+    "os": "os",
+    "system": "System",
     "arch": "Architecture",
     "channel": "Channel",
     "noCDKey": "Please enter CDK",
@@ -330,10 +331,10 @@
     "projects": "Projects",
     "navigation": "Main navigation",
     "breadcrumb": "Breadcrumb",
-    "allProjects": "All",
-    "applicationProjects": "Apps",
+    "allProjects": "All projects",
+    "applicationProjects": "Applications",
     "categories": "Project categories",
-    "search": "Search projects",
+    "search": "Search project names or descriptions",
     "filterSystem": "Filter by system",
     "allSystems": "All systems",
     "genericResource": "Universal",
@@ -348,7 +349,9 @@
     "pageNumber": "Page {page}",
     "previousPage": "Previous page",
     "nextPage": "Next page",
-    "showing": "Showing {start}–{end} of {total} projects",
+    "showing": "Showing {start}–{end} of {total} projects"
+  },
+  "LayoutC": {
     "subscribe": "Plans",
     "lookup": "Find CDK",
     "transfer": "Transfer time",
@@ -360,6 +363,10 @@
     "popular": "Popular",
     "morePlans": "More plans",
     "noPlans": "Plans are unavailable. Refresh the page to try again.",
-    "source": "Source code"
+    "source": "Source code",
+    "allProjects": "All",
+    "applicationProjects": "Apps",
+    "search": "Search projects",
+    "contactUs": "Integrate MirrorChyan into your project"
   }
 }

@@ -8,7 +8,7 @@ import {
   ArrowRightIcon,
   ExclamationCircleIcon,
 } from "@heroicons/react/24/outline";
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/design-c/flow.module.css";
 
 import { useRouter } from "@/i18n/routing";
 import { CLIENT_BACKEND } from "@/app/requests/misc";

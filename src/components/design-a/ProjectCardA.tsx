@@ -4,8 +4,9 @@ import { ArrowUpRightIcon, ArrowDownTrayIcon } from "@heroicons/react/24/outline
 import { useTranslations } from "next-intl";
 
 import type { ProjectCardProps } from "@/components/ProjectCard";
+import { DEPENDENCIES_TYPE_ID } from "@/lib/utils/project";
 import { supportedSystems, systemLabel } from "./platform";
-import styles from "./catalog.module.css";
+import styles from "./design-a.module.css";
 
 export default function ProjectCardA({
   project,
@@ -20,56 +21,64 @@ export default function ProjectCardA({
   const a = useTranslations("LayoutA");
   const d = useTranslations("Download");
   const platforms = supportedSystems(project.support);
-  const action = project.download ? d("download") : a("internalUpdate");
-
   return (
-    <article className={styles.card}>
-      <div className={styles.summary}>
+    <div className={styles.projectCard}>
+      <div className={styles.cardHeading}>
         {project.image ? (
           <img
-            className={styles.icon}
+            className={styles.projectIcon}
             src={project.image}
             alt=""
-            width="64"
-            height="64"
+            width="46"
+            height="46"
             loading="lazy"
           />
         ) : (
-          <span className={styles.icon} aria-hidden="true">
+          <span className={styles.projectInitial} aria-hidden="true">
             {avatarText}
           </span>
         )}
         <div>
-          <h2>{project.name}</h2>
-          <p className={project.download ? styles.preview : undefined}>{project.desc}</p>
+          <h3>{project.name}</h3>
+          <span>
+            {project.type_id === DEPENDENCIES_TYPE_ID
+              ? t("dependencies")
+              : a("applicationProjects")}
+          </span>
         </div>
         {project.url && (
           <a
-            className={styles.website}
+            className={styles.projectWebsite}
             href={project.url}
             target="_blank"
             rel="noreferrer"
-            title={t("openProjectHomepage")}
             aria-label={`${project.name}: ${t("openProjectHomepage")}`}
           >
             <ArrowUpRightIcon />
           </a>
         )}
       </div>
-      <div className={styles.actions}>
-        <span>
-          {platforms.map(system => systemLabel(system, a("genericResource"))).join(" · ")}
-        </span>
+      <p
+        className={`${styles.projectDescription} ${!project.download ? styles.fullDescription : ""}`}
+      >
+        {project.desc}
+      </p>
+      <div className={styles.platforms}>
+        {platforms.map(system => (
+          <span key={system}>{systemLabel(system, a("genericResource"))}</span>
+        ))}
+      </div>
+      <div className={styles.cardActions}>
         <button
           type="button"
-          className={styles.download}
+          className={styles.downloadAction}
           onClick={onOpen}
-          aria-label={`${action} ${project.name}`}
+          aria-label={`${project.download ? d("download") : a("internalUpdate")} ${project.name}`}
         >
-          {project.download && <ArrowDownTrayIcon />}
-          {action}
+          <ArrowDownTrayIcon />
+          {project.download ? d("download") : a("internalUpdate")}
         </button>
       </div>
-    </article>
+    </div>
   );
 }

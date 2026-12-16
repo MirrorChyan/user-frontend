@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/design-c/flow.module.css";
 import { useTranslations } from "next-intl";
 import AppDialog from "@/components/AppDialog";
 import { useState } from "react";

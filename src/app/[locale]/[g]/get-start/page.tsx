@@ -15,6 +15,7 @@ import HomeFooter from "@/components/home/HomeFooter";
 import { Slot } from "@/config/group";
 import { groupOf } from "@/lib/group";
 import HomeA from "@/components/design-a/HomeA";
+import HomeC from "@/components/design-c/HomeC";
 import { LanguageToolbar } from "@/components/LanguageSwitcher";
 
 export default async function GetStart({
@@ -29,30 +30,47 @@ export default async function GetStart({
   const locale = await getLocale();
 
   const { type_id, source } = await searchParams;
-  const isDesignA = groupOf((await params).g, Slot.PageGroup) === "b";
+  const group = groupOf((await params).g, Slot.PageGroup);
 
   const [plans, announcement, C2URate, projects] = await Promise.all([
     getPlans(type_id),
     getAnnouncement(locale as "zh" | "en"),
     // 人民币->美元汇率
     locale === "zh" ? 1 : getUSDRate(),
-    // 设计 A 的项目横幅需要项目列表，和其他请求一起发出
-    isDesignA ? getProjects() : [],
+    // B 和 C 的项目入口需要应用列表，和套餐、公告并行获取
+    group === "b" || group === "c" ? getProjects() : [],
   ]);
   const { homePlans, morePlans } = plans;
 
-  if (isDesignA) {
+  if (group === "c") {
     return (
       <>
         <SourceTracker source={source} />
         <Exposure slot={Slot.PageGroup} />
-        <HomeA
+        <HomeC
           homePlans={homePlans}
           morePlans={morePlans}
           C2URate={C2URate}
           projects={projects}
           announcement={announcement.ec === 200 ? announcement.data : undefined}
         />
+      </>
+    );
+  }
+
+  if (group === "b") {
+    return (
+      <>
+        <SourceTracker source={source} />
+        <Exposure slot={Slot.PageGroup} />
+        <HomeA homePlans={homePlans} morePlans={morePlans} C2URate={C2URate} projects={projects}>
+          {announcement.ec === 200 && (
+            <Announcement
+              summary={announcement.data.summary}
+              content={<ReactMarkdown>{announcement.data.details}</ReactMarkdown>}
+            />
+          )}
+        </HomeA>
       </>
     );
   }

@@ -1,4 +1,4 @@
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/design-c/flow.module.css";
 import { Button } from "@heroui/react";
 import { ArrowLeft, ReceiptText } from "lucide-react";
 import { useTranslations } from "next-intl";

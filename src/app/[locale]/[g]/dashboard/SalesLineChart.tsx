@@ -21,7 +21,7 @@ import {
   startOfMonth,
 } from "date-fns";
 import { RevenueType } from "@/app/[locale]/[g]/dashboard/page";
-import styles from "@/components/design-a/dashboard.module.css";
+import styles from "@/components/design-c/dashboard.module.css";
 import { useTranslations } from "next-intl";
 
 type PropsType = {

@@ -1,4 +1,5 @@
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/design-c/flow.module.css";
+import PlanTitle from "@/components/design-c/PlanTitle";
 import { ReceiptText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
@@ -35,9 +36,7 @@ export default function OrderSummaryCard({
         <div>
           <dt>{t("productName")}</dt>
           <dd>
-            {gT.has(`planTitle.${planInfo.title}`)
-              ? gT(`planTitle.${planInfo.title}`)
-              : planInfo.title}
+            <PlanTitle title={planInfo.title} />
           </dd>
         </div>
         <div>

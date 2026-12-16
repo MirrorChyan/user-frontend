@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import {
   MagnifyingGlassIcon,
-  ChevronDownIcon,
+  Squares2X2Icon,
+  CubeIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
 } from "@heroicons/react/24/outline";
@@ -15,13 +16,14 @@ import ProjectCardView from "@/components/ProjectCardView";
 import { DEPENDENCIES_TYPE_ID, GAME_TOOLS_TYPE_ID } from "@/lib/utils/project";
 import ProjectCardA from "./ProjectCardA";
 import { supportedSystems, systemLabel } from "./platform";
-import styles from "./catalog.module.css";
+import styles from "./design-a.module.css";
 
 const PAGE_SIZE = 30;
 
 export default function ProjectsCatalogA({ projects }: { projects: ProjectCardProps[] }) {
   const a = useTranslations("LayoutA");
   const p = useTranslations("Projects");
+  const d = useTranslations("Download");
   const params = useSearchParams();
   const rid = params.get("rid");
   const [query, setQuery] = useState("");
@@ -60,7 +62,7 @@ export default function ProjectsCatalogA({ projects }: { projects: ProjectCardPr
     { id: GAME_TOOLS_TYPE_ID, label: a("applicationProjects") },
     { id: DEPENDENCIES_TYPE_ID, label: p("dependencies") },
   ];
-  const hasFilter = Boolean(query || system !== "all" || category !== "all");
+  const heading = categories.find(item => item.id === category)?.label;
   const reset = () => {
     setQuery("");
     setCategory("all");
@@ -69,33 +71,32 @@ export default function ProjectsCatalogA({ projects }: { projects: ProjectCardPr
   };
   const changePage = (next: number) => {
     setPage(next);
-    const catalog = document.getElementById("catalog");
-    catalog?.focus({ preventScroll: true });
-    catalog?.scrollIntoView({ block: "start" });
+    document.getElementById("catalog-heading")?.scrollIntoView({ block: "start" });
   };
   return (
-    <section id="catalog" className={styles.catalog} tabIndex={-1} aria-label={a("projects")}>
-      <div className={styles.toolbar}>
-        <div className={styles.categories} role="group" aria-label={a("categories")}>
-          {categories.map(item => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={category === item.id}
-              onClick={() => {
-                setCategory(item.id);
-                setPage(1);
-              }}
-            >
-              {item.label}
-              <span>
-                {item.id === "all"
-                  ? projects.length
-                  : projects.filter(project => project.type_id === item.id).length}
-              </span>
-            </button>
-          ))}
-        </div>
+    <section className={styles.catalog}>
+      <div className={styles.categories} role="group" aria-label={a("categories")}>
+        {categories.map(item => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={category === item.id}
+            onClick={() => {
+              setCategory(item.id);
+              setPage(1);
+            }}
+          >
+            {item.id === DEPENDENCIES_TYPE_ID ? <CubeIcon /> : <Squares2X2Icon />}
+            {item.label}
+            <span>
+              {item.id === "all"
+                ? projects.length
+                : projects.filter(project => project.type_id === item.id).length}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className={styles.catalogToolbar}>
         {/* 独立 form：Chromium 会把页面上所有无 form 的输入框视为同一表单，
             搜索框会被当成下载弹窗 CDK 密码框的用户名而被浏览器自动填充。
             method="dialog" 在没有 <dialog> 祖先时提交为空操作，防止 hydrate 前回车触发原生 GET
@@ -122,6 +123,7 @@ export default function ProjectsCatalogA({ projects }: { projects: ProjectCardPr
           </label>
         </form>
         <label className={styles.systemFilter}>
+          <span>{d("os")}</span>
           <select
             value={system}
             aria-label={a("filterSystem")}
@@ -137,27 +139,26 @@ export default function ProjectsCatalogA({ projects }: { projects: ProjectCardPr
               </option>
             ))}
           </select>
-          <ChevronDownIcon />
         </label>
       </div>
-      <div className={hasFilter ? styles.results : "sr-only"}>
+      <div className={styles.catalogHeading}>
+        <h2 id="catalog-heading">
+          {heading} <span>{filtered.length}</span>
+        </h2>
         <span aria-live="polite">
-          {hasFilter ? a("resultsCount", { count: filtered.length }) : a("defaultOrder")}
+          {query || system !== "all"
+            ? a("resultsCount", { count: filtered.length })
+            : a("defaultOrder")}
         </span>
-        {hasFilter && filtered.length > 0 && (
-          <button type="button" onClick={reset}>
-            {a("clearFilters")}
-          </button>
-        )}
       </div>
       {filtered.length ? (
-        <div className={styles.grid}>
+        <div className={styles.projectGrid}>
           <ProjectCardView projects={visible} appearance={ProjectCardA} />
         </div>
       ) : (
         <div className={styles.empty}>
           <MagnifyingGlassIcon />
-          <h2>{a("noResults")}</h2>
+          <h3>{a("noResults")}</h3>
           <p>{a("noResultsHint")}</p>
           <button type="button" onClick={reset}>
             {a("clearFilters")}
@@ -165,7 +166,7 @@ export default function ProjectsCatalogA({ projects }: { projects: ProjectCardPr
           </button>
         </div>
       )}
-      {pages > 1 && (
+      {filtered.length > 0 && (
         <nav className={styles.pagination} aria-label={a("pagination")}>
           <span aria-live="polite">
             {a("showing", {
@@ -189,7 +190,9 @@ export default function ProjectsCatalogA({ projects }: { projects: ProjectCardPr
               {pageNumbers.map((number, index) => (
                 <Fragment key={number}>
                   {index > 0 && number - pageNumbers[index - 1] > 1 && (
-                    <span aria-hidden="true">…</span>
+                    <span className={styles.pageGap} aria-hidden="true">
+                      …
+                    </span>
                   )}
                   <button
                     type="button"
@@ -208,7 +211,7 @@ export default function ProjectsCatalogA({ projects }: { projects: ProjectCardPr
             </span>
             <button
               type="button"
-              className={styles.pageStep}
+              className={`${styles.pageStep} ${styles.nextPage}`}
               aria-label={a("nextPage")}
               disabled={activePage >= pages}
               onClick={() => changePage(activePage + 1)}

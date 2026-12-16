@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/design-c/flow.module.css";
 
 import AppDialog from "@/components/AppDialog";
 import { Accordion, AccordionItem, Button, Input } from "@heroui/react";

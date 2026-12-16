@@ -23,11 +23,6 @@
     "LimitTimeOffer": "剩余：",
     "priceSymbol": "¥ ",
     "priceFixed": "1",
-    "planTitle": {
-      "Mirror酱月卡": "Mirror 酱月卡",
-      "Mirror酱季卡": "Mirror 酱季卡",
-      "Mirror酱年卡": "Mirror 酱年卡"
-    },
     "more": "更多",
     "hide": "收起",
     "viewProjects": "🎉 已接入 {appCount}+ 款应用"
@@ -207,6 +202,7 @@
     "7004": "当前的资源不在你的CDK通行证范围内哦，试试其他资源吧～",
     "resourceName": "资源名称",
     "os": "系统",
+    "system": "系统",
     "arch": "架构",
     "channel": "发布渠道",
     "noCDKey": "请输入 CDK",
@@ -237,7 +233,7 @@
   },
   "Projects": {
     "joinUs": "加入我们",
-    "contactUs": "将 Mirror 酱集成到你的项目",
+    "contactUs": "集成Mirror酱到您的项目",
     "openProjectHomepage": "访问项目官网查看详细文档和使用说明",
     "onlyInternalUpdate": "{name} 目前只能通过应用本身更新",
     "dependencies": "依赖组件",
@@ -332,7 +328,7 @@
     "allProjects": "全部项目",
     "applicationProjects": "应用项目",
     "categories": "项目分类",
-    "search": "搜索项目",
+    "search": "搜索项目名称或简介",
     "filterSystem": "筛选系统",
     "allSystems": "全部系统",
     "genericResource": "通用资源",
@@ -347,7 +343,9 @@
     "pageNumber": "第 {page} 页",
     "previousPage": "上一页",
     "nextPage": "下一页",
-    "showing": "显示 {start}–{end} / {total} 个项目",
+    "showing": "显示 {start}–{end} / {total} 个项目"
+  },
+  "LayoutC": {
     "subscribe": "订阅 CDK",
     "lookup": "查询 CDK",
     "transfer": "时长转移",
@@ -359,6 +357,10 @@
     "popular": "推荐",
     "morePlans": "更多方案",
     "noPlans": "暂时无法加载订阅方案，请稍后刷新页面。",
-    "source": "Mirror 酱源码"
+    "source": "Mirror 酱源码",
+    "allProjects": "全部项目",
+    "applicationProjects": "应用项目",
+    "search": "搜索项目",
+    "contactUs": "将 Mirror 酱集成到你的项目"
   }
 }

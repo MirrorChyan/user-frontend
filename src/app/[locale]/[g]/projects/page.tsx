@@ -14,6 +14,7 @@ import Exposure from "@/components/Exposure";
 import { Slot } from "@/config/group";
 import { groupOf } from "@/lib/group";
 import ProjectsA from "@/components/design-a/ProjectsA";
+import ProjectsC from "@/components/design-c/ProjectsC";
 import { LanguageToolbar } from "@/components/LanguageSwitcher";
 import { DEPENDENCIES_TYPE_ID, GAME_TOOLS_TYPE_ID, listedProjects } from "@/lib/utils/project";
 import { isAlipayOrderId } from "@/lib/utils/payment";
@@ -34,7 +35,9 @@ export default async function ProjectsPage({
   const mainProjects = projects.filter(project => project.type_id === GAME_TOOLS_TYPE_ID);
   const dependenciesProjects = projects.filter(project => project.type_id === DEPENDENCIES_TYPE_ID);
 
-  if (groupOf((await params).g, Slot.PageGroup) === "b") {
+  const group = groupOf((await params).g, Slot.PageGroup);
+  if (group === "b" || group === "c") {
+    const Projects = group === "c" ? ProjectsC : ProjectsA;
     return (
       <>
         <SourceTracker source={source} />
@@ -43,7 +46,7 @@ export default async function ProjectsPage({
           <OrderInfoModalWrapper returnedOrderId={returnedOrderId} />
           <DownloadModalWrapper />
         </Suspense>
-        <ProjectsA projects={listedProjects(projects)} />
+        <Projects projects={listedProjects(projects)} />
       </>
     );
   }

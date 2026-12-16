@@ -14,7 +14,7 @@ import {
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { CHART_COLORS } from "@/app/[locale]/[g]/dashboard/utils";
-import styles from "@/components/design-a/dashboard.module.css";
+import styles from "@/components/design-c/dashboard.module.css";
 import { StatData } from "@/app/[locale]/[g]/dashboard/page";
 
 type Props = {

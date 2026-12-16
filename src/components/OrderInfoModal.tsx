@@ -3,7 +3,7 @@
 import { useTranslations, useFormatter } from "next-intl";
 import AppDialog from "@/components/AppDialog";
 import { useEffect, useMemo, useState } from "react";
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/design-c/flow.module.css";
 import Spinner from "@/components/checkout/Spinner";
 import CdkDisplay from "@/components/checkout/CdkDisplay";
 import { AlertCircle, CheckCircle } from "lucide-react";

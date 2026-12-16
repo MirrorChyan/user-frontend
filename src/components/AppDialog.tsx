@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/design-c/flow.module.css";
 import { Modal, ModalBody, ModalContent, ModalHeader, ModalProps } from "@heroui/react";
 
 type AppDialogProps = {

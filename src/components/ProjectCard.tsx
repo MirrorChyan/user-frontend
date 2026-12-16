@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/design-c/flow.module.css";
 
 import { useMemo, useRef, useState, type ComponentType } from "react";
 import {
@@ -698,7 +698,7 @@ export default function ProjectCard({
                     />
                     {renderFixedSelect(availableOS) && (
                       <DownloadSelect
-                        label={t("os")}
+                        label={t("system")}
                         placeholder={t("noOs")}
                         value={selectedOs}
                         options={availableOS}

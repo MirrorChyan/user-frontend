@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import AppDialog from "@/components/AppDialog";
+import PlanTitle from "@/components/design-c/PlanTitle";
 import ShowKeyInfo from "@/components/checkout/ShowKeyInfo";
 import Spinner from "./Spinner";
 import QQGroupLink from "@/components/QQGroupLink";
@@ -42,10 +43,7 @@ export default function QRCodePayModal({
       ) : (
         <div className="text-center">
           <p className="text-sm text-(--a-muted)">
-            {t("productTitle")}:{" "}
-            {gT.has(`planTitle.${planInfo.title}`)
-              ? gT(`planTitle.${planInfo.title}`)
-              : planInfo.title}
+            {t("productTitle")}: <PlanTitle title={planInfo.title} />
           </p>
           <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
             <span className="sr-only">{t("amountToPay")}</span>

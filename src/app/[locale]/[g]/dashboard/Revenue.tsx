@@ -9,7 +9,7 @@ import {
   ServerStackIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import styles from "@/components/design-a/dashboard.module.css";
+import styles from "@/components/design-c/dashboard.module.css";
 import { Popover, PopoverContent, PopoverTrigger } from "@heroui/react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip, TooltipContentProps } from "recharts";
 import { RevenueType, StatData } from "@/app/[locale]/[g]/dashboard/page";

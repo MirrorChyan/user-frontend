@@ -1,4 +1,4 @@
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/design-c/flow.module.css";
 import { useTranslations } from "next-intl";
 import type { PaymentMethod } from "@/lib/utils/payment";
 import PaymentIcon from "./PaymentIcon";

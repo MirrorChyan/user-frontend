@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { addToast } from "@heroui/toast";
 import { copyText } from "@/lib/utils/clipboard";
 import { forgetPendingOrder } from "@/lib/utils/pendingOrders";
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/design-c/flow.module.css";
 
 export default function CdkDisplay({
   cdk,

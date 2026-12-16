@@ -8,10 +8,9 @@ export enum ExposureScope {
 }
 
 // 取值是单个小写字母，第一个是默认组
-// page_group: a = 原版对照；b = 首页设计 A + projects 设计 A1。
-// B / C / D 仅保留 HTML 备选，不参与 Phase 1 分流。
+// page_group: a = 原版，b = 现有首页和项目页（design-a），c = 新版（design-c）。
 export const SLOTS = [
-  { name: Slot.PageGroup, values: ["a", "b"], exposure: ExposureScope.Page },
+  { name: Slot.PageGroup, values: ["a", "b", "c"], exposure: ExposureScope.Page },
 ] as const;
 
 // 以下与上报服务端约定，改动需同步

@@ -188,6 +188,7 @@
 }
 
 .popover {
+  composes: theme from "./theme.module.css";
   width: min(28rem, calc(100vw - 40px));
   max-height: calc(100svh - 32px);
   overflow-y: auto;

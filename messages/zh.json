@@ -341,7 +341,7 @@
   },
   "Layout": {
     "home": "首页",
-    "projects": "接入应用",
+    "projects": "应用一览",
     "navigation": "主导航",
     "subscribe": "订阅 CDK",
     "lookup": "查询 CDK",
@@ -357,7 +357,7 @@
   "LayoutC": {
     "headline": "使用 Mirror 酱<br></br>更新你的 App",
     "intro": "Mirror 酱是开源的第三方应用分发平台。<br></br>订阅下载加速服务，收益与开发者共享。",
-    "browse": "查看 {appCount}+ 款接入应用",
+    "browse": "查看 {appCount}+ 款应用",
     "choosePlan": "选择订阅方案",
     "planAction": "订阅",
     "popular": "推荐",

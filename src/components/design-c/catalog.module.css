@@ -170,8 +170,8 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 304px), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 24px;
 }
 
 .card,
@@ -445,9 +445,8 @@
   .intro {
     margin-bottom: 20px;
   }
-  .toolbar,
   .grid {
-    gap: 12px;
+    gap: 16px;
   }
   .toolbar {
     margin-bottom: 16px;

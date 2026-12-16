@@ -8,8 +8,7 @@ export default function ProjectCardView({
   appearance,
 }: {
   projects: Array<ProjectCardProps>;
-  /** 不传时使用原版卡片外观 */
-  appearance?: ProjectCardAppearance;
+  appearance: ProjectCardAppearance;
 }) {
   const searchParams = useSearchParams();
   const rid = searchParams.get("rid");

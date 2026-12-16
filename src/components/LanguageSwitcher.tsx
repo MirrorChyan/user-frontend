@@ -5,14 +5,6 @@ import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/routing";
 import styles from "./language-switcher.module.css";
 
-export function LanguageToolbar() {
-  return (
-    <header className={styles.toolbar}>
-      <LanguageSwitcher />
-    </header>
-  );
-}
-
 export default function LanguageSwitcher({ className = "" }: { className?: string }) {
   const locale = useLocale();
   const router = useRouter();

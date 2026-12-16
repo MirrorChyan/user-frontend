@@ -10,9 +10,9 @@ python -m http.server 4173 --bind 127.0.0.1 --directory preview/layout-lab
 
 然后访问 <http://127.0.0.1:4173/index.html>。
 
-## Phase 1 选择
+## 原型与运行时分组
 
-用户已选择首页 A 与 Projects A1。正式实现位于 `src/components/design-a/`，接入现有 `page_group=b`；`a` 保留原版作为对照。B / C / D 及 Projects A2 / A3 文件继续保留为备选，没有接入运行时分流。代码已实现，尚未部署或调整远程分流权重。品牌 slogan 与完整产品介绍继续沿用原文。
+这里的字母是静态原型编号。首页 A 和 Projects A1 对应运行时的默认组 `b`（`src/components/design-a/`）。新版首页和 Projects 使用 `c`（`src/components/design-c/`）。最早的运行时分组 `a` 已移除。
 
 ## 四个首页方向
 
@@ -35,13 +35,11 @@ python -m http.server 4173 --bind 127.0.0.1 --directory preview/layout-lab
 - `assets/projects.json` 保留本次使用的应用名称与图标路径。图标来自项目现有公开目录。
 - 没有添加虚构用户评价、测速结果或使用量数据。C 中的图形是更新路径示意。
 - 付款、查询、时长转换均为本地演示；不连接支付或 CDK 接口，不发送埋点。请勿在原型中输入真实订单或 CDK。
-- 本目录继续作为静态评审原型；正式页面从真实 API 读取数据。分组映射见 `src/config/group.ts`，分流与 `?_g=a|b` 预览见 `src/lib/split.ts`。
+- 本目录继续作为静态评审原型。正式页面从真实 API 读取数据。分组映射见 `src/config/group.ts`，分流与 `?_g=b`、`?_g=c` 预览见 `src/lib/split.ts`。
 
 ## 选定后的测试
 
-这些字母仅是原型编号。现有 `src/config/group.ts` 的 `page_group` 允许 `a`、`b`，已将选定的首页 A 与 Projects A1 映射到技术分组 `b`，`a` 为原版对照；备选设计没有扩展为新的技术分组。
-
-这轮同时探索视觉与信息结构，因此适合先选布局方向，不宜直接把差异归因于某个单独元素。落地时保留当前首页作为对照，本轮仅以 A 方向进入 Phase 1；统一套餐、价格、业务入口和收银台，保持既有 `exp` 曝光与 `plan_click` 的统计口径。移动端顺序和默认选中项也属于需要明确的实验变量，品牌文案保持不变。
+这轮同时探索视觉与信息结构，因此适合先选布局方向，不宜直接把差异归因于某个单独元素。比较两个布局时，统一套餐、价格、业务入口和收银台，保持既有 `exp` 曝光与 `plan_click` 的统计口径。
 
 可先观察每个曝光访客到 `plan_click` 的转化；付费完成率需要确认收银台至服务端订单的归因链路后再比较。不要仅凭按钮点击量决定胜出方案。
 

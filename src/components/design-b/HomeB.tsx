@@ -25,6 +25,7 @@ export default async function HomeB({
   children?: React.ReactNode;
 }) {
   const t = await getTranslations("GetStart");
+  const layout = await getTranslations("Layout");
   // 和项目页使用同一批项目计数，两处显示的接入数量保持一致
   const listed = listedProjects(projects);
   const appCount = displayAppCount(listed.length);
@@ -37,7 +38,7 @@ export default async function HomeB({
         {children}
         <Link href="/projects" className={styles.projectBanner}>
           <span className={styles.bannerCopy}>
-            {t("viewProjects", { appCount })}
+            {appCount ? t("viewProjects", { appCount }) : layout("projects")}
             <ArrowRightIcon aria-hidden="true" />
           </span>
           <span className={styles.avatars}>

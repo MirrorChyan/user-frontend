@@ -31,7 +31,7 @@ export default async function GetStart({
     locale === "zh" ? 1 : getUSDRate(),
     getProjects(),
   ]);
-  const homeProps = { ...plans, C2URate, projects };
+  const homeProps = { ...plans, C2URate, projects: projects ?? [] };
   const notice = announcement.ec === 200 ? announcement.data : undefined;
 
   return (

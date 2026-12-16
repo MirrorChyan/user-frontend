@@ -8,11 +8,11 @@ import { FooterB, HeaderB, HeroB, ShortcutsB } from "./Shell";
 import ProjectsCatalogB from "./ProjectsCatalogB";
 import styles from "./design-b.module.css";
 
-export default async function ProjectsB({ projects }: { projects: ProjectCardProps[] }) {
+export default async function ProjectsB({ projects }: { projects: ProjectCardProps[] | null }) {
   const t = await getTranslations("GetStart");
   const p = await getTranslations("Projects");
   const b = await getTranslations("LayoutB");
-  const appCount = displayAppCount(projects.length);
+  const appCount = displayAppCount(projects?.length ?? 0);
   const count = `${appCount}+`;
   const countLabel = t("viewProjects", { appCount });
   const countPosition = countLabel.indexOf(count);
@@ -22,21 +22,29 @@ export default async function ProjectsB({ projects }: { projects: ProjectCardPro
       <main className={styles.projectsMain}>
         <div className={styles.projectsIntro}>
           <HeroB compact />
-          <span className={styles.catalogTotal}>
-            {countPosition >= 0 ? (
-              <>
-                <span>{countLabel.slice(0, countPosition)}</span>
-                <strong>{count}</strong>
-                <span>{countLabel.slice(countPosition + count.length)}</span>
-              </>
-            ) : (
-              countLabel
-            )}
-          </span>
+          {appCount > 0 && (
+            <span className={styles.catalogTotal}>
+              {countPosition >= 0 ? (
+                <>
+                  <span>{countLabel.slice(0, countPosition)}</span>
+                  <strong>{count}</strong>
+                  <span>{countLabel.slice(countPosition + count.length)}</span>
+                </>
+              ) : (
+                countLabel
+              )}
+            </span>
+          )}
         </div>
-        <Suspense fallback={null}>
-          <ProjectsCatalogB projects={projects} />
-        </Suspense>
+        {projects?.length ? (
+          <Suspense fallback={null}>
+            <ProjectsCatalogB projects={projects} />
+          </Suspense>
+        ) : (
+          <p className={styles.empty} role="status">
+            {projects ? p("empty") : p("loadFailed")}
+          </p>
+        )}
         <a
           className={styles.integration}
           href="https://github.com/MirrorChyan/docs"

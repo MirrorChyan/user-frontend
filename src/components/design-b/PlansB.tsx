@@ -20,6 +20,7 @@ export default function PlansB({
   const [expanded, setExpanded] = useState(false);
   return (
     <section className={styles.plans} aria-label={t("subscribeCdk")}>
+      {!homePlans.length && !morePlans.length && <p role="status">{t("noPlans")}</p>}
       <div className={styles.planGrid}>
         {homePlans.map(plan => (
           <PlanCardB key={plan.plan_id} plan={plan} C2URate={C2URate} />

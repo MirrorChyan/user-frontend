@@ -30,6 +30,7 @@
     "priceFixed": "2",
     "more": "More",
     "hide": "Hide",
+    "noPlans": "Plans are unavailable. Refresh the page to try again.",
     "viewProjects": "🎉 Connected to {appCount}+ Apps"
   },
   "Checkout": {
@@ -250,6 +251,8 @@
     "internalUpdate": "In-app update",
     "defaultOrder": "Default project order",
     "resultsCount": "{count} matching projects",
+    "loadFailed": "Projects are unavailable. Refresh the page to try again.",
+    "empty": "No projects available",
     "noResults": "No matching projects",
     "noResultsHint": "Try another keyword, category, or system.",
     "clearFilters": "Clear filters",
@@ -273,6 +276,8 @@
   },
   "Dashboard": {
     "title": "Developer dashboard",
+    "thisYear": "This year",
+    "thisMonth": "This month",
     "monthInput": "Month",
     "rid": "RID (separate multiple IDs with commas)",
     "token": "Token",
@@ -363,7 +368,6 @@
     "planAction": "Subscribe",
     "popular": "Popular",
     "morePlans": "More plans",
-    "noPlans": "Plans are unavailable. Refresh the page to try again.",
     "allProjects": "All",
     "applicationProjects": "Apps",
     "search": "Search projects",

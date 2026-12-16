@@ -22,6 +22,7 @@ import { detectPlatform, isInAppBrowser } from "@/lib/utils/browserDetection";
 import {
   findSupportOption,
   matchSupportSelection,
+  normalizeOs,
   parseSupportOptions,
   resolveDownloadPlatform,
   type SupportOption,
@@ -51,16 +52,29 @@ export type ProjectCardAppearance = ComponentType<{
   onOpen: () => void;
 }>;
 
+// 唯一选项自动锁定。旧链接里的失效值和未选中一样，不能绕过下拉框校验。
+function selectedValue(options: string[], value: string) {
+  if (options.length === 1) return options[0];
+  if (options.includes(value)) return value;
+  return !value && options.includes("any") ? "any" : "";
+}
+
+function showPlatformSelect(options: string[]) {
+  return options.length > 1 || (options.length === 1 && options[0] !== "any");
+}
+
 function DownloadSelect({
   label,
   placeholder,
   options,
+  formatLabel,
   value,
   onChange,
 }: {
   label: string;
   placeholder: string;
-  options: { label: string; value: string }[];
+  options: string[];
+  formatLabel?: (value: string) => string;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -68,7 +82,7 @@ function DownloadSelect({
     <label className={styles.downloadSelect}>
       <span>{label}</span>
       <select
-        value={options.some(option => option.value === value) ? value : ""}
+        value={value}
         disabled={options.length < 2}
         onChange={event => onChange(event.target.value)}
       >
@@ -76,8 +90,8 @@ function DownloadSelect({
           {placeholder}
         </option>
         {options.map(option => (
-          <option key={option.value} value={option.value}>
-            {option.label}
+          <option key={option} value={option}>
+            {formatLabel ? formatLabel(option) : option}
           </option>
         ))}
       </select>
@@ -258,77 +272,26 @@ export default function ProjectCard({
     return [...new Set(supportOptions.map(item => item.channel))];
   }, [supportOptions]);
 
-  // 只有一个具体选项(非 any)时锁定为该值，不允许展开选择
-  const lockedValue = (items: { value: string }[]) =>
-    items.length === 1 && items[0].value !== "any" ? items[0].value : null;
+  const selectedChannel = selectedValue(availableChannel, channel);
+  const channelOptions = supportOptions.filter(item => item.channel === selectedChannel);
+  const availableOS = [...new Set(channelOptions.map(item => item.os))];
+  const matchedOs = availableOS.includes(os)
+    ? os
+    : availableOS.find(value => normalizeOs(value) === normalizeOs(os));
+  const selectedOs = selectedValue(availableOS, matchedOs ?? os);
+  const availableArch = [
+    ...new Set(channelOptions.filter(item => item.os === selectedOs).map(item => item.arch)),
+  ];
+  const selectedArch = selectedValue(availableArch, arch);
 
-  // 空字符串即 any：下拉里有 any 时，未选择视为选中 any
-  const orAny = (value: string, items: { value: string }[]) =>
-    value === "" && items.some(item => item.value === "any") ? "any" : value;
-
-  const lockedChannel = availableChannel.length === 1 ? availableChannel[0] : null;
-  const selectedChannel = lockedChannel ?? channel;
-
-  const availableOS = useMemo(() => {
-    if (!selectedChannel) return [];
-    return [
-      ...new Set(
-        supportOptions.filter(item => item.channel === selectedChannel).map(item => item.os)
-      ),
-    ].map(item => ({
-      label: item,
-      value: item,
-    }));
-  }, [selectedChannel, supportOptions]);
-
-  const lockedOs = lockedValue(availableOS);
-  const selectedOs = orAny(lockedOs ?? os, availableOS);
-
-  const renderFixedSelect = (value: { value: string }[]) => {
-    return !(value.length === 0 || (value.length === 1 && value[0].value === "any"));
-  };
-
-  const availableArch = useMemo(() => {
-    if (!selectedChannel) return [];
-    // OS 全为 "any" 时 os 状态保持空字符串，此时用 "any" 作为过滤值
-    const effectiveOs = !renderFixedSelect(availableOS) ? "any" : selectedOs;
-    if (!effectiveOs) return [];
-    return [
-      ...new Set(
-        supportOptions
-          .filter(item => item.channel === selectedChannel && item.os === effectiveOs)
-          .map(item => item.arch)
-      ),
-    ].map(item => ({
-      label: item,
-      value: item,
-    }));
-  }, [selectedChannel, supportOptions, selectedOs, availableOS]);
-
-  const lockedArch = lockedValue(availableArch);
-  const selectedArch = orAny(lockedArch ?? arch, availableArch);
-
-  const updateUrlParams = (newChannel: string, newOs: string, newArch: string) => {
-    if (typeof window === "undefined") return;
-    const s = new URLSearchParams(window.location.search);
-    if (s.has("rid")) {
-      if (newChannel) {
-        s.set("channel", newChannel);
-      } else {
-        s.delete("channel");
-      }
-      if (newOs) {
-        s.set("os", newOs);
-      } else {
-        s.delete("os");
-      }
-      if (newArch) {
-        s.set("arch", newArch);
-      } else {
-        s.delete("arch");
-      }
-      window.history.replaceState(null, "", `${window.location.pathname}?${s}`);
+  const updateUrlParams = (channel: string, os: string, arch: string) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("rid", resource);
+    for (const [key, value] of Object.entries({ channel, os, arch })) {
+      if (value) params.set(key, value);
+      else params.delete(key);
     }
+    window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
   };
 
   const handleChannelChange = (value: string) => {
@@ -365,21 +328,21 @@ export default function ProjectCard({
       });
       return;
     }
-    if (renderFixedSelect(availableOS) && selectedOs === "") {
+    if (!selectedOs) {
       addToast({
         description: t("noOs"),
         color: "warning",
       });
       return;
     }
-    if (renderFixedSelect(availableArch) && selectedArch === "") {
+    if (!selectedArch) {
       addToast({
         description: t("noArch"),
         color: "warning",
       });
       return;
     }
-    if (!cdk) {
+    if (!cdk.trim()) {
       addToast({
         description: t("noCDKey"),
         color: "warning",
@@ -393,9 +356,9 @@ export default function ProjectCard({
       selectedOs,
       selectedArch
     );
-    // 如果 supportOption 中有自定义的 rid，使用它；否则使用原始的 resource
-    const targetResource = currentOption?.rid || resource;
-    const target = resolveDownloadPlatform(currentOption, selectedOs, selectedArch);
+    if (!currentOption) return;
+    const targetResource = currentOption.rid || resource;
+    const target = resolveDownloadPlatform(currentOption);
 
     const query = new URLSearchParams({
       os: target.os,
@@ -454,9 +417,6 @@ export default function ProjectCard({
     } else {
       setShareUrl(link);
     }
-    console.log(
-      `shared key ${downloadKey} for ${name} tuple: ${selectedOs}-${selectedArch}-${selectedChannel}${cdk ? ` cdk: ${cdk}` : ""}`
-    );
   };
 
   const handleDownload = async () => {
@@ -500,20 +460,7 @@ export default function ProjectCard({
       return;
     }
     onOpen();
-    if (!showModal) {
-      const s = new URLSearchParams(window.location.search);
-      s.set("rid", resource);
-      if (selectedOs) {
-        s.set("os", selectedOs);
-      }
-      if (selectedArch) {
-        s.set("arch", selectedArch);
-      }
-      if (selectedChannel) {
-        s.set("channel", selectedChannel);
-      }
-      window.history.replaceState(null, "", `${window.location.pathname}?${s}`);
-    }
+    updateUrlParams(selectedChannel, selectedOs, selectedArch);
   };
 
   const onModalClose = () => {
@@ -620,10 +567,11 @@ export default function ProjectCard({
                       label={t("channel")}
                       placeholder={t("noChannel")}
                       value={selectedChannel}
-                      options={availableChannel.map(value => ({ label: t(value), value }))}
+                      options={availableChannel}
+                      formatLabel={value => t(value)}
                       onChange={handleChannelChange}
                     />
-                    {renderFixedSelect(availableOS) && (
+                    {showPlatformSelect(availableOS) && (
                       <DownloadSelect
                         label={t("system")}
                         placeholder={t("noOs")}
@@ -632,7 +580,7 @@ export default function ProjectCard({
                         onChange={handleOSChange}
                       />
                     )}
-                    {renderFixedSelect(availableArch) && (
+                    {showPlatformSelect(availableArch) && (
                       <DownloadSelect
                         label={t("arch")}
                         placeholder={t("noArch")}

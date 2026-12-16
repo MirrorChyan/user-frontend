@@ -33,7 +33,7 @@ export default async function ProjectsPage({
         <OrderInfoModalWrapper returnedOrderId={returnedOrderId} />
         <DownloadModalWrapper />
       </Suspense>
-      <Projects projects={listedProjects(projects)} />
+      <Projects projects={projects && listedProjects(projects)} />
     </>
   );
 }

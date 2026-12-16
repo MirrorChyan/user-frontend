@@ -66,6 +66,11 @@ const PLATFORM_LABELS: Record<string, string> = {
   alipay: "支付宝",
 };
 
+function csvCell(value: string | number | Date) {
+  const text = String(value);
+  return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+}
+
 // Function to prepare chart data by grouping
 function prepareChartData(data: RevenueType[], key: keyof RevenueType): ChartDataItem[] {
   const grouped: Record<string, { amount: number; count: number }> = data.reduce(
@@ -338,16 +343,26 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
     return { platforms, total };
   }, [filteredData]);
 
-  // CSV export handler，在点击回调中同步触发下载，Safari 才不会拦截
+  // 在点击回调中同步触发下载，Safari 才不会拦截
   const handleExport = () => {
     const filename = `MirrorChyan Sales ${rid} ${date}.csv`;
     const csvContent =
       "\uFEFF" +
       "activated_at,application,plan,user_agent,source,platform,amount,blocked\n" +
       filteredData
-        .map(
-          d =>
-            `${d.activated_at},${d.application},${d.plan},${d.user_agent},${d.source},${d.platform},${d.amount},${d.blocked ? 1 : 0}`
+        .map(d =>
+          [
+            d.activated_at,
+            d.application,
+            d.plan,
+            d.user_agent,
+            d.source,
+            d.platform,
+            d.amount,
+            d.blocked ? 1 : 0,
+          ]
+            .map(csvCell)
+            .join(",")
         )
         .join("\n");
 

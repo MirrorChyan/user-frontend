@@ -1,73 +1,32 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
-import {
-  MagnifyingGlassIcon,
-  ChevronDownIcon,
-  ArrowLeftIcon,
-  ArrowRightIcon,
-} from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon, ChevronDownIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 
 import type { ProjectCardProps } from "@/components/ProjectCard";
 import ProjectCardView from "@/components/ProjectCardView";
-import { DEPENDENCIES_TYPE_ID, GAME_TOOLS_TYPE_ID } from "@/lib/utils/project";
-import { supportedSystems, systemLabel } from "@/lib/utils/projectPlatform";
+import ProjectPagination from "@/components/ProjectPagination";
+import { PROJECT_SYSTEMS, useProjectCatalog } from "@/hooks/useProjectCatalog";
+import { systemLabel } from "@/lib/utils/projectPlatform";
 import ProjectCardC from "./ProjectCardC";
 import styles from "./catalog.module.css";
-
-const PAGE_SIZE = 30;
 
 export default function ProjectsCatalogC({ projects }: { projects: ProjectCardProps[] }) {
   const layout = useTranslations("Layout");
   const c = useTranslations("LayoutC");
   const p = useTranslations("Projects");
-  const params = useSearchParams();
-  const rid = params.get("rid");
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
-  const [system, setSystem] = useState("all");
-  const [page, setPage] = useState(
-    () =>
-      Math.floor(
-        Math.max(
-          0,
-          projects.findIndex(project => project.resource === rid)
-        ) / PAGE_SIZE
-      ) + 1
-  );
-  const filtered = useMemo(() => {
-    const term = query.trim().toLocaleLowerCase();
-    return projects.filter(
-      project =>
-        (category === "all" || project.type_id === category) &&
-        (!term ||
-          `${project.name} ${project.resource} ${project.desc}`
-            .toLocaleLowerCase()
-            .includes(term)) &&
-        (system === "all" ||
-          supportedSystems(project.support).some(value => value === system || value === "any"))
-    );
-  }, [projects, query, category, system]);
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const activePage = Math.min(page, pages);
-  const pageNumbers = [...new Set([1, activePage - 1, activePage, activePage + 1, pages])]
-    .filter(value => value >= 1 && value <= pages)
-    .sort((left, right) => left - right);
-  const visible = filtered.slice((activePage - 1) * PAGE_SIZE, activePage * PAGE_SIZE);
-  const categories = [
-    { id: "all", label: c("allProjects") },
-    { id: GAME_TOOLS_TYPE_ID, label: c("applicationProjects") },
-    { id: DEPENDENCIES_TYPE_ID, label: p("dependencies") },
-  ];
-  const hasFilter = Boolean(query || system !== "all" || category !== "all");
-  const reset = () => {
-    setQuery("");
-    setCategory("all");
-    setSystem("all");
-    setPage(1);
-  };
+  const {
+    filters: { query, category, system },
+    categories,
+    hasFilter,
+    updateFilters,
+    reset,
+    visible,
+    total,
+    setPage,
+    pagination,
+  } = useProjectCatalog(projects, "LayoutC");
+
   const changePage = (next: number) => {
     setPage(next);
     const catalog = document.getElementById("catalog");
@@ -83,17 +42,10 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
               key={item.id}
               type="button"
               aria-pressed={category === item.id}
-              onClick={() => {
-                setCategory(item.id);
-                setPage(1);
-              }}
+              onClick={() => updateFilters({ category: item.id })}
             >
               {item.label}
-              <span>
-                {item.id === "all"
-                  ? projects.length
-                  : projects.filter(project => project.type_id === item.id).length}
-              </span>
+              <span>{item.count}</span>
             </button>
           ))}
         </div>
@@ -115,10 +67,7 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
               aria-label={c("search")}
               placeholder={c("search")}
               value={query}
-              onChange={event => {
-                setQuery(event.target.value);
-                setPage(1);
-              }}
+              onChange={event => updateFilters({ query: event.target.value })}
             />
           </label>
         </form>
@@ -126,13 +75,10 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
           <select
             value={system}
             aria-label={p("filterSystem")}
-            onChange={event => {
-              setSystem(event.target.value);
-              setPage(1);
-            }}
+            onChange={event => updateFilters({ system: event.target.value })}
           >
             <option value="all">{p("allSystems")}</option>
-            {["windows", "macos", "linux", "android"].map(value => (
+            {PROJECT_SYSTEMS.map(value => (
               <option key={value} value={value}>
                 {systemLabel(value, p("genericResource"))}
               </option>
@@ -143,15 +89,15 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
       </div>
       <div className={hasFilter ? styles.results : "sr-only"}>
         <span aria-live="polite">
-          {hasFilter ? p("resultsCount", { count: filtered.length }) : p("defaultOrder")}
+          {hasFilter ? p("resultsCount", { count: total }) : p("defaultOrder")}
         </span>
-        {hasFilter && filtered.length > 0 && (
+        {hasFilter && total > 0 && (
           <button type="button" onClick={reset}>
             {p("clearFilters")}
           </button>
         )}
       </div>
-      {filtered.length ? (
+      {total ? (
         <div className={styles.grid}>
           <ProjectCardView projects={visible} appearance={ProjectCardC} />
         </div>
@@ -166,59 +112,8 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
           </button>
         </div>
       )}
-      {pages > 1 && (
-        <nav className={styles.pagination} aria-label={p("pagination")}>
-          <span aria-live="polite">
-            {p("showing", {
-              start: (activePage - 1) * PAGE_SIZE + 1,
-              end: Math.min(activePage * PAGE_SIZE, filtered.length),
-              total: filtered.length,
-            })}
-          </span>
-          <div className={styles.paginationControls}>
-            <button
-              type="button"
-              className={styles.pageStep}
-              aria-label={p("previousPage")}
-              disabled={activePage <= 1}
-              onClick={() => changePage(activePage - 1)}
-            >
-              <ArrowLeftIcon />
-              {p("previousPage")}
-            </button>
-            <div className={styles.pageNumbers}>
-              {pageNumbers.map((number, index) => (
-                <Fragment key={number}>
-                  {index > 0 && number - pageNumbers[index - 1] > 1 && (
-                    <span aria-hidden="true">…</span>
-                  )}
-                  <button
-                    type="button"
-                    aria-label={p("pageNumber", { page: number })}
-                    aria-current={number === activePage ? "page" : undefined}
-                    onClick={() => changePage(number)}
-                  >
-                    {number}
-                  </button>
-                </Fragment>
-              ))}
-            </div>
-            <span className={styles.mobilePage} aria-live="polite">
-              {activePage}
-              <small> / {pages}</small>
-            </span>
-            <button
-              type="button"
-              className={styles.pageStep}
-              aria-label={p("nextPage")}
-              disabled={activePage >= pages}
-              onClick={() => changePage(activePage + 1)}
-            >
-              {p("nextPage")}
-              <ArrowRightIcon />
-            </button>
-          </div>
-        </nav>
+      {pagination.pages > 1 && (
+        <ProjectPagination pagination={pagination} styles={styles} onChange={changePage} />
       )}
     </section>
   );

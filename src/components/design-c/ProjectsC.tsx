@@ -10,11 +10,12 @@ import ShortcutsC from "./ShortcutsC";
 import ProjectsCatalogC from "./ProjectsCatalogC";
 import styles from "./catalog.module.css";
 
-export default async function ProjectsC({ projects }: { projects: ProjectCardProps[] }) {
+export default async function ProjectsC({ projects }: { projects: ProjectCardProps[] | null }) {
   const layout = await getTranslations("Layout");
   const c = await getTranslations("LayoutC");
   const t = await getTranslations("GetStart");
   const p = await getTranslations("Projects");
+  const appCount = displayAppCount(projects?.length ?? 0);
 
   return (
     <div className={shell.page} data-page-design="c">
@@ -22,11 +23,17 @@ export default async function ProjectsC({ projects }: { projects: ProjectCardPro
       <main className={styles.main}>
         <div className={styles.intro}>
           <h1>{layout("projects")}</h1>
-          <span>{displayAppCount(projects.length)}+</span>
+          {appCount > 0 && <span>{appCount}+</span>}
         </div>
-        <Suspense fallback={null}>
-          <ProjectsCatalogC projects={projects} />
-        </Suspense>
+        {projects?.length ? (
+          <Suspense fallback={null}>
+            <ProjectsCatalogC projects={projects} />
+          </Suspense>
+        ) : (
+          <p className={styles.empty} role="status">
+            {projects ? p("empty") : p("loadFailed")}
+          </p>
+        )}
         <a
           className={styles.integration}
           href="https://github.com/MirrorChyan/docs"

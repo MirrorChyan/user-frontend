@@ -23,7 +23,7 @@ export default function PlansC({
   return (
     <section className={styles.plans} aria-labelledby="plans-title">
       <h2 id="plans-title">{c("choosePlan")}</h2>
-      {!homePlans.length && !morePlans.length && <p>{c("noPlans")}</p>}
+      {!homePlans.length && !morePlans.length && <p role="status">{t("noPlans")}</p>}
       <div className={styles.planGrid}>
         {homePlans.map(plan => (
           <PlanCardC key={plan.plan_id} plan={plan} C2URate={C2URate} />

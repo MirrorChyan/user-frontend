@@ -25,6 +25,7 @@
     "priceFixed": "1",
     "more": "更多",
     "hide": "收起",
+    "noPlans": "暂时无法加载订阅方案，请稍后刷新页面。",
     "viewProjects": "🎉 已接入 {appCount}+ 款应用"
   },
   "Checkout": {
@@ -244,6 +245,8 @@
     "internalUpdate": "应用内更新",
     "defaultOrder": "保持项目默认顺序",
     "resultsCount": "找到 {count} 个项目",
+    "loadFailed": "暂时无法加载项目列表，请稍后刷新页面。",
+    "empty": "暂无项目",
     "noResults": "没有找到匹配的项目",
     "noResultsHint": "请调整关键词、项目分类或系统筛选。",
     "clearFilters": "清除筛选",
@@ -267,6 +270,8 @@
   },
   "Dashboard": {
     "title": "开发者看板",
+    "thisYear": "今年",
+    "thisMonth": "本月",
     "monthInput": "月份",
     "rid": "RID（如有多个以逗号分隔）",
     "token": "Token",
@@ -357,7 +362,6 @@
     "planAction": "订阅",
     "popular": "推荐",
     "morePlans": "更多方案",
-    "noPlans": "暂时无法加载订阅方案，请稍后刷新页面。",
     "allProjects": "全部项目",
     "applicationProjects": "应用项目",
     "search": "搜索项目",

@@ -126,7 +126,12 @@ function filteredOut(filters: Filter[], id: string): boolean {
   });
 }
 
-export function evaluate(feature: Feature | undefined, featureKey: string, id: string): Result {
+export function evaluate(
+  feature: Feature | undefined,
+  featureKey: string,
+  id: string,
+  allowed: readonly string[]
+): Result {
   for (const rule of feature?.rules ?? []) {
     if (rule.condition || rule.parentConditions) continue;
     if (rule.filters && filteredOut(rule.filters, id)) continue;
@@ -136,6 +141,8 @@ export function evaluate(feature: Feature | undefined, featureKey: string, id: s
     }
     const variations = rule.variations;
     if (!Array.isArray(variations) || variations.length < 2) continue;
+    // 旧实验可能只剩一个分组仍受支持，整条跳过，避免只记录这一组的曝光。
+    if (!variations.every(value => typeof value === "string" && allowed.includes(value))) continue;
     if ((rule.hashAttribute ?? "id") !== "id") continue;
     if (rule.namespace) {
       const [name, start, end] = rule.namespace;
@@ -176,7 +183,7 @@ export function split(request: NextRequest, event: NextFetchEvent, id: string | 
   SLOTS.forEach((slot, i) => {
     const allowed = slotValues(i);
     const result: Result =
-      all && id ? evaluate(all[slot.name], slot.name, id) : { value: undefined };
+      all && id ? evaluate(all[slot.name], slot.name, id, allowed) : { value: undefined };
     const value =
       typeof result.value === "string" && allowed.includes(result.value) ? result.value : undefined;
     if (result.key === undefined) {

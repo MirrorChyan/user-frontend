@@ -216,6 +216,49 @@
   overflow: hidden;
 }
 
+.downloadIntro {
+  gap: 18px;
+}
+
+.downloadIntro > :is(img, span) {
+  width: 88px;
+  height: 88px;
+  border-radius: 20px;
+  font-size: 2rem;
+}
+
+.downloadIntro p {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.downloadIntro a {
+  font-size: 0.9375rem;
+}
+
+.disclaimer {
+  font-size: 0.75rem;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.disclaimer a {
+  display: inline-block;
+  max-width: 100%;
+  color: inherit;
+}
+
+.disclaimer a span {
+  display: none;
+}
+
+.disclaimer a:hover {
+  text-decoration-thickness: 2px;
+}
+
 .website {
   position: absolute;
   z-index: 2;
@@ -449,6 +492,20 @@
 }
 
 @media (max-width: 500px) {
+  .downloadIntro {
+    gap: 12px;
+  }
+  .downloadIntro > :is(img, span) {
+    width: 76px;
+    height: 76px;
+    border-radius: 17px;
+  }
+  .downloadIntro p {
+    font-size: 1rem;
+  }
+  .downloadIntro a {
+    font-size: 0.875rem;
+  }
   .toolbar {
     gap: 10px;
   }

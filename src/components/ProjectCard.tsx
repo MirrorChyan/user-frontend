@@ -28,6 +28,7 @@ import {
   type SupportOption,
 } from "@/lib/utils/support";
 import { copyText } from "@/lib/utils/clipboard";
+import { cn } from "@/lib/utils/css";
 import { DownloadStatus } from "@/components/DownloadModalWrapper";
 
 export interface ProjectCardProps {
@@ -55,7 +56,7 @@ export interface ProjectSelectProps {
   onChange: (value: string) => void;
 }
 
-/** 布局组件提供卡片和选择框，下载参数和交互由 ProjectCard 统一管理。 */
+/** 布局组件提供卡片和弹窗外观，下载参数和交互由 ProjectCard 统一管理。 */
 export interface ProjectCardComponents {
   appearance: ComponentType<{
     project: ProjectCardProps;
@@ -63,6 +64,7 @@ export interface ProjectCardComponents {
     onOpen: () => void;
   }>;
   downloadSelect?: ComponentType<ProjectSelectProps>;
+  downloadClassNames?: { intro: string; cdk: string; disclaimer: string };
 }
 
 // 唯一选项自动锁定。旧链接里的失效值和未选中一样，不能绕过下拉框校验。
@@ -76,7 +78,7 @@ function showPlatformSelect(options: string[]) {
   return options.length > 1 || (options.length === 1 && options[0] !== "any");
 }
 
-export function NativeDownloadSelect({
+function NativeDownloadSelect({
   label,
   placeholder,
   options,
@@ -224,6 +226,7 @@ function keepCdkVisible(field: HTMLDivElement | null) {
 export default function ProjectCard({
   appearance: Card,
   downloadSelect: DownloadSelect = NativeDownloadSelect,
+  downloadClassNames,
   ...props
 }: ProjectCardProps & ProjectCardComponents) {
   const {
@@ -536,7 +539,7 @@ export default function ProjectCard({
                 />
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-start gap-3">
+                  <div className={cn("flex items-start gap-3", downloadClassNames?.intro)}>
                     {image ? (
                       <img
                         src={image}
@@ -611,7 +614,10 @@ export default function ProjectCard({
                         onChange={e => setCdk(e.target.value)}
                         className="w-full"
                         // 字号小于 16px 时 iOS Safari 聚焦会自动放大页面，弹窗随之缩小
-                        classNames={{ input: "text-base", inputWrapper: styles.inputWrapper }}
+                        classNames={{
+                          input: "text-base",
+                          inputWrapper: downloadClassNames?.cdk ?? styles.inputWrapper,
+                        }}
                         endContent={
                           <button
                             type="button"
@@ -669,7 +675,12 @@ export default function ProjectCard({
                 </div>
               )}
               {!downloadStarted && (
-                <div className="mt-2 text-sm leading-relaxed text-(--mc-muted)">
+                <div
+                  className={cn(
+                    "mt-2 text-sm leading-relaxed text-(--mc-muted)",
+                    downloadClassNames?.disclaimer
+                  )}
+                >
                   {t.rich("disclaimer", {
                     rid: name,
                     br: () => <br />,

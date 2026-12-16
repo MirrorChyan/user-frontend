@@ -10,6 +10,13 @@ import { PROJECT_SYSTEMS, useProjectCatalog } from "@/hooks/useProjectCatalog";
 import ProjectCardC from "./ProjectCardC";
 import ProjectSelectC from "./ProjectSelectC";
 import styles from "./catalog.module.css";
+import controls from "./projectControls.module.css";
+
+const downloadClassNames = {
+  intro: styles.downloadIntro,
+  cdk: controls.cdk,
+  disclaimer: styles.disclaimer,
+};
 
 export default function ProjectsCatalogC({ projects }: { projects: ProjectCardProps[] }) {
   const layout = useTranslations("Layout");
@@ -95,6 +102,7 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
             projects={visible}
             appearance={ProjectCardC}
             downloadSelect={ProjectSelectC}
+            downloadClassNames={downloadClassNames}
           />
         </div>
       ) : (

@@ -1,14 +1,14 @@
 "use client";
 
 import { Select, SelectItem } from "@heroui/react";
-import { ChevronUpDownIcon } from "@heroicons/react/20/solid";
+import { CheckIcon, ChevronDownIcon } from "@heroicons/react/20/solid";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 
-import { NativeDownloadSelect, type ProjectSelectProps } from "@/components/ProjectCard";
+import type { ProjectSelectProps } from "@/components/ProjectCard";
 import { systemLabel } from "@/lib/utils/projectPlatform";
 import { normalizeOs } from "@/lib/utils/support";
-import styles from "./select.module.css";
+import styles from "./projectControls.module.css";
 
 export default function ProjectSelectC(props: ProjectSelectProps) {
   const { field, label, placeholder, options, formatLabel, value, onChange } = props;
@@ -27,7 +27,15 @@ export default function ProjectSelectC(props: ProjectSelectProps) {
 
   // 只有一个选项时沿用原生禁用态，键盘可以直接跳过。
   if (options.length < 2) {
-    return <NativeDownloadSelect {...props} formatLabel={optionLabel} />;
+    return (
+      <label className={styles.fixed}>
+        <span className={styles.label}>{label}</span>
+        <select className={styles.value} disabled value={value}>
+          <option value={value}>{value ? optionLabel(value) : placeholder}</option>
+        </select>
+        {value && <CheckIcon className={styles.confirmed} />}
+      </label>
+    );
   }
 
   return (
@@ -41,8 +49,7 @@ export default function ProjectSelectC(props: ProjectSelectProps) {
         // 再次点选当前项只收起菜单，保留已经选好的系统和架构。
         if (target.value && target.value !== value) onChange(target.value);
       }}
-      disableSelectorIconRotation
-      selectorIcon={<ChevronUpDownIcon />}
+      selectorIcon={<ChevronDownIcon />}
       classNames={{
         base: filter ? styles.filter : styles.field,
         trigger: styles.trigger,

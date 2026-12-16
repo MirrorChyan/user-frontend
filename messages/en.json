@@ -95,7 +95,7 @@
   "GetKey": {
     "title": "Welcome to MirrorChyan",
     "thanksForBuying": "Thanks for Sponsoring",
-    "orderId": "Order ID",
+    "orderId": "WeChat Pay (米诺斯工作室): Merchant order number (starts with WeN)<br></br>Alipay (米诺斯工作室): Merchant order number (starts with ALN)",
     "getKey": "Query CDKey",
     "haveQuestion": "Problem with query?",
     "queryOrderId": "Query Order ID",
@@ -255,7 +255,7 @@
   "Dashboard": {
     "title": "MirrorChyan Dashboard",
     "monthInput": "Month",
-    "rid": "RID",
+    "rid": "RID (separate multiple IDs with commas)",
     "token": "Token",
     "tooltip": "Query through UserAgent",
     "confirm": "Confirm",

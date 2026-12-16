@@ -1,7 +1,8 @@
 import { useTranslations } from "next-intl";
 import QRCodePayModal from "./QRCodePayModal";
 import WaitForPayModal from "./WaitForPayModal";
-import HtmlFormPayModal from "./HtmlFormPayModal";
+import HtmlFormPayPage from "./HtmlFormPayPage";
+import QRCodeImage from "./QRCodeImage";
 import PaymentIcon from "./PaymentIcon";
 import { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
 import type { PaidOrder } from "@/app/requests/order";
@@ -38,41 +39,37 @@ export default function PaymentModalsContainer({
     <>
       {!payOnNewPage && (
         <>
-          <HtmlFormPayModal
-            qrCodeCircleColor="bg-[#009FE8] border-2 border-[#009FE8]"
-            paymentHtml={paymentHtml}
-            paymentType={t("alipay")}
+          <QRCodePayModal
             open={paymentHtml !== ""}
-            planInfo={planInfo}
-            rate={rate}
-            orderInfo={orderInfo}
-            isPolling={isPolling}
-            onClose={onClose}
-          />
-          <QRCodePayModal
-            qrCodeCircleColor="bg-[#009FE8] border-2 border-[#009FE8]"
-            qrCodeIcon={<PaymentIcon type="alipay" className="h-10 w-10 rounded-lg bg-white" />}
-            paymentUrl={paymentUrl}
             paymentType={t("alipay")}
-            open={showModal === "alipay" && paymentUrl !== ""}
             planInfo={planInfo}
             rate={rate}
             orderInfo={orderInfo}
             isPolling={isPolling}
             onClose={onClose}
-          />
+          >
+            <HtmlFormPayPage paymentHtml={paymentHtml} />
+          </QRCodePayModal>
           <QRCodePayModal
-            qrCodeCircleColor="bg-[#15BA11] border-2 border-[#15BA11]"
-            qrCodeIcon={<PaymentIcon type="wechat" className="h-10 w-10 rounded-lg bg-white" />}
-            paymentUrl={paymentUrl}
-            paymentType={t("wechatPay")}
-            open={showModal === "wechatPay" && paymentUrl !== ""}
+            open={(showModal === "alipay" || showModal === "wechatPay") && paymentUrl !== ""}
+            paymentType={showModal === "wechatPay" ? t("wechatPay") : t("alipay")}
             planInfo={planInfo}
             rate={rate}
             orderInfo={orderInfo}
             isPolling={isPolling}
             onClose={onClose}
-          />
+          >
+            <QRCodeImage
+              size={240}
+              value={paymentUrl}
+              logo={
+                <PaymentIcon
+                  type={showModal === "wechatPay" ? "wechat" : "alipay"}
+                  className="size-10 rounded-lg bg-white"
+                />
+              }
+            />
+          </QRCodePayModal>
         </>
       )}
       {payOnNewPage && (

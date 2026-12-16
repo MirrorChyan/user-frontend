@@ -23,6 +23,7 @@ const CONFETTI_COLORS = ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff", 
 
 // 只有点击抽奖时才加载 canvas-confetti，避免打进结账页的首屏包
 async function fireConfetti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const { default: confetti } = await import("canvas-confetti");
   const end = Date.now() + 100;
 
@@ -91,78 +92,52 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
   };
 
   return (
-    <>
-      <div className="mb-6 text-center">
-        <div className="mb-6 flex justify-center">
-          <div className="rounded-full bg-green-100 p-3 dark:bg-green-900/30">
-            <CheckCircle className="h-12 w-12 text-green-600" />
-          </div>
+    <div className="text-center">
+      <CheckCircle className="mx-auto mb-4 size-12 text-emerald-700 dark:text-emerald-400" />
+      <h2 className="mb-5 text-xl font-semibold">
+        {info.is_renewal ? t("renewalSuccess") : t("thanksForBuying")}
+      </h2>
+      <CdkDisplay cdk={info.cdk} customOrderId={info.customOrderId} />
+      {info.expired_at && (
+        <div className="mb-4 text-sm text-(--a-muted)" role="status">
+          {showConfetti ? (
+            <>
+              {t.rich("timeConfettiAfter", {
+                addDay: extraDays,
+                time: formatExpiry(format, expiredTime),
+              })}
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-1 text-emerald-700 dark:text-emerald-400">
+                {t.rich("remainingDays", { originDay: relativeDays })}
+                <TrendingUp className="mx-1 size-3" />
+                <span className="font-semibold">
+                  {relativeDays + extraDays} {t("day")}
+                </span>
+              </div>
+            </>
+          ) : (
+            t.rich("timeConfettiBefore", {
+              time: formatExpiry(format, expiredTime),
+              days: relativeDays,
+            })
+          )}
         </div>
-        <h4 className="mb-4 text-xl font-semibold text-gray-900 dark:text-white">
-          {info.is_renewal ? t("renewalSuccess") : t("thanksForBuying")}
-        </h4>
-        <CdkDisplay cdk={info.cdk} customOrderId={info.customOrderId} />
-        {info.expired_at && (
-          <div className="mb-4">
-            {showConfetti ? (
-              <span className="text-sm whitespace-pre-line text-gray-500 dark:text-gray-400">
-                {t.rich("timeConfettiAfter", {
-                  addDay: extraDays,
-                  time: formatExpiry(format, expiredTime),
-                })}
-                <div className="mt-2 flex items-center justify-center gap-1 text-sm text-emerald-600 dark:text-emerald-400">
-                  {t.rich("remainingDays", { originDay: relativeDays })}
-                  <TrendingUp className="mx-1 h-3 w-3" />
-                  <span className="font-semibold">
-                    {relativeDays + extraDays} {t("day")}
-                  </span>
-                </div>
-              </span>
-            ) : (
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                {t.rich("timeConfettiBefore", {
-                  time: formatExpiry(format, expiredTime),
-                  days: relativeDays,
-                })}
-              </span>
-            )}
-          </div>
-        )}
+      )}
 
-        <div className="mb-8">
-          <button
-            onClick={handleGetExtraDays}
-            disabled={showConfetti}
-            className={`mx-auto flex items-center justify-center rounded-lg px-4 py-2 transition-colors ${
-              showConfetti
-                ? "cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500"
-                : "bg-amber-50 text-amber-600 hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/50"
-            }`}
-          >
-            <Gift className="mr-2 h-4 w-4" />
-            <span>
-              {showConfetti
-                ? t.rich("confettiGotText", { days: randomDays })
-                : t("getRandomDaysText")}
-            </span>
-          </button>
-        </div>
-
-        <div className="mt-4 flex items-center justify-center">
-          <span className="text-sm text-gray-500 dark:text-gray-400">{t("lostCDK")}</span>
-        </div>
-        <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
-          <button onClick={handleJoinQQGroup} className={styles.secondary}>
-            <MessageCircle className="mr-2 h-5 w-5" />
-            <span>{t("joinQQGroup")}</span>
-          </button>
-
-          <button onClick={handleViewProjects} className={styles.primary}>
-            <Layers className="mr-2 h-5 w-5" />
-            <span>{t("viewProjects")}</span>
-          </button>
-        </div>
+      <button onClick={handleGetExtraDays} disabled={showConfetti} className={styles.secondary}>
+        <Gift />
+        {showConfetti ? t.rich("confettiGotText", { days: randomDays }) : t("getRandomDaysText")}
+      </button>
+      <p className="mt-6 text-sm text-(--a-muted)">{t("lostCDK")}</p>
+      <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+        <button onClick={handleJoinQQGroup} className={styles.secondary}>
+          <MessageCircle />
+          {t("joinQQGroup")}
+        </button>
+        <button onClick={handleViewProjects} className={styles.primary}>
+          <Layers />
+          {t("viewProjects")}
+        </button>
       </div>
-    </>
+    </div>
   );
 }

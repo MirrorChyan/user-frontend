@@ -23,6 +23,11 @@
     "LimitTimeOffer": "剩余：",
     "priceSymbol": "¥ ",
     "priceFixed": "1",
+    "planTitle": {
+      "Mirror酱月卡": "Mirror 酱月卡",
+      "Mirror酱季卡": "Mirror 酱季卡",
+      "Mirror酱年卡": "Mirror 酱年卡"
+    },
     "more": "更多",
     "hide": "收起",
     "viewProjects": "🎉 已接入 {appCount}+ 款应用"
@@ -46,7 +51,7 @@
     "paymentError": "支付过程中出现错误，请稍后再试",
     "invalidOrder": "无效订单",
     "backToPlans": "重新选择方案",
-    "completeYourOrder": "完成您的方案以获取 Mirror酱 服务",
+    "completeYourOrder": "确认方案和支付方式，付款后即可获取 CDK",
     "securePayment": "安全支付保障",
     "incompleteOrder": "订单信息不完整或已失效，请返回选择方案",
     "alipayPayment": "支付宝支付",
@@ -59,6 +64,7 @@
     "copyPaymentLink": "复制支付链接",
     "copied": "已复制",
     "loadingPlanInfo": "正在加载订单信息",
+    "planUnavailable": "方案加载失败，请稍后重试。",
     "paymentNote": "付款成功后，系统将自动为您生成CDK",
     "paymentSuccess": "支付成功",
     "checkingPaymentStatus": "正在查询支付状态...",
@@ -88,15 +94,16 @@
     "paymentNotConfirmedDesc": "如已付款，请过几分钟刷新本页，或凭订单号 {orderId} 联系我们。"
   },
   "GetKey": {
-    "title": "欢迎使用Mirror酱",
+    "title": "查询订单",
     "thanksForBuying": "感谢赞助",
-    "orderId": "微信-米诺斯工作室：商户单号（WeN开头）<br></br>支付宝-米诺斯工作室：商家订单号（ALN开头）",
-    "getKey": "查询CDK",
+    "getKey": "查询 CDK",
     "queryOrderId": "查询订单号",
     "haveQuestion": "查询遇到问题？",
     "loading": "正在查询……",
     "errorOrderFormat": "订单号格式不对哦~",
-    "inputPlaceholder": "请输入订单号或 CDK"
+    "inputPlaceholder": "请输入订单号或 CDK",
+    "wechatOrderId": "微信-米诺斯工作室：商户单号（WeN开头）",
+    "alipayOrderId": "支付宝-米诺斯工作室：商家订单号（ALN开头）"
   },
   "ShowKey": {
     "orderInfo": "订单信息",
@@ -145,7 +152,7 @@
     "Renew CDK": "续期CDK"
   },
   "Transmission": {
-    "title": "合成大西瓜",
+    "title": "转移 CDK 时长",
     "description": "转移有效时间到另一个 CDK 上",
     "fromCdk": "CDK/兑换码",
     "transferTo": "转移到",
@@ -157,7 +164,7 @@
     "cdkTooOld": "CDK 创建日期已超过3天",
     "rewardNotStarted": "兑换活动尚未开始",
     "rewardExpired": "兑换活动已过期",
-    "rewardFillInLeft": "兑换码请填写到左侧",
+    "rewardFillInLeft": "请将兑换码填入第一个输入框",
     "rewardUsedUp": "兑换码已发放完",
     "rewardValidDays": "可兑换 {valid_days} 天",
     "fromNotFound": "未找到可转移目标，请检查！",
@@ -190,8 +197,8 @@
     "shared": "已复制分享链接（30 分钟内有效）",
     "downloading": "下载中",
     "pleaseWait": "请稍等...",
-    "buyCDKey": "没有CDK？立即订阅",
-    "disclaimer": "Mirror酱作为第三方分发平台，仅对下载加速服务收取费用，不代表 {rid} 需付费订阅。<br></br>您仍可通过 {rid} 的官方渠道进行免费下载和使用。",
+    "buyCDKey": "没有 CDK？立即订阅",
+    "disclaimer": "Mirror 酱作为第三方分发平台，仅对下载加速服务收取费用，不代表 {rid} 需付费订阅。<br></br>您仍可通过 {rid} 的官方渠道进行免费下载和使用。",
     "disclaimerLink": "完整说明请查阅用户协议。",
     "8001": "您的系统和架构下这种资源不存在哦",
     "7001": "你的CDK已经过期了哦，快去兑换新的吧～",
@@ -202,7 +209,7 @@
     "os": "系统",
     "arch": "架构",
     "channel": "发布渠道",
-    "noCDKey": "请输入CDK",
+    "noCDKey": "请输入 CDK",
     "noOs": "请选择系统",
     "noArch": "请选择架构",
     "noChannel": "请选择发布渠道",
@@ -230,7 +237,7 @@
   },
   "Projects": {
     "joinUs": "加入我们",
-    "contactUs": "集成Mirror酱到您的项目",
+    "contactUs": "将 Mirror 酱集成到你的项目",
     "openProjectHomepage": "访问项目官网查看详细文档和使用说明",
     "onlyInternalUpdate": "{name} 目前只能通过应用本身更新",
     "dependencies": "依赖组件",
@@ -244,15 +251,17 @@
     "durationHours": "小时",
     "durationMinutes": "分钟",
     "durationSeconds": "秒",
-    "networkError": "网络错误，请稍后重试"
+    "networkError": "网络错误，请稍后重试",
+    "showCdk": "显示 CDK",
+    "hideCdk": "隐藏 CDK"
   },
   "Dashboard": {
-    "title": "Mirror酱の看板",
+    "title": "开发者看板",
     "monthInput": "月份",
     "rid": "RID（如有多个以逗号分隔）",
     "token": "Token",
     "tooltip": "通过请求源查询",
-    "confirm": "确认",
+    "confirm": "查看数据",
     "requiredFields": "请输入 RID 和 Token",
     "error": "～(>_<) 怎么不对呢！是不是手指抖了一下呀？",
     "dashboardTitle": "Mirror酱 x {rid} {date} 数据看板",
@@ -275,7 +284,7 @@
     "refundedCount": "（已退款：{count}份）",
     "refundedAmount": "（已退款：{amount}元）",
     "estimatedRevenue": "预计收益",
-    "clickToViewDetail": "（点击查看详情）",
+    "clickToViewDetail": "查看明细",
     "estimatedRevenueDetail": {
       "platform": "平台",
       "feeRate": "费率",
@@ -311,7 +320,9 @@
       "pinHint": "点击固定后可滚动查看",
       "unpinHint": "按 Esc 或点击空白处取消固定",
       "unpin": "取消固定"
-    }
+    },
+    "yearInput": "年份",
+    "noSales": "暂无销售记录"
   },
   "LayoutA": {
     "home": "首页",
@@ -321,7 +332,7 @@
     "allProjects": "全部项目",
     "applicationProjects": "应用项目",
     "categories": "项目分类",
-    "search": "搜索项目名称或简介",
+    "search": "搜索项目",
     "filterSystem": "筛选系统",
     "allSystems": "全部系统",
     "genericResource": "通用资源",
@@ -336,6 +347,18 @@
     "pageNumber": "第 {page} 页",
     "previousPage": "上一页",
     "nextPage": "下一页",
-    "showing": "显示 {start}–{end} / {total} 个项目"
+    "showing": "显示 {start}–{end} / {total} 个项目",
+    "subscribe": "订阅 CDK",
+    "lookup": "查询 CDK",
+    "transfer": "时长转移",
+    "headline": "使用 Mirror 酱<br></br>更新你的 App",
+    "intro": "Mirror 酱是开源的第三方应用分发平台。<br></br>订阅下载加速服务，收益与开发者共享。",
+    "browse": "查看 {appCount}+ 款接入应用",
+    "choosePlan": "选择订阅方案",
+    "planAction": "订阅",
+    "popular": "推荐",
+    "morePlans": "更多方案",
+    "noPlans": "暂时无法加载订阅方案，请稍后刷新页面。",
+    "source": "Mirror 酱源码"
   }
 }

@@ -1,20 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import type { FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { KeyIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 import styles from "@/components/design-a/flow.module.css";
+import PaymentIcon from "@/components/checkout/PaymentIcon";
 import { useRouter } from "@/i18n/routing";
 import QQGroupLink from "@/components/QQGroupLink";
 
 export default function GetKey() {
   const t = useTranslations("GetKey");
-  const [inputOrderId, setInputOrderId] = useState("");
   const router = useRouter();
 
-  const handleSubmit = async (e: { preventDefault: () => void }) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const orderId = inputOrderId.trim();
+    const orderId = (new FormData(e.currentTarget).get("key") as string).trim();
     if (!orderId) return;
     router.push(`/projects?order_id=${encodeURIComponent(orderId)}`);
   };
@@ -26,8 +26,7 @@ export default function GetKey() {
           <KeyIcon />
         </div>
         <h1 className={styles.title}>{t("title")}</h1>
-        <p className={styles.description}>{t.rich("orderId", { br: () => <br /> })}</p>
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form method="dialog" onSubmit={handleSubmit} className={styles.form}>
           <div>
             <label htmlFor="key" className={styles.label}>
               {t("inputPlaceholder")}
@@ -37,8 +36,10 @@ export default function GetKey() {
               name="key"
               type="text"
               autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-describedby="order-hints"
               required
-              onChange={e => setInputOrderId(e.target.value)}
               className={styles.input}
             />
           </div>
@@ -47,7 +48,17 @@ export default function GetKey() {
             <ArrowRightIcon />
           </button>
         </form>
-        <div className={styles.formFooter}>
+        <ul id="order-hints" className={styles.orderHints}>
+          <li>
+            <PaymentIcon type="wechat" className="size-6 shrink-0" />
+            {t("wechatOrderId")}
+          </li>
+          <li>
+            <PaymentIcon type="alipay" className="size-6 shrink-0" />
+            {t("alipayOrderId")}
+          </li>
+        </ul>
+        <div className="mt-3 text-center text-sm">
           <QQGroupLink text={t("haveQuestion")} />
         </div>
       </section>

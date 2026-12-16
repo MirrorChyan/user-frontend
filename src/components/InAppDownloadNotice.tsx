@@ -15,19 +15,16 @@ export default function InAppDownloadNotice({ url }: { url: string }) {
   };
 
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-left dark:border-amber-800 dark:bg-amber-900/20">
-      <h4 className="text-sm font-medium text-amber-800 dark:text-amber-300">
-        {t("inAppBrowserTitle")}
-      </h4>
-      <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">{t("inAppBrowserDesc")}</p>
-      <Button size="sm" color="warning" variant="flat" className="mt-3" onPress={handleCopy}>
+    <div className="rounded-2xl bg-(--a-soft) p-4 text-left">
+      <h4 className="text-sm font-semibold">{t("inAppBrowserTitle")}</h4>
+      <p className="mt-1 text-sm leading-relaxed text-(--a-muted)">{t("inAppBrowserDesc")}</p>
+      <Button
+        className="mt-3 h-auto min-h-11 rounded-full bg-(--a-button) py-2 whitespace-normal text-white"
+        onPress={handleCopy}
+      >
         {copied ? t("linkCopied") : t("copyDownloadLink")}
       </Button>
-      {copied === false && (
-        <p className="mt-2 text-xs break-all text-amber-700 select-all dark:text-amber-400">
-          {url}
-        </p>
-      )}
+      {copied === false && <p className="mt-2 text-sm break-all select-all">{url}</p>}
     </div>
   );
 }

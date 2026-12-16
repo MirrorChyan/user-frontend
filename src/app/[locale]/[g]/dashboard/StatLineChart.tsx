@@ -13,6 +13,8 @@ import {
 } from "recharts";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
+import { CHART_COLORS } from "@/app/[locale]/[g]/dashboard/utils";
+import styles from "@/components/design-a/dashboard.module.css";
 import { StatData } from "@/app/[locale]/[g]/dashboard/page";
 
 type Props = {
@@ -20,19 +22,6 @@ type Props = {
   /** 变化时重播描线动画（见 globals.css 的 stat-line-chart） */
   animationCycle: number;
 };
-
-// 用一下扇形图颜色得了，懒得找了（
-const COLORS = [
-  "#0088FE",
-  "#00C49F",
-  "#FFBB28",
-  "#FF8042",
-  "#8884D8",
-  "#82CA9D",
-  "#DC143C",
-  "#9370DB",
-  "#20B2AA",
-];
 
 const stopPropagation = (e: React.SyntheticEvent) => e.stopPropagation();
 
@@ -70,34 +59,35 @@ function StatChart({ data, title, rids, animationCycle }: StatChartProps) {
     return (
       // 悬浮窗在 recharts-wrapper 内，事件冒泡回图表会按指针位置改掉固定的日期
       <div
-        className="rounded border bg-white p-3 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+        className={styles.tooltip}
         onClick={stopPropagation}
         onMouseMove={stopPropagation}
         onTouchMove={stopPropagation}
       >
         <div className="mb-1 flex items-center justify-between gap-2">
-          <p className="font-medium dark:text-white">{label}</p>
+          <p className="font-medium">{label}</p>
           {pinned && (
             <button
               type="button"
               aria-label={t("statChart.unpin")}
-              className="rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+              className="flex size-11 items-center justify-center rounded-full bg-[var(--a-soft)] text-[var(--a-ink)]"
               onClick={() => setPinned(false)}
             >
               <X size={14} />
             </button>
           )}
         </div>
-        <div className="max-h-48 overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-600">
+        <div className="max-h-36 overflow-y-auto overscroll-contain">
           {[...payload]
             .sort((a, b) => (b.value as number) - (a.value as number))
             .map((entry, i) => (
-              <p key={i} style={{ color: entry.color }} className="text-sm">
+              <p key={i} className="flex items-center gap-2">
+                <span className={styles.dot} style={{ backgroundColor: entry.color }} />
                 {entry.name}: {(entry.value as number).toLocaleString()}
               </p>
             ))}
         </div>
-        <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+        <p className="mt-2 text-xs text-[var(--a-muted)]">
           {pinned ? t("statChart.unpinHint") : t("statChart.pinHint")}
         </p>
       </div>
@@ -105,44 +95,51 @@ function StatChart({ data, title, rids, animationCycle }: StatChartProps) {
   };
 
   return (
-    <div className="stat-line-chart" data-cycle={animationCycle % 2}>
-      <h3 className="mb-2 text-center text-sm font-medium text-gray-600 dark:text-gray-300">
-        {title}
-      </h3>
+    <section className={`stat-line-chart ${styles.panel}`} data-cycle={animationCycle % 2}>
+      <h2>{title}</h2>
       <div ref={containerRef} className="relative">
-        <ResponsiveContainer width="100%" height={220} debounce={200}>
+        <ResponsiveContainer width="100%" height={250} debounce={200}>
           <LineChart
             data={data}
-            margin={{ left: 8, right: 24, top: 8, bottom: 8 }}
+            title={title}
+            margin={{ left: 0, right: 12, top: 8, bottom: 8 }}
             onClick={state => {
               if (state.isTooltipActive && state.activeTooltipIndex != null) setPinned(true);
             }}
           >
-            <CartesianGrid strokeDasharray="3 3" />
+            <CartesianGrid stroke="var(--a-border)" vertical={false} />
             <XAxis
               dataKey="date"
-              tick={{ fill: "#666", fontSize: 11 }}
-              tickLine={{ stroke: "#ccc" }}
+              tick={{ fill: "var(--a-muted)", fontSize: 12 }}
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
               minTickGap={20}
             />
             <YAxis
               tickFormatter={yTickFormatter}
-              tick={{ fill: "#666", fontSize: 11 }}
-              tickLine={{ stroke: "#ccc" }}
-              domain={[0, (dataMax: number) => Math.ceil(dataMax * 1.1)]}
+              tick={{ fill: "var(--a-muted)", fontSize: 12 }}
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              allowDecimals={false}
             />
             {rids.map((rid, i) => (
               <Line
                 key={rid}
                 type="monotone"
                 dataKey={rid}
-                stroke={COLORS[i % COLORS.length]}
+                stroke={CHART_COLORS[i % CHART_COLORS.length]}
                 strokeWidth={2}
-                dot={{ fill: COLORS[i % COLORS.length], strokeWidth: 0, r: 3 }}
+                dot={
+                  data.length < 15
+                    ? { fill: CHART_COLORS[i % CHART_COLORS.length], strokeWidth: 0, r: 3 }
+                    : false
+                }
                 activeDot={{
                   r: 6,
-                  fill: "#fff",
-                  stroke: COLORS[i % COLORS.length],
+                  fill: "var(--a-bg)",
+                  stroke: CHART_COLORS[i % CHART_COLORS.length],
                   strokeWidth: 2,
                 }}
                 // 资源多时会有上百条线，recharts 3 的 JS 入场动画每帧都要重渲染所有线并测量路径长度，
@@ -159,20 +156,19 @@ function StatChart({ data, title, rids, animationCycle }: StatChartProps) {
           </LineChart>
         </ResponsiveContainer>
         {/*
-        入场动画：与卡片同色的遮罩盖住绘图区（左侧 68px 为 Y 轴），向右收起，折线从左到右出现。
+        入场动画：与卡片同色的遮罩盖住绘图区（左侧 60px 为 Y 轴），向右收起，折线从左到右出现。
         只对遮罩做 transform 动画，由合成线程完成，不会逐帧重绘上百条折线
       */}
         <div
           aria-hidden
-          className="stat-line-reveal bg-content1 pointer-events-none absolute inset-y-0 right-0 left-[68px]"
+          className="stat-line-reveal pointer-events-none absolute inset-y-0 right-0 left-[60px] bg-[var(--a-bg)]"
         />
       </div>
-    </div>
+    </section>
   );
 }
 
-const yTickFormatter = (value: number) =>
-  value >= 1000 ? `${(value / 1000).toFixed(0)}k` : String(value);
+const yTickFormatter = (value: number) => (value >= 1000 ? `${value / 1000}k` : String(value));
 
 export default function StatLineChart({ statData, animationCycle }: Props) {
   const t = useTranslations("Dashboard");
@@ -204,24 +200,30 @@ export default function StatLineChart({ statData, animationCycle }: Props) {
   );
 
   return (
-    <div className="space-y-6 p-2">
-      <h3 className="text-center text-base font-semibold sm:text-lg dark:text-white">
-        {t("statChart.title")}
-      </h3>
-      <div className="grid grid-cols-1 gap-6">
-        <StatChart
-          data={requestData}
-          title={t("statChart.request")}
-          rids={rids}
-          animationCycle={animationCycle}
-        />
-        <StatChart
-          data={countData}
-          title={t("statChart.count")}
-          rids={rids}
-          animationCycle={animationCycle}
-        />
-      </div>
+    <div className="grid grid-cols-1 gap-5">
+      <ul className="flex max-h-24 flex-wrap gap-x-5 gap-y-2 overflow-auto text-sm">
+        {rids.map((rid, i) => (
+          <li key={rid} className="flex items-center gap-2 wrap-anywhere">
+            <span
+              className={styles.dot}
+              style={{ backgroundColor: CHART_COLORS[i % CHART_COLORS.length] }}
+            />
+            {rid}
+          </li>
+        ))}
+      </ul>
+      <StatChart
+        data={requestData}
+        title={t("statChart.request")}
+        rids={rids}
+        animationCycle={animationCycle}
+      />
+      <StatChart
+        data={countData}
+        title={t("statChart.count")}
+        rids={rids}
+        animationCycle={animationCycle}
+      />
     </div>
   );
 }

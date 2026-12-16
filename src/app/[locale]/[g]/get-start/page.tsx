@@ -46,14 +46,13 @@ export default async function GetStart({
       <>
         <SourceTracker source={source} />
         <Exposure slot={Slot.PageGroup} />
-        <HomeA homePlans={homePlans} morePlans={morePlans} C2URate={C2URate} projects={projects}>
-          {announcement.ec === 200 && (
-            <Announcement
-              summary={announcement.data.summary}
-              content={<ReactMarkdown>{announcement.data.details}</ReactMarkdown>}
-            />
-          )}
-        </HomeA>
+        <HomeA
+          homePlans={homePlans}
+          morePlans={morePlans}
+          C2URate={C2URate}
+          projects={projects}
+          announcement={announcement.ec === 200 ? announcement.data : undefined}
+        />
       </>
     );
   }

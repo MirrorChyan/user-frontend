@@ -2,7 +2,7 @@
 
 import styles from "@/components/design-a/flow.module.css";
 
-import { useMemo, useState, type ComponentType } from "react";
+import { useMemo, useRef, useState, type ComponentType } from "react";
 import {
   Button,
   Input,
@@ -12,8 +12,6 @@ import {
   ModalContent,
   ModalFooter,
   ModalHeader,
-  Select,
-  SelectItem,
   Tooltip,
   useDisclosure,
 } from "@heroui/react";
@@ -22,7 +20,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { addToast } from "@heroui/toast";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { ArrowTopRightOnSquareIcon, EyeIcon, EyeSlashIcon } from "@heroicons/react/16/solid";
-import { getGroupUrl } from "@/lib/utils/constant";
 import { detectPlatform, isInAppBrowser } from "@/lib/utils/browserDetection";
 import {
   findSupportOption,
@@ -32,7 +29,7 @@ import {
   type SupportOption,
 } from "@/lib/utils/support";
 import { copyText } from "@/lib/utils/clipboard";
-import InAppDownloadNotice from "@/components/InAppDownloadNotice";
+import { DownloadStatus } from "@/components/DownloadModalWrapper";
 
 export interface ProjectCardProps {
   type_id: string;
@@ -59,11 +56,39 @@ export type ProjectCardAppearance = ComponentType<{
   onOpen: () => void;
 }>;
 
-// 锁定选项的只读展示：禁用鼠标交互，键盘聚焦时也不显示输入光标
-const lockedInputClassNames = {
-  inputWrapper: "pointer-events-none",
-  input: "caret-transparent",
-};
+function DownloadSelect({
+  label,
+  placeholder,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  placeholder: string;
+  options: { label: string; value: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className={styles.downloadSelect}>
+      <span>{label}</span>
+      <select
+        value={options.some(option => option.value === value) ? value : ""}
+        disabled={options.length < 2}
+        onChange={event => onChange(event.target.value)}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {options.map(option => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 type LatestDownloadResult =
   | { status: "ok"; url: string; version: string }
@@ -172,7 +197,9 @@ function keepCdkVisible(field: HTMLDivElement | null) {
     // 用平滑滚动衔接 react-aria 在键盘弹出时发起的滚动，避免中途瞬移。
     scroller.scrollTo({
       top: scroller.scrollTop + rect.top - top - (bottom - top - rect.height) / 2,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
     });
   });
   observer.observe(dialog);
@@ -219,6 +246,7 @@ export default function ProjectCard({
   const [cdk, setCdk] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [downloadStarted, setDownloadStarted] = useState(false);
+  const dialogBody = useRef<HTMLDivElement>(null);
   const [isLoadingAnimation, setIsLoadingAnimation] = useState(false);
   const [version, setVersion] = useState("");
   const [downloadUrl, setDownloadUrl] = useState("");
@@ -262,7 +290,7 @@ export default function ProjectCard({
   const lockedOs = lockedValue(availableOS);
   const selectedOs = orAny(lockedOs ?? os, availableOS);
 
-  const renderFixedSelect = (value: any[]) => {
+  const renderFixedSelect = (value: { value: string }[]) => {
     return !(value.length === 0 || (value.length === 1 && value[0].value === "any"));
   };
 
@@ -309,20 +337,20 @@ export default function ProjectCard({
     }
   };
 
-  const handleChannelChange = (value: any) => {
+  const handleChannelChange = (value: string) => {
     setChannel(value);
     setOs("");
     setArch("");
     updateUrlParams(value, "", "");
   };
 
-  const handleOSChange = (value: any) => {
+  const handleOSChange = (value: string) => {
     setOs(value);
     setArch("");
     updateUrlParams(selectedChannel, value, "");
   };
 
-  const handleArchChange = (value: any) => {
+  const handleArchChange = (value: string) => {
     setArch(value);
     updateUrlParams(selectedChannel, selectedOs, value);
   };
@@ -450,6 +478,8 @@ export default function ProjectCard({
     setDownloadUrl(new URL(url, window.location.href).href);
     setInAppBrowser(inApp);
     setAutoDownloaded(opened);
+    // 切换内容时原按钮会卸载，让焦点留在弹窗内，键盘仍可按 Esc 退出。
+    dialogBody.current?.focus();
     setDownloadStarted(true);
     if (!opened) {
       return;
@@ -588,18 +618,17 @@ export default function ProjectCard({
             onModalClose();
           }
         }}
+        aria-label={`${t("download")} ${name}`}
         backdrop="opaque"
         size="2xl"
         placement="center"
         scrollBehavior="inside"
         classNames={{
           wrapper: `${styles.dialogViewport} sm:items-center`,
-          base: [
-            styles.dialog,
-            "max-sm:mx-2 max-sm:my-2 max-sm:h-[calc(100%-1rem)] max-sm:max-h-[calc(100%-1rem)]",
-          ].join(" "),
+          base: `${styles.dialog} max-sm:mx-3 max-sm:my-2 max-sm:max-h-[calc(100%-1rem)]`,
           header: styles.dialogHeader,
           body: styles.dialogBody,
+          closeButton: styles.dialogClose,
         }}
       >
         <ModalContent>
@@ -608,290 +637,87 @@ export default function ProjectCard({
             {!downloadStarted && (
               <ModalHeader className="flex flex-col gap-1">{`${t("download")} ${name}`}</ModalHeader>
             )}
-            <ModalBody>
+            <ModalBody ref={dialogBody} tabIndex={-1}>
               {downloadStarted ? (
-                <div className="space-y-6 py-8">
-                  <div className="text-center">
-                    <div className="mb-4">
-                      <div
-                        className={`mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full ${
-                          isLoadingAnimation
-                            ? "bg-primary-100 dark:bg-primary-900"
-                            : "bg-green-100 dark:bg-green-900"
-                        }`}
-                      >
-                        {isLoadingAnimation ? (
-                          <svg
-                            className="text-primary-600 dark:text-primary-400 h-8 w-8 animate-spin"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                          >
-                            <circle
-                              cx="12"
-                              cy="12"
-                              r="10"
-                              stroke="currentColor"
-                              strokeWidth="4"
-                              className="opacity-25"
-                            ></circle>
-                            <path
-                              fill="currentColor"
-                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                              className="opacity-75"
-                            ></path>
-                          </svg>
-                        ) : (
-                          <svg
-                            className="h-8 w-8 text-green-600 dark:text-green-400"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth="2"
-                              d="M5 13l4 4L19 7"
-                            />
-                          </svg>
-                        )}
-                      </div>
-                      <h3 className="mb-2 text-xl font-semibold text-gray-900 dark:text-white">
-                        {isLoadingAnimation
-                          ? t("downloading")
-                          : autoDownloaded
-                            ? t("downloadStarted", { name, version })
-                            : t("downloadReady", { name, version })}
-                      </h3>
-                      {(isLoadingAnimation || autoDownloaded) && (
-                        <p className="text-gray-600 dark:text-gray-300">
-                          {isLoadingAnimation ? t("pleaseWait") : t("downloadInProgress")}
-                        </p>
-                      )}
-                      {!isLoadingAnimation &&
-                        !inAppBrowser &&
-                        (autoDownloaded ? (
-                          <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                            {t("manualDownloadHint")}
-                            <a
-                              href={downloadUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-primary-600 dark:text-primary-400 ml-1 underline"
-                            >
-                              {t("manualDownloadLink")}
-                            </a>
-                          </p>
-                        ) : (
-                          <Button
-                            as="a"
-                            href={downloadUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            color="primary"
-                            className="mt-4"
-                          >
-                            {t("clickToDownload")}
-                          </Button>
-                        ))}
-                    </div>
-                  </div>
-
-                  {inAppBrowser && <InAppDownloadNotice url={downloadUrl} />}
-
-                  <div className="rounded-lg border border-orange-200 bg-orange-50 p-4 dark:border-orange-800 dark:bg-orange-900/20">
-                    <div className="flex items-start">
-                      <div className="flex-shrink-0">
-                        <svg
-                          className="h-5 w-5 text-orange-400"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </div>
-                      <div className="ml-3">
-                        <h4 className="text-sm font-medium text-orange-800 dark:text-orange-300">
-                          {t("importantNote")}
-                        </h4>
-                        <div className="mt-1 text-sm text-orange-700 dark:text-orange-400">
-                          <p>{t("downloadWarning")}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
-                    <div className="flex items-start">
-                      <div className="flex-shrink-0">
-                        <svg
-                          className="h-5 w-5 text-blue-400"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </div>
-                      <a
-                        className="group cursor-pointer"
-                        onClick={() => {
-                          getGroupUrl().then(url => {
-                            window.open(url, "_blank");
-                          });
-                        }}
-                      >
-                        <div className="ml-3">
-                          <h4 className="text-sm font-medium text-blue-800 group-hover:underline dark:text-blue-300">
-                            {t("downloadProblems")}
-                          </h4>
-                          <div className="mt-1 text-sm text-blue-700 group-hover:underline dark:text-blue-400">
-                            <ul className="list-inside list-disc space-y-1">
-                              <li className="group-hover:underline">{t("troubleshoot1")}</li>
-                            </ul>
-                          </div>
-                        </div>
-                      </a>
-                    </div>
-                  </div>
-                </div>
+                <DownloadStatus
+                  title={
+                    isLoadingAnimation
+                      ? t("downloading")
+                      : autoDownloaded
+                        ? t("downloadStarted", { name, version })
+                        : t("downloadReady", { name, version })
+                  }
+                  loading={isLoadingAnimation}
+                  autoDownloaded={autoDownloaded}
+                  url={downloadUrl}
+                  inAppBrowser={inAppBrowser}
+                  newTab
+                />
               ) : (
                 <div className="space-y-4">
-                  <div className="flex p-4">
+                  <div className="flex items-start gap-3">
                     {image ? (
-                      <div
-                        className="relative mr-4 flex-shrink-0 overflow-hidden rounded-md bg-gray-50 shadow-sm dark:bg-gray-700"
-                        style={{ width: "80px", height: "80px" }}
-                      >
-                        <img
-                          src={image}
-                          alt={name}
-                          className="h-full w-full rounded-md object-cover opacity-90 transition-transform duration-500 ease-in-out group-hover:scale-105 group-hover:opacity-100"
-                        />
-                      </div>
+                      <img
+                        src={image}
+                        alt=""
+                        width={64}
+                        height={64}
+                        className="size-16 shrink-0 rounded-2xl bg-(--a-soft) object-cover"
+                      />
                     ) : (
-                      <div
-                        className="relative mr-4 flex flex-shrink-0 items-center justify-center overflow-hidden rounded-md text-2xl font-bold text-white shadow-sm"
-                        style={{
-                          width: "80px",
-                          height: "80px",
-                          backgroundColor: avatarBgColor,
-                        }}
+                      <span
+                        className="grid size-16 shrink-0 place-items-center rounded-2xl bg-(--a-tint) text-2xl font-semibold text-(--a-accent)"
+                        aria-hidden="true"
                       >
                         {avatarText}
-                      </div>
+                      </span>
                     )}
-                    {/* <div className="flex flex-col justify-center">
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-300">
-                        {name}
-                      </h3>
-                    </div> */}
-                    <div className="self-center px-4 pb-4">
-                      <p className="text-sm text-gray-600 transition-colors duration-300 group-hover:text-gray-800 dark:text-gray-300 dark:group-hover:text-gray-200">
-                        {desc}
-                      </p>
+                    <div className="min-w-0 self-center text-sm leading-relaxed wrap-anywhere">
+                      <p>{desc}</p>
                       {url && (
-                        <div className="mt-6">
-                          <a
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={e => e.stopPropagation()}
-                            className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 inline-flex items-center gap-1 text-sm transition-colors"
-                          >
-                            <ArrowTopRightOnSquareIcon className="h-4 w-4" />
-                            {p("openProjectHomepage")}
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-4 sm:flex-row">
-                    <div className="flex-1">
-                      {lockedChannel ? (
-                        <Input
-                          label={t("channel")}
-                          value={t(lockedChannel)}
-                          isReadOnly
-                          className="w-full"
-                          classNames={lockedInputClassNames}
-                        />
-                      ) : (
-                        <Select
-                          label={t("channel")}
-                          placeholder={t("noChannel")}
-                          onChange={e => handleChannelChange(e.target.value)}
-                          className="w-full"
-                          isDisabled={availableChannel.length === 0}
-                          selectedKeys={[selectedChannel]}
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={e => e.stopPropagation()}
+                          className="inline-flex min-h-11 items-center gap-1 text-balance text-(--a-accent) hover:underline"
                         >
-                          {availableChannel.map(channelOption => (
-                            <SelectItem key={channelOption}>{t(channelOption)}</SelectItem>
-                          ))}
-                        </Select>
+                          <ArrowTopRightOnSquareIcon className="size-4 shrink-0" />
+                          {p("openProjectHomepage")}
+                        </a>
                       )}
                     </div>
-
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <DownloadSelect
+                      label={t("channel")}
+                      placeholder={t("noChannel")}
+                      value={selectedChannel}
+                      options={availableChannel.map(value => ({ label: t(value), value }))}
+                      onChange={handleChannelChange}
+                    />
                     {renderFixedSelect(availableOS) && (
-                      <div className="flex-1">
-                        {lockedOs ? (
-                          <Input
-                            label={t("os")}
-                            value={lockedOs}
-                            isReadOnly
-                            className="w-full"
-                            classNames={lockedInputClassNames}
-                          />
-                        ) : (
-                          <Select
-                            label={t("os")}
-                            placeholder={t("noOs")}
-                            onChange={e => handleOSChange(e.target.value)}
-                            className="w-full"
-                            items={availableOS}
-                            selectedKeys={[selectedOs]}
-                          >
-                            {item => <SelectItem key={item.value}>{item.label}</SelectItem>}
-                          </Select>
-                        )}
-                      </div>
+                      <DownloadSelect
+                        label={t("os")}
+                        placeholder={t("noOs")}
+                        value={selectedOs}
+                        options={availableOS}
+                        onChange={handleOSChange}
+                      />
                     )}
-
                     {renderFixedSelect(availableArch) && (
-                      <div className="flex-1">
-                        {lockedArch ? (
-                          <Input
-                            label={t("arch")}
-                            value={lockedArch}
-                            isReadOnly
-                            className="w-full"
-                            classNames={lockedInputClassNames}
-                          />
-                        ) : (
-                          <Select
-                            label={t("arch")}
-                            placeholder={t("noArch")}
-                            onChange={e => handleArchChange(e.target.value)}
-                            className="w-full"
-                            items={availableArch}
-                            selectedKeys={[selectedArch]}
-                          >
-                            {item => <SelectItem key={item.value}>{item.label}</SelectItem>}
-                          </Select>
-                        )}
-                      </div>
+                      <DownloadSelect
+                        label={t("arch")}
+                        placeholder={t("noArch")}
+                        value={selectedArch}
+                        options={availableArch}
+                        onChange={handleArchChange}
+                      />
                     )}
                   </div>
 
-                  <div className="flex flex-row gap-3">
-                    <div ref={keepCdkVisible} className="flex-1">
+                  <div className="flex flex-col sm:flex-row sm:gap-3">
+                    <div ref={keepCdkVisible} className="min-w-0 flex-1">
                       <Input
                         label="CDK"
                         placeholder={t("noCDKey")}
@@ -900,41 +726,49 @@ export default function ProjectCard({
                         onChange={e => setCdk(e.target.value)}
                         className="w-full"
                         // 字号小于 16px 时 iOS Safari 聚焦会自动放大页面，弹窗随之缩小
-                        classNames={{ input: "pointer-coarse:text-base" }}
+                        classNames={{ input: "text-base", inputWrapper: styles.inputWrapper }}
                         endContent={
-                          <div className="flex h-5/6">
-                            <button
-                              type="button"
-                              onClick={() => setIsPasswordVisible(!isPasswordVisible)}
-                              className="focus:outline-none dark:text-gray-300"
-                            >
-                              {isPasswordVisible ? (
-                                <EyeSlashIcon className="h-5 w-5 text-gray-400 hover:text-gray-500 dark:text-gray-400 dark:hover:text-gray-300" />
-                              ) : (
-                                <EyeIcon className="h-5 w-5 text-gray-400 hover:text-gray-500 dark:text-gray-400 dark:hover:text-gray-300" />
-                              )}
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            aria-label={isPasswordVisible ? common("hideCdk") : common("showCdk")}
+                            onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+                            className="-mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-(--a-muted) hover:text-(--a-ink)"
+                          >
+                            {isPasswordVisible ? (
+                              <EyeSlashIcon className="size-5" />
+                            ) : (
+                              <EyeIcon className="size-5" />
+                            )}
+                          </button>
                         }
                       />
                     </div>
-                    <div className="self-center whitespace-nowrap">
-                      <Link href="/" target="_blank" size="sm" color="primary" underline="hover">
-                        {t("buyCDKey")}
-                      </Link>
-                    </div>
+                    <Link
+                      href="/"
+                      target="_blank"
+                      size="sm"
+                      underline="hover"
+                      className="min-h-11 self-end text-(--a-accent) sm:self-center"
+                    >
+                      {t("buyCDKey")}
+                    </Link>
                   </div>
 
                   {shareUrl && (
                     <Input
                       label={t("shareLink")}
                       description={t("copyShareLinkManually")}
+                      classNames={{ inputWrapper: styles.inputWrapper }}
                       value={shareUrl}
                       isReadOnly
-                      onFocus={e => e.target.select()}
+                      autoFocus
+                      onFocus={e => {
+                        e.target.select();
+                        e.target.scrollIntoView({ block: "center" });
+                      }}
                       endContent={
                         <Button
-                          size="sm"
+                          className="min-h-11"
                           variant="flat"
                           onPress={async () => {
                             if (await copyText(shareUrl)) {
@@ -950,23 +784,29 @@ export default function ProjectCard({
                 </div>
               )}
               {!downloadStarted && (
-                <div className="bottom-4 mt-10 w-full text-center text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+                <div className="mt-2 text-sm leading-relaxed text-(--a-muted)">
                   {t.rich("disclaimer", {
                     rid: name,
                     br: () => <br />,
                   })}
-                  <a href="/disclaimer.html" target="_blank">
+                  <a
+                    href="/disclaimer.html"
+                    className="text-(--a-accent) underline underline-offset-2"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     {t("disclaimerLink")}
                     <span aria-hidden="true">&nbsp;</span>
                   </a>
                 </div>
               )}
             </ModalBody>
-            <ModalFooter>
+            <ModalFooter className="gap-2 max-[420px]:grid max-[420px]:grid-cols-2 max-sm:px-4">
               {downloadStarted ? (
                 <Button
-                  className={`${styles.primary} w-full`}
+                  className={`${styles.primary} col-span-full w-full`}
                   onPress={() => {
+                    dialogBody.current?.focus();
                     setDownloadStarted(false);
                   }}
                 >
@@ -974,7 +814,11 @@ export default function ProjectCard({
                 </Button>
               ) : (
                 <>
-                  <Button color="danger" variant="light" onPress={onModalClose}>
+                  <Button
+                    className="min-h-11 rounded-full bg-transparent text-base text-(--a-accent) max-[420px]:col-span-full max-[420px]:row-start-2"
+                    variant="light"
+                    onPress={onModalClose}
+                  >
                     {common("cancel")}
                   </Button>
                   <Button

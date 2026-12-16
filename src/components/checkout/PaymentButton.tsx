@@ -19,7 +19,7 @@ export default function PaymentButton({ onClick, loading, disabled = false }: Pa
     >
       {loading ? (
         <>
-          <Spinner size="sm" className="mr-3 -ml-1 text-white" />
+          <Spinner size="sm" />
           {t("processing")}
         </>
       ) : (

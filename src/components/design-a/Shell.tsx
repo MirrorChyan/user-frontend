@@ -1,5 +1,11 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowUpRightIcon, KeyIcon } from "@heroicons/react/24/outline";
+import {
+  ArrowUpRightIcon,
+  ArrowsRightLeftIcon,
+  ChatBubbleLeftRightIcon,
+  KeyIcon,
+  CreditCardIcon,
+} from "@heroicons/react/24/outline";
 
 import { Link } from "@/i18n/routing";
 import IcpInfo from "@/components/home/IcpInfo";
@@ -7,53 +13,47 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import styles from "./design-a.module.css";
 import flow from "./flow.module.css";
 
-export async function HeaderA({ current }: { current?: "home" | "projects" }) {
-  const t = await getTranslations("GetStart");
-  const a = await getTranslations("LayoutA");
+async function Brand({ dashboard = false }: { dashboard?: boolean }) {
   const locale = await getLocale();
   return (
+    <Link href={dashboard ? "/dashboard" : "/get-start"} className={styles.brand}>
+      <img src="/brand/mirrorchyan-logo.webp" alt="" width="36" height="36" />
+      {locale === "zh" ? "Mirror 酱" : "MirrorChyan"}
+    </Link>
+  );
+}
+
+export async function HeaderA({ current }: { current?: "home" | "projects" | "lookup" }) {
+  const t = await getTranslations("GetStart");
+  const a = await getTranslations("LayoutA");
+  return (
     <header className={styles.header}>
-      <Link href="/get-start" className={styles.brand} aria-label={a("home")}>
-        <img
-          className={styles.brandIcon}
-          src="/brand/mirrorchyan-logo.webp"
-          alt=""
-          width="40"
-          height="40"
-        />
-        <span>
-          {locale === "zh" ? "Mirror酱" : "MirrorChyan"}
-          <small>MIRRORCHYAN</small>
-        </span>
-      </Link>
-      <nav aria-label={a("navigation")}>
-        <Link href="/get-start" aria-current={current === "home" ? "page" : undefined}>
-          {t("subscribeCdk")}
-        </Link>
-        <Link href="/projects" aria-current={current === "projects" ? "page" : undefined}>
-          {a("projects")}
-        </Link>
-        <a href="https://github.com/MirrorChyan/docs" target="_blank" rel="noreferrer">
-          {t("apiDoc")} <ArrowUpRightIcon />
-        </a>
-      </nav>
-      <div className={styles.headerTools}>
-        <Link href="/get-key" className={styles.lookup} aria-label={t("getKey")}>
-          <KeyIcon />
-          <span>{t("getKey")}</span>
-          <ArrowUpRightIcon />
-        </Link>
-        <LanguageSwitcher />
+      <div className={styles.navbar}>
+        <Brand />
+        <nav aria-label={a("navigation")}>
+          <Link href="/get-start" aria-current={current === "home" ? "page" : undefined}>
+            {a("subscribe")}
+          </Link>
+          <Link href="/projects" aria-current={current === "projects" ? "page" : undefined}>
+            {a("projects")}
+          </Link>
+          <Link href="/get-key" aria-current={current === "lookup" ? "page" : undefined}>
+            {a("lookup")}
+          </Link>
+          <a href="https://github.com/MirrorChyan/docs" target="_blank" rel="noreferrer">
+            {t("apiDoc")} <ArrowUpRightIcon />
+          </a>
+        </nav>
+        <LanguageSwitcher className={styles.language} />
       </div>
     </header>
   );
 }
 
-/** Shared frame for user flows that are outside the homepage/catalog experiment. */
-export function PageFrameA({ children }: { children: React.ReactNode }) {
+export function PageFrameA({ children, lookup }: { children: React.ReactNode; lookup?: boolean }) {
   return (
-    <div className={`${styles.page} ${flow.frame}`}>
-      <HeaderA />
+    <div className={styles.page}>
+      <HeaderA current={lookup ? "lookup" : undefined} />
       <main className={flow.main}>{children}</main>
       <FooterA />
     </div>
@@ -62,98 +62,49 @@ export function PageFrameA({ children }: { children: React.ReactNode }) {
 
 /** Developer workspace: keep its navigation separate from the public website. */
 export async function DashboardFrameA({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
-  const t = await getTranslations("Metadata");
+  const t = await getTranslations("Dashboard");
   return (
-    <div className={`${styles.page} ${flow.frame}`}>
-      <header className={flow.dashboardHeader}>
-        <Link href="/dashboard" className={styles.brand} aria-label={t("dashboard")}>
-          <img
-            className={styles.brandIcon}
-            src="/brand/mirrorchyan-logo.webp"
-            alt=""
-            width="40"
-            height="40"
-          />
-          <span>
-            {locale === "zh" ? "Mirror酱" : "MirrorChyan"}
-            <small>MIRRORCHYAN</small>
-          </span>
-        </Link>
-        <span className={flow.dashboardLabel}>DASHBOARD</span>
-        <LanguageSwitcher className={flow.dashboardLanguage} />
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={`${styles.navbar} ${styles.dashboardBar}`}>
+          <Brand dashboard />
+          <span>{t("title")}</span>
+          <LanguageSwitcher className={styles.language} />
+        </div>
       </header>
-      <main className={flow.wideMain}>{children}</main>
-    </div>
-  );
-}
-
-export async function HeroA({ compact = false }: { compact?: boolean }) {
-  const t = await getTranslations("GetStart");
-  const locale = await getLocale();
-  const title = t("title");
-  const brand = locale === "zh" ? "Mirror酱" : "MirrorChyan";
-  // 标题里找不到品牌名时整句正常显示，不做强调
-  const brandIndex = locale === "zh" ? title.indexOf(brand) : -1;
-  const split = brandIndex >= 0 ? brandIndex + brand.length : -1;
-  return (
-    <div className={compact ? styles.compactHero : styles.hero}>
-      <h1>
-        {split > 0 ? (
-          <>
-            {title.slice(0, split)}
-            <span>{title.slice(split)}</span>
-          </>
-        ) : (
-          title
-        )}
-      </h1>
-      <p>
-        {t.rich("description", {
-          br: () => (
-            <>
-              {locale === "en" && " "}
-              <br className={styles.descriptionBreak} />
-            </>
-          ),
-        })}
-      </p>
+      <main className={styles.dashboardMain}>{children}</main>
     </div>
   );
 }
 
 export async function ShortcutsA({ showSubscribe = false }: { showSubscribe?: boolean }) {
   const t = await getTranslations("GetStart");
+  const a = await getTranslations("LayoutA");
   const p = await getTranslations("Projects");
   return (
-    <section className={styles.shortcuts} aria-label={p("shortcuts")}>
-      <span>
-        <KeyIcon />
-        {p("shortcuts")}
-      </span>
-      <div>
-        {showSubscribe && (
-          <Link href="/get-start">
-            {t("subscribeCdk")} <ArrowUpRightIcon />
-          </Link>
-        )}
-        <Link href="/get-key">
-          {t("getKey")} <ArrowUpRightIcon />
+    <nav className={styles.shortcuts} aria-label={p("shortcuts")}>
+      {showSubscribe && (
+        <Link href="/get-start">
+          <CreditCardIcon /> {a("subscribe")}
         </Link>
-        <Link href="/transfer">
-          {t("transfer")} <ArrowUpRightIcon />
-        </Link>
-        <a href="https://pd.qq.com/g/MirrorChyan" target="_blank" rel="noreferrer">
-          {t("discussion")} <ArrowUpRightIcon />
-        </a>
-      </div>
-    </section>
+      )}
+      <Link href="/get-key">
+        <KeyIcon /> {a("lookup")}
+      </Link>
+      <Link href="/transfer">
+        <ArrowsRightLeftIcon /> {a("transfer")}
+      </Link>
+      <a href="https://pd.qq.com/g/MirrorChyan" target="_blank" rel="noreferrer">
+        <ChatBubbleLeftRightIcon /> {t("discussion")}
+      </a>
+    </nav>
   );
 }
 
 /** 只有首页显式开启备案信息。 */
 export async function FooterA({ showIcp = false }: { showIcp?: boolean }) {
   const t = await getTranslations("GetStart");
+  const a = await getTranslations("LayoutA");
   return (
     <footer className={styles.footer}>
       <div className={styles.footerLinks}>
@@ -161,7 +112,7 @@ export async function FooterA({ showIcp = false }: { showIcp?: boolean }) {
           {t("apiDoc")} <ArrowUpRightIcon />
         </a>
         <a href="https://github.com/MirrorChyan/user-frontend" target="_blank" rel="noreferrer">
-          {t("openSource")} <ArrowUpRightIcon />
+          {a("source")} <ArrowUpRightIcon />
         </a>
         <a href="/disclaimer.html" target="_blank" rel="noreferrer">
           {t("disclaimer")}

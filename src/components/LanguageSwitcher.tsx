@@ -33,7 +33,7 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
       type="button"
       onClick={toggleLocale}
       disabled={isPending}
-      aria-label="Switch language"
+      aria-label={isZh ? "中 EN，切换至英文" : "中 EN, switch to Chinese"}
       aria-busy={isPending}
       className={`${styles.switcher} ${className}`}
     >

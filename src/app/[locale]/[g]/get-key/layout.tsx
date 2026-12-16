@@ -25,5 +25,5 @@ export default async function Layout({
   // 否则 next-intl 会改读请求头，页面无法静态生成
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PageFrameA>{children}</PageFrameA>;
+  return <PageFrameA lookup>{children}</PageFrameA>;
 }

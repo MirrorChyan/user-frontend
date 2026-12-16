@@ -1,0 +1,508 @@
+.main {
+  width: 100%;
+  max-width: 1184px;
+  margin-inline: auto;
+  padding: clamp(32px, 4vw, 56px) 32px 36px;
+  overflow-wrap: anywhere;
+}
+
+.intro {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.intro h1 {
+  font-weight: 700;
+  font-size: clamp(2.125rem, 4vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.intro span {
+  color: var(--a-muted);
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+.catalog {
+  scroll-margin-top: 88px;
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  background: color-mix(in srgb, var(--a-ink) 6%, var(--a-soft));
+  border-radius: 16px;
+}
+
+.categories button {
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+}
+
+.categories button[aria-pressed="true"] {
+  font-weight: 600;
+  background: var(--a-bg);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 12%);
+}
+
+:global(.dark) .categories button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--a-ink) 16%, var(--a-bg));
+}
+
+.categories button span {
+  margin-left: 8px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--a-muted);
+}
+
+.categories button:hover,
+.results button,
+.integrationAction,
+.empty button {
+  color: var(--a-accent);
+}
+
+.catalog button:enabled,
+.systemFilter select {
+  cursor: pointer;
+}
+
+.catalog button:enabled:active {
+  opacity: 0.75;
+}
+
+.searchForm {
+  width: min(100%, 360px);
+  justify-self: end;
+}
+
+.search,
+.systemFilter select {
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 16px;
+  border-radius: 16px;
+  background: var(--a-bg);
+  color: var(--a-ink);
+  border: 1px solid var(--a-border);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search svg,
+.search input::placeholder {
+  color: var(--a-muted);
+  opacity: 1;
+}
+
+.search input {
+  width: 100%;
+  min-height: 44px;
+  min-width: 0;
+  font-size: 1rem;
+}
+
+.search:focus-within {
+  outline: 2px solid var(--a-accent);
+  outline-offset: 2px;
+}
+
+.catalog .search input:focus-visible {
+  outline: none;
+}
+
+.systemFilter {
+  position: relative;
+}
+
+.systemFilter select {
+  appearance: none;
+  padding-right: 40px;
+  font-size: 1rem;
+}
+
+.systemFilter svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.results,
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9375rem;
+  color: var(--a-muted);
+}
+
+.results {
+  min-height: 44px;
+  margin: -12px 0 12px;
+}
+
+.results button,
+.empty button {
+  min-height: 44px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 304px), 1fr));
+  gap: 16px;
+}
+
+.card,
+.integration,
+.empty {
+  border-radius: 22px;
+  background: var(--a-bg);
+  box-shadow: var(--a-shadow);
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 16px;
+}
+
+.summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--a-soft);
+  color: var(--a-accent);
+  font-size: 1.5rem;
+  font-weight: 600;
+  object-fit: cover;
+}
+
+.summary h2,
+.integration h2 {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.summary h2 {
+  padding-right: 28px;
+}
+
+.summary p,
+.integration p {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--a-muted);
+  margin-top: 6px;
+}
+
+.preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.website {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--a-muted);
+  border-radius: 50%;
+}
+
+.website:hover {
+  color: var(--a-accent);
+  background: var(--a-soft);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--a-muted);
+  text-wrap: pretty;
+}
+
+.download,
+.empty button,
+.integrationAction,
+.pagination button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.download {
+  flex: none;
+  max-width: 55%;
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--a-tint);
+  font-size: 0.875rem;
+  color: var(--a-accent);
+}
+
+/* 按钮覆盖整张卡片，右上角的项目主页链接保留独立的点击区域。 */
+.download::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 22px;
+}
+
+.download:hover,
+.download:focus-visible,
+.pagination button[aria-current="page"] {
+  color: white;
+  background: var(--a-button);
+}
+
+.catalog .download:focus-visible {
+  outline: none;
+}
+
+.download:focus-visible::after {
+  outline: 2px solid var(--a-accent);
+  outline-offset: 3px;
+}
+
+.pagination {
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.paginationControls,
+.pageNumbers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pagination button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  color: var(--a-accent);
+}
+
+.pagination button:enabled:not([aria-current]):hover {
+  background: var(--a-bg);
+}
+
+.pagination button:disabled {
+  color: var(--a-muted);
+  opacity: 0.6;
+}
+
+.pageStep {
+  padding-inline: 12px;
+}
+
+.mobilePage {
+  display: none;
+}
+
+.empty {
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--a-muted);
+}
+
+.empty > svg {
+  width: 36px;
+  height: 36px;
+  margin: auto;
+}
+
+.empty h2 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  margin: 16px 0 8px;
+  color: var(--a-ink);
+}
+
+.empty button {
+  margin-top: 12px;
+}
+
+.integration {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 24px;
+  margin-top: 40px;
+}
+
+.integration > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: var(--a-accent);
+  background: var(--a-tint);
+}
+
+.integrationAction {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: 0.9375rem;
+}
+
+.integration:hover .integrationAction,
+.results button:hover,
+.empty button:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1020px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .searchForm {
+    width: 100%;
+    grid-area: 1 / 1;
+  }
+  .systemFilter {
+    grid-area: 1 / 2;
+  }
+  .categories {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 800px) {
+  .pagination {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .paginationControls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .pageNumbers {
+    display: none;
+  }
+  .mobilePage {
+    display: block;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .main {
+    padding: 28px 16px 24px;
+  }
+  .intro {
+    margin-bottom: 20px;
+  }
+  .toolbar,
+  .grid {
+    gap: 12px;
+  }
+  .toolbar {
+    margin-bottom: 16px;
+  }
+  .card {
+    padding: 18px 16px 14px;
+  }
+  .download {
+    min-height: 44px;
+  }
+  .categories button {
+    padding: 6px;
+    font-size: 0.875rem;
+  }
+  .categories button span {
+    display: none;
+  }
+  .integration {
+    padding: 20px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .integration > span:first-child {
+    display: none;
+  }
+}
+
+@media (max-width: 500px) {
+  .toolbar {
+    gap: 10px;
+  }
+  .systemFilter select {
+    padding-inline: 10px 30px;
+  }
+  .categories {
+    grid-template-columns: auto auto auto;
+  }
+  .systemFilter svg {
+    right: 8px;
+  }
+  .search {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .pageStep {
+    padding: 6px;
+  }
+}
+
+@media (max-width: 360px) {
+  .search {
+    padding-inline: 6px;
+  }
+  .search svg,
+  .download svg {
+    display: none;
+  }
+}

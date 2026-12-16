@@ -281,7 +281,7 @@
     "monthInput": "Month",
     "rid": "RID (separate multiple IDs with commas)",
     "token": "Token",
-    "tooltip": "Query through UserAgent",
+    "tooltip": "Query by check-in source",
     "confirm": "View dashboard",
     "requiredFields": "Please enter RID and Token",
     "error": "Please confirm that you have entered the correct content",

@@ -1,0 +1,161 @@
+.field {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.filter {
+  width: 9.5rem;
+}
+
+.trigger {
+  z-index: auto;
+  height: auto;
+  min-height: 56px;
+  padding: 6px 40px 6px 13px;
+  border: 1px solid var(--mc-border);
+  border-radius: 12px;
+  background: var(--mc-soft);
+  box-shadow: none;
+}
+
+.filter .trigger {
+  min-height: 48px;
+  background: var(--mc-bg);
+  border-radius: 16px;
+}
+
+.trigger[data-hover] {
+  border-color: var(--mc-muted);
+}
+
+.trigger[data-open] {
+  background: var(--mc-bg);
+  border-color: var(--mc-accent);
+  box-shadow: 0 0 0 3px var(--mc-tint);
+}
+
+.label {
+  position: absolute;
+  top: 7px;
+  left: 14px;
+  padding: 0;
+  pointer-events: none;
+  color: var(--mc-muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.inner {
+  width: 100%;
+  padding: 0;
+}
+
+.field .inner {
+  padding-top: 1.125rem;
+}
+
+.value {
+  color: var(--mc-ink);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+
+.field:not([data-has-value]) .value {
+  color: var(--mc-muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.chevron {
+  inset-inline-end: 10px;
+  width: 23px;
+  height: 23px;
+  padding: 2px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mc-ink) 7%, transparent);
+  color: var(--mc-ink);
+}
+
+.trigger:is([data-hover], [data-open]) .chevron {
+  color: var(--mc-accent);
+  background: var(--mc-tint);
+}
+
+.menu {
+  composes: theme from "../layout/theme.module.css";
+  padding: 5px;
+  border-radius: 16px;
+  border: 1px solid var(--mc-border);
+  background: color-mix(in srgb, var(--mc-bg) 94%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 14%),
+    0 2px 6px rgb(0 0 0 / 6%);
+}
+
+.list {
+  padding: 0;
+}
+
+.option {
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--mc-ink);
+}
+
+.title {
+  font-size: 0.9375rem;
+  font-weight: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.option:is([data-hover], [data-focus]) {
+  background: var(--mc-soft);
+}
+
+.option[data-selected] {
+  background: var(--mc-tint);
+  color: var(--mc-accent);
+  font-weight: 600;
+}
+
+.option[data-focus-visible] {
+  outline: 2px solid var(--mc-accent);
+  outline-offset: -2px;
+}
+
+.check {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 1020px) {
+  .filter {
+    grid-area: 1 / 2;
+  }
+}
+
+@media (max-width: 500px) {
+  .filter {
+    width: 8.75rem;
+  }
+  .filter .trigger {
+    padding-inline: 10px 36px;
+  }
+}
+
+@media (pointer: coarse) {
+  .option {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .menu {
+    background: var(--mc-bg);
+    backdrop-filter: none;
+  }
+}

@@ -45,12 +45,25 @@ export interface ProjectCardProps {
   channelParam?: string | null;
 }
 
-/** 布局组件负责卡片外观，ProjectCard 负责下载弹窗等交互。 */
-export type ProjectCardAppearance = ComponentType<{
-  project: ProjectCardProps;
-  avatarText: string;
-  onOpen: () => void;
-}>;
+export interface ProjectSelectProps {
+  field: "channel" | "system" | "arch" | "filter";
+  label: string;
+  placeholder?: string;
+  options: string[];
+  formatLabel?: (value: string) => string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+/** 布局组件提供卡片和选择框，下载参数和交互由 ProjectCard 统一管理。 */
+export interface ProjectCardComponents {
+  appearance: ComponentType<{
+    project: ProjectCardProps;
+    avatarText: string;
+    onOpen: () => void;
+  }>;
+  downloadSelect?: ComponentType<ProjectSelectProps>;
+}
 
 // 唯一选项自动锁定。旧链接里的失效值和未选中一样，不能绕过下拉框校验。
 function selectedValue(options: string[], value: string) {
@@ -63,21 +76,14 @@ function showPlatformSelect(options: string[]) {
   return options.length > 1 || (options.length === 1 && options[0] !== "any");
 }
 
-function DownloadSelect({
+export function NativeDownloadSelect({
   label,
   placeholder,
   options,
   formatLabel,
   value,
   onChange,
-}: {
-  label: string;
-  placeholder: string;
-  options: string[];
-  formatLabel?: (value: string) => string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
+}: ProjectSelectProps) {
   return (
     <label className={styles.downloadSelect}>
       <span>{label}</span>
@@ -217,8 +223,9 @@ function keepCdkVisible(field: HTMLDivElement | null) {
 
 export default function ProjectCard({
   appearance: Card,
+  downloadSelect: DownloadSelect = NativeDownloadSelect,
   ...props
-}: ProjectCardProps & { appearance: ProjectCardAppearance }) {
+}: ProjectCardProps & ProjectCardComponents) {
   const {
     name,
     desc,
@@ -564,6 +571,7 @@ export default function ProjectCard({
                   </div>
                   <div className="flex flex-wrap gap-3">
                     <DownloadSelect
+                      field="channel"
                       label={t("channel")}
                       placeholder={t("noChannel")}
                       value={selectedChannel}
@@ -573,6 +581,7 @@ export default function ProjectCard({
                     />
                     {showPlatformSelect(availableOS) && (
                       <DownloadSelect
+                        field="system"
                         label={t("system")}
                         placeholder={t("noOs")}
                         value={selectedOs}
@@ -582,6 +591,7 @@ export default function ProjectCard({
                     )}
                     {showPlatformSelect(availableArch) && (
                       <DownloadSelect
+                        field="arch"
                         label={t("arch")}
                         placeholder={t("noArch")}
                         value={selectedArch}

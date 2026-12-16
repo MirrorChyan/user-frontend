@@ -1,14 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { MagnifyingGlassIcon, ChevronDownIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 
 import type { ProjectCardProps } from "@/components/ProjectCard";
 import ProjectCardView from "@/components/ProjectCardView";
 import ProjectPagination from "@/components/ProjectPagination";
 import { PROJECT_SYSTEMS, useProjectCatalog } from "@/hooks/useProjectCatalog";
-import { systemLabel } from "@/lib/utils/projectPlatform";
 import ProjectCardC from "./ProjectCardC";
+import ProjectSelectC from "./ProjectSelectC";
 import styles from "./catalog.module.css";
 
 export default function ProjectsCatalogC({ projects }: { projects: ProjectCardProps[] }) {
@@ -71,21 +71,13 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
             />
           </label>
         </form>
-        <label className={styles.systemFilter}>
-          <select
-            value={system}
-            aria-label={p("filterSystem")}
-            onChange={event => updateFilters({ system: event.target.value })}
-          >
-            <option value="all">{p("allSystems")}</option>
-            {PROJECT_SYSTEMS.map(value => (
-              <option key={value} value={value}>
-                {systemLabel(value, p("genericResource"))}
-              </option>
-            ))}
-          </select>
-          <ChevronDownIcon />
-        </label>
+        <ProjectSelectC
+          field="filter"
+          label={p("filterSystem")}
+          options={["all", ...PROJECT_SYSTEMS]}
+          value={system}
+          onChange={system => updateFilters({ system })}
+        />
       </div>
       <div className={hasFilter ? styles.results : "sr-only"}>
         <span aria-live="polite">
@@ -99,7 +91,11 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
       </div>
       {total ? (
         <div className={styles.grid}>
-          <ProjectCardView projects={visible} appearance={ProjectCardC} />
+          <ProjectCardView
+            projects={visible}
+            appearance={ProjectCardC}
+            downloadSelect={ProjectSelectC}
+          />
         </div>
       ) : (
         <div className={styles.empty}>

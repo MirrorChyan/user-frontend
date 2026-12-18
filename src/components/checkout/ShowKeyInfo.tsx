@@ -7,6 +7,7 @@ import { addToast } from "@heroui/toast";
 import { getGroupUrl } from "@/lib/utils/constant";
 import { useState } from "react";
 import { DAY_MS, formatExpiry } from "@/lib/utils/date";
+import { Link } from "@/i18n/routing";
 
 // 先展示少一天的到期时间，抽取额外天数后再加回来；
 // relativeDays 为抽取前的剩余天数，抽取后展示为 relativeDays + extraDays
@@ -128,7 +129,15 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
         <Gift />
         {showConfetti ? t.rich("confettiGotText", { days: randomDays }) : t("getRandomDaysText")}
       </button>
-      <p className="mt-6 text-sm text-(--mc-muted)">{t("lostCDK")}</p>
+      <p className="mt-6 text-sm text-(--mc-muted)">
+        {t.rich("lostCDK", {
+          lookup: text => (
+            <Link href="/get-key" target="_blank" className="text-(--mc-accent) hover:underline">
+              {text}
+            </Link>
+          ),
+        })}
+      </p>
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
         <button onClick={handleJoinQQGroup} className={styles.secondary}>
           <MessageCircle />

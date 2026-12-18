@@ -106,7 +106,7 @@
 <p>为保障服务运行和安全，平台可进行必要的系统维护和技术调整。</p>
 <p>平台支持的应用范围可能随开发者的维护安排、合作关系或合规要求而调整。<strong>除订单另有约定外，订阅不绑定单一应用，平台不承诺持续支持某一特定应用。</strong></p>
 <p>订阅按服务期限计费。<strong>如您因个人原因暂未使用或提前停止使用，已按约提供的服务仍按订单约定结算。法律另有规定或双方另有约定的除外。</strong></p>
-<p>如需售后服务，您可通过<a href="/zh/get-key">查询订单</a>页的 QQ 售后入口联系我们。符合退款条件的，平台将根据法律规定、订单约定和实际履行情况核算退款金额，原则上原路退回。</p>
+<p>如需售后服务，您可通过 <a id="qq-support" href="https://qm.qq.com/cgi-bin/qm/qr?k=tEmwz6tg9LJnHswOAGNcrBAESCIa1ju3&amp;jump_from=webapi&amp;authKey=8sOfUTnv02S1Cdm/KtdBz6GnPdpx4qXnLspeH48IIvFGChSte4V8C7NNkZ8i4/ra" target="_blank" rel="noopener noreferrer">QQ 售后群</a> 联系我们。符合退款条件的，平台将根据法律规定、订单约定和实际履行情况核算退款金额，原则上原路退回。</p>
 
 <p>服务终止不影响双方在终止前已产生的权利和义务。</p>
 
@@ -137,5 +137,18 @@
 <h3>8.3 隐私政策</h3>
 <p>用户数据处理遵循《个人信息保护法》。</p>
     </main>
+    <script>
+      fetch("/api/misc/contact_us")
+        .then(response => (response.ok ? response.json() : null))
+        .then(result => {
+          const url = result?.data?.QQGroupLink;
+          if (typeof url === "string" && /^https:\/\/(?:qm|qun)\.qq\.com\//.test(url)) {
+            document.getElementById("qq-support").href = url;
+          }
+        })
+        .catch(() => {
+          // 获取失败时保留默认群链接。
+        });
+    </script>
   </body>
 </html>

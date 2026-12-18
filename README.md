@@ -40,7 +40,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-启动后打开 [本地首页](http://localhost:3000/zh/get-start) 或 [应用一览](http://localhost:3000/zh/projects)。也可以直接浏览[页面截图](preview/screenshots)。
+启动后打开[本地首页](http://localhost:3000/zh/get-start)或[应用一览](http://localhost:3000/zh/projects)。
 
 ## 交流与反馈
 

@@ -1,7 +1,13 @@
 "use client";
 
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 
+import {
+  ArrowDownTrayIcon,
+  ArrowPathIcon,
+  ArrowUpRightIcon,
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/outline";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -85,149 +91,116 @@ export default function DownloadModalWrapper() {
       size="2xl"
       placement="center"
       scrollBehavior="inside"
-      classNames={{ base: styles.dialog, body: styles.dialogBody }}
+      aria-label={t("download")}
+      classNames={{
+        wrapper: styles.dialogViewport,
+        base: `${styles.dialog} max-sm:mx-3 max-sm:my-2 max-sm:max-h-[calc(100%-1rem)]`,
+        body: styles.dialogBody,
+        closeButton: styles.dialogClose,
+      }}
     >
       <ModalContent>
-        <>
-          <ModalBody>
-            <div className="space-y-6 py-8">
-              <div className="text-center">
-                <div className="mb-4">
-                  <div
-                    className={`mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full ${
-                      isLoadingAnimation
-                        ? "bg-primary-100 dark:bg-primary-900"
-                        : "bg-green-100 dark:bg-green-900"
-                    }`}
-                  >
-                    {isLoadingAnimation ? (
-                      <svg
-                        className="text-primary-600 dark:text-primary-400 h-8 w-8 animate-spin"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                          className="opacity-25"
-                        ></circle>
-                        <path
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          className="opacity-75"
-                        ></path>
-                      </svg>
-                    ) : (
-                      <svg
-                        className="h-8 w-8 text-green-600 dark:text-green-400"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M5 13l4 4L19 7"
-                        />
-                      </svg>
-                    )}
-                  </div>
-                  <h3 className="mb-2 text-xl font-semibold text-gray-900 dark:text-white">
-                    {inAppBrowser ? t("downloadReadyForShare") : t("downloadStartedForShare")}
-                  </h3>
-                  {!inAppBrowser && (
-                    <p className="text-gray-600 dark:text-gray-300">
-                      {isLoadingAnimation ? t("pleaseWait") : t("downloadInProgress")}
-                    </p>
-                  )}
-                  {!inAppBrowser && !isLoadingAnimation && (
-                    <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                      {t("manualDownloadHint")}
-                      <a
-                        href={downloadUrl}
-                        className="text-primary-600 dark:text-primary-400 ml-1 underline"
-                      >
-                        {t("manualDownloadLink")}
-                      </a>
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {inAppBrowser && <InAppDownloadNotice url={downloadUrl} />}
-
-              <div className="rounded-lg border border-orange-200 bg-orange-50 p-4 dark:border-orange-800 dark:bg-orange-900/20">
-                <div className="flex items-start">
-                  <div className="flex-shrink-0">
-                    <svg
-                      className="h-5 w-5 text-orange-400"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <h4 className="text-sm font-medium text-orange-800 dark:text-orange-300">
-                      {t("importantNote")}
-                    </h4>
-                    <div className="mt-1 text-sm text-orange-700 dark:text-orange-400">
-                      <p>{t("downloadWarning")}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
-                <div className="flex items-start">
-                  <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path
-                        fillRule="evenodd"
-                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </div>
-                  <button
-                    type="button"
-                    className="group cursor-pointer text-left"
-                    onClick={() => {
-                      getGroupUrl().then(url => {
-                        window.open(url, "_blank");
-                      });
-                    }}
-                  >
-                    <div className="ml-3">
-                      <h4 className="text-sm font-medium text-blue-800 group-hover:underline dark:text-blue-300">
-                        {t("downloadProblems")}
-                      </h4>
-                      <div className="mt-1 text-sm text-blue-700 group-hover:underline dark:text-blue-400">
-                        <ul className="list-inside list-disc space-y-1">
-                          <li className="group-hover:underline">{t("troubleshoot1")}</li>
-                        </ul>
-                      </div>
-                    </div>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </ModalBody>
-          <ModalFooter>
-            <Button onPress={handleCloseModal} className={`${styles.primary} w-full`}>
-              {common("close")}
-            </Button>
-          </ModalFooter>
-        </>
+        <ModalBody>
+          <DownloadStatus
+            title={inAppBrowser ? t("downloadReadyForShare") : t("downloadStartedForShare")}
+            loading={isLoadingAnimation}
+            url={downloadUrl}
+            inAppBrowser={inAppBrowser}
+            autoDownloaded={!inAppBrowser}
+          />
+        </ModalBody>
+        <ModalFooter>
+          <Button onPress={handleCloseModal} className={`${styles.primary} w-full`}>
+            {common("close")}
+          </Button>
+        </ModalFooter>
       </ModalContent>
     </Modal>
+  );
+}
+
+/** 直接下载与分享链接都需要手动下载和内置浏览器提示。 */
+export function DownloadStatus({
+  title,
+  loading,
+  url,
+  autoDownloaded,
+  inAppBrowser,
+  newTab,
+}: {
+  title: string;
+  loading: boolean;
+  url: string;
+  autoDownloaded: boolean;
+  inAppBrowser: boolean;
+  newTab?: boolean;
+}) {
+  const t = useTranslations("Download");
+
+  return (
+    <div className="space-y-4 pt-6 text-(--mc-ink)">
+      <div className="text-center" role="status">
+        <span className="mb-4 inline-grid size-16 place-items-center rounded-full bg-(--mc-tint) text-(--mc-accent)">
+          {loading ? (
+            <ArrowPathIcon className="size-8 motion-safe:animate-spin" />
+          ) : (
+            <ArrowDownTrayIcon className="size-8" />
+          )}
+        </span>
+        <h3 className="mb-2 text-xl font-semibold wrap-anywhere">{title}</h3>
+        {autoDownloaded && (
+          <p className="text-(--mc-muted)">{loading ? t("pleaseWait") : t("downloadInProgress")}</p>
+        )}
+        {!loading &&
+          !inAppBrowser &&
+          (autoDownloaded ? (
+            <p className="mt-2 text-sm text-(--mc-muted)">
+              {t("manualDownloadHint")}
+              <a
+                href={url}
+                target={newTab ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                className="ml-1 inline-flex min-h-11 items-center text-(--mc-accent) underline"
+              >
+                {t("manualDownloadLink")}
+              </a>
+            </p>
+          ) : (
+            <Button
+              as="a"
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${styles.primary} mt-4`}
+            >
+              {t("clickToDownload")}
+            </Button>
+          ))}
+      </div>
+
+      {inAppBrowser && <InAppDownloadNotice url={url} />}
+
+      <div className="space-y-3 rounded-2xl bg-(--mc-soft) p-4 text-sm">
+        <div className="flex gap-3">
+          <ExclamationTriangleIcon className="size-5 shrink-0 text-amber-700 dark:text-amber-400" />
+          <div>
+            <h4 className="font-semibold">{t("importantNote")}</h4>
+            <p className="mt-1 text-(--mc-muted)">{t("downloadWarning")}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-2 border-t border-(--mc-border) pt-3 text-left text-(--mc-accent) hover:underline"
+          onClick={() => {
+            getGroupUrl().then(url => {
+              window.open(url, "_blank");
+            });
+          }}
+        >
+          {t("downloadProblems")} {t("troubleshoot1")}
+          <ArrowUpRightIcon className="size-4" />
+        </button>
+      </div>
+    </div>
   );
 }

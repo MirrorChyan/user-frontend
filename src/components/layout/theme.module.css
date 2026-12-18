@@ -1,0 +1,47 @@
+/* 页面和挂载到 body 的弹窗共享同一套颜色。 */
+.theme {
+  --mc-soft: #f5f5f7;
+  --mc-bg: #fff;
+  --mc-ink: #1d1d1f;
+  --mc-muted: #5e6066;
+  --mc-border: #dcdde1;
+  --mc-accent: #0066cc;
+  --mc-button: #0066cc;
+  --mc-tint: #e8f2ff;
+  --mc-shadow: 0 4px 20px rgb(0 0 0 / 5%);
+  --mc-font:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui,
+    sans-serif;
+  font-family: var(--mc-font);
+}
+
+:global(.dark) .theme {
+  --mc-soft: #101012;
+  --mc-bg: #1c1c1e;
+  --mc-ink: #f5f5f7;
+  --mc-muted: #b2b3bb;
+  --mc-border: #3c3c40;
+  --mc-accent: #6cb6ff;
+  --mc-tint: #153352;
+  --mc-shadow: 0 4px 20px rgb(0 0 0 / 16%);
+}
+
+@media (prefers-contrast: more) {
+  .theme,
+  :global(.dark) .theme {
+    --mc-muted: var(--mc-ink);
+    --mc-border: var(--mc-ink);
+  }
+}
+
+.theme :where(a, button, select, summary):focus-visible {
+  outline: 2px solid var(--mc-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme :where(a, button, summary, [role="dialog"] *),
+  .theme[role="dialog"] {
+    transition: none !important;
+  }
+}

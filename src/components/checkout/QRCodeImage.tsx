@@ -1,5 +1,7 @@
 "use client";
 
+import Spinner from "./Spinner";
+import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from "react";
 
 interface QRCodeImageProps {
@@ -23,6 +25,7 @@ async function createQRCodeDataURL(value: string, size: number) {
 }
 
 export default function QRCodeImage({ value, size = 256, logo }: QRCodeImageProps) {
+  const t = useTranslations("Checkout");
   const [imageUrl, setImageUrl] = useState("");
 
   useEffect(() => {
@@ -42,11 +45,21 @@ export default function QRCodeImage({ value, size = 256, logo }: QRCodeImageProp
   }, [value, size]);
 
   return (
-    <div className={"relative inline-block"}>
-      {imageUrl && (
-        <img src={imageUrl} alt="QR Code" width={size} height={size} className="block" />
+    <div
+      className="relative grid aspect-square max-w-full place-items-center"
+      style={{ width: size }}
+    >
+      {imageUrl ? (
+        <>
+          <img src={imageUrl} alt={t("scanQRCodeToPay")} width={size} height={size} />
+          {logo && <div className="absolute inset-0 flex items-center justify-center">{logo}</div>}
+        </>
+      ) : (
+        <div role="status" className="text-(--mc-button)">
+          <Spinner />
+          <span className="sr-only">{t("generatingQRCode")}</span>
+        </div>
       )}
-      {logo && <div className="absolute inset-0 flex items-center justify-center">{logo}</div>}
     </div>
   );
 }

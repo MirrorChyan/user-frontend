@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -185,104 +185,79 @@ export default function Checkout(params: CheckoutProps) {
     setPaymentMethod("wechatPay");
   };
 
-  // 参数校验
-  if (params.planId.length !== 1 || hasError) {
+  const invalidOrder = params.planId.length !== 1 || hasError;
+  if (invalidOrder || (!planInfoLoading && !planInfo)) {
     return (
       <>
-        <NoOrder />
+        <NoOrder unavailable={!invalidOrder} />
         <PendingOrderRecovery />
       </>
     );
   }
 
   return (
-    <div>
-      <div>
-        {/* 返回按钮 */}
-        <div className="mb-8">
-          <button
-            onClick={() => router.replace("/")}
-            className="flex items-center text-gray-600 transition-colors hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            <span>{t("backToPlans")}</span>
-          </button>
-        </div>
-
-        {/* 标题 */}
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1 className={styles.title}>{t("checkoutTitle")}</h1>
-        <p className={`${styles.description} mb-8`}>{t("completeYourOrder")}</p>
-
-        {/* 加载状态 */}
-        {planInfoLoading ? (
-          <div className="flex items-center justify-center py-32">
-            <div className="flex flex-col items-center">
-              <Spinner size="lg" className="mb-4 text-indigo-600" />
-              <p className="text-lg text-gray-600 dark:text-gray-300">{t("loadingPlanInfo")}</p>
-            </div>
-          </div>
-        ) : (
-          <div className={styles.checkoutGrid}>
-            {/* 主内容卡片 */}
-            <div className={styles.card}>
-              {/* 订单摘要 */}
-              {planInfo && (
-                <OrderSummaryCard
-                  planInfo={planInfo}
-                  paymentMethod={paymentMethod}
-                  priceInfo={priceInfo}
-                />
-              )}
-
-              {/* 续期CDK输入 */}
-              <RenewalCdkInput ref={renewalCdkInputRef} value={renewCdk} onChange={setRenewCdk} />
-            </div>
-
-            {/* 支付按钮和安全提示,神秘小样式 */}
-            <div className={styles.card}>
-              {/* 支付方式选择 */}
-              {planInfo && (
-                <PaymentMethodSelector
-                  planInfo={planInfo}
-                  value={paymentMethod}
-                  onChange={setPaymentMethod}
-                />
-              )}
-
-              <div className={styles.paymentAction}>
-                <PaymentButton
-                  onClick={handlePayment}
-                  loading={validatingPayment || paymentLoading}
-                />
-                <SecurityFooter />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {!pendingOrder && !validatingPayment && !paymentLoading && !showInAppWarning && (
-          <PendingOrderRecovery />
-        )}
-        {/* 支付弹窗 */}
-        <PaymentModalsContainer
-          showModal={showModal}
-          paymentUrl={paymentUrl}
-          paymentHtml={paymentHtml}
-          planInfo={planInfo}
-          rate={params.rate}
-          orderInfo={orderInfo}
-          isPolling={isPolling}
-          payOnNewPage={payOnNewPage}
-          onClose={handleCloseModal}
-        />
-
-        {/* App内浏览器警告弹窗 */}
-        <InAppBrowserWarningModal
-          open={showInAppWarning}
-          onClose={() => setShowInAppWarning(false)}
-          onSwitchToWechat={planInfo?.weixin_id ? handleSwitchToWechat : undefined}
-        />
+        <button
+          onClick={() => router.replace("/")}
+          className="flex min-h-11 cursor-pointer items-center gap-1.5 text-(--mc-accent) hover:underline"
+        >
+          <ArrowLeft className="size-4" />
+          {t("backToPlans")}
+        </button>
       </div>
-    </div>
+      <p className={styles.description}>{t("completeYourOrder")}</p>
+
+      {!planInfo ? (
+        <div role="status" className="flex flex-col items-center gap-4 py-32 text-(--mc-muted)">
+          <Spinner className="text-(--mc-accent)" />
+          {t("loadingPlanInfo")}
+        </div>
+      ) : (
+        <div className={styles.checkoutGrid}>
+          <section className={styles.card}>
+            <OrderSummaryCard
+              planInfo={planInfo}
+              paymentMethod={paymentMethod}
+              priceInfo={priceInfo}
+            />
+            <RenewalCdkInput ref={renewalCdkInputRef} value={renewCdk} onChange={setRenewCdk} />
+          </section>
+          <section className={styles.card}>
+            <PaymentMethodSelector
+              planInfo={planInfo}
+              value={paymentMethod}
+              onChange={setPaymentMethod}
+            />
+            <PaymentButton onClick={handlePayment} loading={validatingPayment || paymentLoading} />
+            <SecurityFooter />
+          </section>
+        </div>
+      )}
+
+      {!pendingOrder && !validatingPayment && !paymentLoading && !showInAppWarning && (
+        <PendingOrderRecovery />
+      )}
+      {/* 支付弹窗 */}
+      <PaymentModalsContainer
+        showModal={showModal}
+        paymentUrl={paymentUrl}
+        paymentHtml={paymentHtml}
+        planInfo={planInfo}
+        rate={params.rate}
+        orderInfo={orderInfo}
+        isPolling={isPolling}
+        payOnNewPage={payOnNewPage}
+        onClose={handleCloseModal}
+      />
+
+      {/* App内浏览器警告弹窗 */}
+      <InAppBrowserWarningModal
+        open={showInAppWarning}
+        onClose={() => setShowInAppWarning(false)}
+        onSwitchToWechat={planInfo?.weixin_id ? handleSwitchToWechat : undefined}
+      />
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 import { Button } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import Spinner from "./Spinner";
@@ -19,7 +19,7 @@ export default function PaymentButton({ onClick, loading, disabled = false }: Pa
     >
       {loading ? (
         <>
-          <Spinner size="sm" className="mr-3 -ml-1 text-white" />
+          <Spinner size="sm" />
           {t("processing")}
         </>
       ) : (

@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 import { Modal, ModalBody, ModalContent, ModalHeader, ModalProps } from "@heroui/react";
 
 type AppDialogProps = {
@@ -22,7 +22,7 @@ export default function AppDialog({
   children,
   onClose,
   dismissable = false,
-  size = "2xl",
+  size = "xl",
 }: AppDialogProps) {
   const closable = !!onClose;
 
@@ -33,15 +33,16 @@ export default function AppDialog({
       isDismissable={closable && dismissable}
       isKeyboardDismissDisabled={!closable || !dismissable}
       hideCloseButton={!closable}
-      backdrop="blur"
+      backdrop="opaque"
       size={size}
       placement="center"
       scrollBehavior="inside"
       classNames={{
-        base: `${styles.dialog} max-sm:mx-2`,
+        wrapper: styles.dialogViewport,
+        base: `${styles.dialog} max-sm:mx-3 max-sm:max-h-[calc(100%-2rem)]`,
         header: styles.dialogHeader,
         body: styles.dialogBody,
-        closeButton: "top-6 right-6",
+        closeButton: styles.dialogClose,
       }}
     >
       <ModalContent>

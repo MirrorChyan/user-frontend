@@ -5,14 +5,6 @@ import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/routing";
 import styles from "./language-switcher.module.css";
 
-export function LanguageToolbar() {
-  return (
-    <header className={styles.toolbar}>
-      <LanguageSwitcher />
-    </header>
-  );
-}
-
 export default function LanguageSwitcher({ className = "" }: { className?: string }) {
   const locale = useLocale();
   const router = useRouter();
@@ -33,7 +25,7 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
       type="button"
       onClick={toggleLocale}
       disabled={isPending}
-      aria-label="Switch language"
+      aria-label={isZh ? "中 EN，切换至英文" : "中 EN, switch to Chinese"}
       aria-busy={isPending}
       className={`${styles.switcher} ${className}`}
     >

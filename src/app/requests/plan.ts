@@ -10,11 +10,13 @@ export type Plan = {
 
 type PlansRes = {
   ec: number;
-  data: {
+  data?: {
     home: Plan[];
     more: Plan[];
   };
 };
+
+const EMPTY_PLANS = { homePlans: [], morePlans: [] };
 
 export const getPlans = async (type_id?: string) => {
   try {
@@ -25,22 +27,17 @@ export const getPlans = async (type_id?: string) => {
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) {
-      console.error("Get Plans resp error:", res);
-      return {
-        homePlans: [],
-        morePlans: [],
-      };
+      console.error("Get Plans resp error:", res.status);
+      return EMPTY_PLANS;
     }
-    const { data }: PlansRes = await res.json();
+    const { ec, data }: PlansRes = await res.json();
+    if (ec !== 200 || !data) return EMPTY_PLANS;
     return {
-      homePlans: data.home,
-      morePlans: data.more,
+      homePlans: Array.isArray(data.home) ? data.home : [],
+      morePlans: Array.isArray(data.more) ? data.more : [],
     };
   } catch (error) {
     console.error("Get Plans error:", error);
-    return {
-      homePlans: [],
-      morePlans: [],
-    };
+    return EMPTY_PLANS;
   }
 };

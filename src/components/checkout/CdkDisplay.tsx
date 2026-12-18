@@ -1,9 +1,10 @@
+import { Copy } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { addToast } from "@heroui/toast";
 import { copyText } from "@/lib/utils/clipboard";
 import { forgetPendingOrder } from "@/lib/utils/pendingOrders";
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 
 export default function CdkDisplay({
   cdk,
@@ -49,15 +50,14 @@ export default function CdkDisplay({
 
   return (
     <>
-      <p className="mb-2 text-base text-gray-600 dark:text-gray-300">{t("yourKey")}</p>
-      <div className={styles.keyBox} onClick={copy}>
-        <span className="cursor-pointer font-mono text-indigo-600 select-all dark:text-indigo-400">
-          {cdk}
-        </span>
-        <button className="ml-2 text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400">
+      <p className="mb-2 text-sm text-(--mc-muted)">{t("yourKey")}</p>
+      <button type="button" className={styles.keyBox} onClick={copy}>
+        <span className="font-mono select-all">{cdk}</span>
+        <span className="flex items-center gap-1.5 text-sm font-medium text-(--mc-accent)">
+          <Copy className="size-4" />
           {t("copy")}
-        </button>
-      </div>
+        </span>
+      </button>
     </>
   );
 }

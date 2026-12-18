@@ -21,7 +21,7 @@ import {
   startOfMonth,
 } from "date-fns";
 import { RevenueType } from "@/app/[locale]/[g]/dashboard/page";
-import { cn, Radio, RadioGroup, Switch, Tooltip as Tippy } from "@heroui/react";
+import styles from "@/components/dashboard/dashboard.module.css";
 import { useTranslations } from "next-intl";
 
 type PropsType = {
@@ -55,7 +55,8 @@ export default function SalesLineChart({ revenueData, date }: PropsType) {
   const [showSales, setShowSales] = useState(true);
   const [timeRange, setTimeRange] = useState<string>("day");
 
-  const timeFormatter = (value: Date) => formatTime(value, timeRange);
+  const timeFormatter = (value: Date) =>
+    format(value, timeRange === "day" ? "MM-dd" : "MM-dd HH:mm");
 
   // 处理原始数据
   const processedData = useMemo(() => {
@@ -152,13 +153,13 @@ export default function SalesLineChart({ revenueData, date }: PropsType) {
     if (active && payload && payload.length) {
       const data = payload[0].payload as DataType;
       return (
-        <div className="rounded bg-white p-3 shadow-lg dark:border-gray-700 dark:bg-gray-800">
-          <p className="dark:border-gray-70 font-medium">
+        <div className={styles.tooltip}>
+          <p className="font-medium">
             {timeRange === "day"
               ? format(data.time, "yyyy-MM-dd")
               : format(data.time, "yyyy-MM-dd HH:mm")}
           </p>
-          <p className="text-blue-600 dark:text-blue-400">
+          <p className="text-[var(--mc-accent)]">
             {showSales
               ? `${t("amount")}: ${data.amount.toFixed(2)}${t("unit.amount")}`
               : `${t("count")}: ${data.count}${t("unit.count")}`}
@@ -174,132 +175,109 @@ export default function SalesLineChart({ revenueData, date }: PropsType) {
     timeRange === "day" ? processedData.length - 1 : Math.floor(processedData.length * 0.25);
 
   return (
-    <div className="relative h-full">
-      <div className="flex flex-col gap-2 px-2 sm:flex-row sm:items-center sm:gap-4">
-        <h3 className="w-full text-center text-base sm:flex-1 sm:text-lg">
-          {t("lineChart.title")}
-        </h3>
-
-        <div className="flex w-full items-center gap-3 sm:w-auto sm:gap-4">
-          <RadioGroup
-            orientation="horizontal"
-            value={timeRange}
-            size="sm"
-            onValueChange={(value: string) => {
-              setTimeRange(value);
-            }}
-            className="flex-1 sm:flex-none"
-          >
-            {[
-              { label: t("unit.hour"), value: "hour" },
-              { label: t("unit.day"), value: "day" },
-            ].map(({ label, value }) => (
-              <Radio
-                key={value}
-                value={value}
-                classNames={{
-                  base: cn(
-                    "inline-flex m-0 bg-content1 hover:bg-content2",
-                    "items-center justify-between flex-row-reverse",
-                    "max-w-[100px] sm:max-w-[300px] cursor-pointer",
-                    "rounded-lg gap-1 sm:gap-2 border-2 border-transparent",
-                    "data-[selected=true]:border-primary p-1"
-                  ),
-                }}
-              >
-                {label}
-              </Radio>
-            ))}
-          </RadioGroup>
-          <Tippy
-            content={showSales ? t("lineChart.toggleCount") : t("lineChart.toggleAmount")}
-            showArrow
-            className="text-gray-500 dark:text-gray-200"
-          >
-            <Switch isSelected={showSales} size="sm" onValueChange={value => setShowSales(value)} />
-          </Tippy>
+    <section className={styles.panel}>
+      <div className={styles.chartControls}>
+        <h2>{showSales ? t("lineChart.labelAmount") : t("lineChart.labelCount")}</h2>
+        <div className={styles.segments}>
+          <button type="button" aria-pressed={showSales} onClick={() => setShowSales(true)}>
+            {t("amount")}
+          </button>
+          <button type="button" aria-pressed={!showSales} onClick={() => setShowSales(false)}>
+            {t("count")}
+          </button>
+        </div>
+        <div className={styles.segments}>
+          {(["day", "hour"] as const).map(range => (
+            <button
+              key={range}
+              type="button"
+              aria-pressed={timeRange === range}
+              onClick={() => setTimeRange(range)}
+            >
+              {t(`unit.${range}`)}
+            </button>
+          ))}
         </div>
       </div>
+      <ResponsiveContainer width="100%" height={240} debounce={200}>
+        {/* 切换时间粒度时数据长度和 Brush 区间都会变化，重新挂载避免过渡帧计算出 NaN 坐标 */}
+        <LineChart
+          key={timeRange}
+          title={showSales ? t("lineChart.labelAmount") : t("lineChart.labelCount")}
+          data={processedData}
+          margin={{
+            left: 0,
+            right: 12,
+            top: 12,
+            bottom: 8,
+          }}
+        >
+          <CartesianGrid stroke="var(--mc-border)" vertical={false} />
 
-      <div
-        className="mt-4 overflow-x-auto"
-        style={{
-          cursor: "grab",
-          scrollbarWidth: "thin",
-          scrollbarColor: "#888 transparent",
-        }}
-      >
-        <ResponsiveContainer width={"100%"} height={220} debounce={200}>
-          {/* 切换时间粒度时数据长度和 Brush 区间都会变化，重新挂载避免过渡帧计算出 NaN 坐标 */}
-          <LineChart
-            key={timeRange}
-            data={processedData}
-            margin={{
-              left: 0,
-              right: 24,
-              top: 12,
-              bottom: 8,
-            }}
+          {/* 数据已按天/小时补齐为连续序列，用分类轴即可等距排布（recharts 3 不再支持分类轴配合 time 比例尺） */}
+          <XAxis
+            dataKey="time"
+            tickFormatter={timeFormatter}
+            minTickGap={20}
+            tick={{ fill: "var(--mc-muted)", fontSize: 12 }}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+          />
+
+          <YAxis
+            width="auto"
+            tick={{ fill: "var(--mc-muted)", fontSize: 12 }}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            allowDecimals={showSales}
+          />
+
+          <Brush
+            dataKey="time"
+            ariaLabel={t("lineChart.slide")}
+            startIndex={startIndex}
+            endIndex={endIndex}
+            stroke="var(--mc-accent)"
+            tickFormatter={timeFormatter}
+            fill="var(--mc-soft)"
+            travellerWidth={12}
+            height={36}
           >
-            <CartesianGrid strokeDasharray="3 3" />
+            <LineChart>
+              <Line
+                dataKey={showSales ? "amount" : "count"}
+                stroke="var(--mc-accent)"
+                dot={false}
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </Brush>
 
-            {/* 数据已按天/小时补齐为连续序列，用分类轴即可等距排布（recharts 3 不再支持分类轴配合 time 比例尺） */}
-            <XAxis
-              dataKey="time"
-              tickFormatter={timeFormatter}
-              minTickGap={20}
-              tick={{ fill: "#666", fontSize: 12 }}
-              tickLine={{ stroke: "#ccc" }}
-            />
+          <Line
+            isAnimationActive={false}
+            type="monotone"
+            dataKey={showSales ? "amount" : "count"}
+            stroke="var(--mc-accent)"
+            strokeWidth={2}
+            // 不画数据点（按小时统计时有 720 个），悬停时仍显示 activeDot
+            dot={false}
+            activeDot={{
+              r: 6,
+              fill: "var(--mc-bg)",
+              stroke: "var(--mc-accent)",
+              strokeWidth: 2,
+            }}
+          />
 
-            <YAxis
-              label={{
-                value: showSales ? t("lineChart.labelAmount") : t("lineChart.labelCount"),
-                angle: -90,
-                position: "insideLeft",
-                fontSize: 14,
-                offset: 10,
-              }}
-              tick={{ fill: "#666", fontSize: 12 }}
-              tickLine={{ stroke: "#ccc" }}
-              domain={[0, (dataMax: number) => Number((dataMax * 1.1).toFixed(2))]}
-            />
-
-            <Brush
-              dataKey="time"
-              startIndex={startIndex}
-              endIndex={endIndex}
-              stroke="#8884d8"
-              tickFormatter={timeFormatter}
-              className="dark:[&_rect:first-child]:fill-gray-800"
-            />
-
-            <Line
-              className="dark:text-gray-200"
-              type="monotone"
-              dataKey={showSales ? "amount" : "count"}
-              stroke="#8884d8"
-              strokeWidth={2}
-              // 不画数据点（按小时统计时有 720 个），悬停时仍显示 activeDot
-              dot={false}
-              activeDot={{
-                r: 6,
-                fill: "#fff",
-                stroke: "#8884d8",
-                strokeWidth: 2,
-              }}
-            />
-
-            {/* recharts 3 按 JSX 顺序决定层级，Tooltip 放在最后才不会被折线遮挡 */}
-            <Tooltip
-              content={renderTooltip}
-              cursor={{ strokeWidth: 0, className: "dark:text-gray-200" }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-
-      <div className="mt-2 px-2 text-sm text-gray-500 sm:hidden">{t("lineChart.slide")}</div>
-    </div>
+          {/* recharts 3 按 JSX 顺序决定层级，Tooltip 放在最后才不会被折线遮挡 */}
+          <Tooltip
+            content={renderTooltip}
+            cursor={{ stroke: "var(--mc-muted)", strokeDasharray: "3 3" }}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </section>
   );
 }

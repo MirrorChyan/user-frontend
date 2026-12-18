@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 
 import type { Plan } from "@/app/requests/plan";
 
-/** 套餐卡片显示的名称和价格，原版和设计 A 共用 */
+/** B、C 两种布局共用的套餐名称和价格 */
 export function usePlanDisplay(plan: Plan, C2URate: number) {
   const t = useTranslations("GetStart");
   const planName = t.has(`planTitle.${plan.title}`) ? t(`planTitle.${plan.title}`) : plan.title;

@@ -1,0 +1,634 @@
+.homeMain {
+  container: home / inline-size;
+  max-width: 1184px;
+  margin: auto;
+  width: 100%;
+  padding: clamp(28px, 5vh, 68px) 32px 24px;
+}
+
+.shortcuts a,
+.browse,
+.morePlans {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.announcement {
+  padding: 4px 20px;
+  background: var(--mc-bg);
+  border-radius: 16px;
+  margin-bottom: 28px;
+}
+
+.announcement summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--mc-accent);
+  font-weight: 550;
+}
+
+.announcement > :not(summary) {
+  margin-block: 10px;
+}
+
+.announcement :is(ul, ol) {
+  padding-inline-start: 1.5em;
+  list-style: revert;
+}
+
+.announcement :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+}
+
+.announcement a {
+  color: var(--mc-accent);
+  text-decoration: underline;
+}
+
+.hero {
+  position: relative;
+  text-autospace: normal;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-right: 51%;
+  min-height: clamp(260px, 26vw, 314px);
+}
+
+.hero h1 {
+  font-size: clamp(2.625rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.13;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.hero h1:lang(zh) {
+  letter-spacing: -0.02em;
+}
+
+.hero h1:lang(en) {
+  font-size: clamp(2rem, 4.2cqw, 3rem);
+}
+
+.hero p {
+  margin-top: 20px;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--mc-muted);
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.browse {
+  gap: 4px;
+  margin-top: 12px;
+  font-size: 1.3125rem;
+  text-wrap: balance;
+  color: var(--mc-accent);
+  font-weight: 600;
+}
+
+.browse > svg,
+.appPrompt svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* 数字与应用图标按插图宽度缩放。 */
+@property --mc-orbit-progress {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+.artwork {
+  container-type: inline-size;
+  position: absolute;
+  font-weight: 600;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 49%;
+  aspect-ratio: 1.65;
+}
+
+.orbit {
+  position: absolute;
+  inset: 0;
+}
+
+.orbit::before,
+.orbit::after {
+  content: "";
+  position: absolute;
+  inset: 7% 4%;
+  transform: rotate(-14deg);
+  border: 1px solid color-mix(in srgb, var(--mc-accent) 12%, transparent);
+  border-radius: 50%;
+}
+
+.orbit::after {
+  inset: 18% 16%;
+  transform: rotate(18deg);
+}
+
+.appCount {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.8cqw;
+  color: var(--mc-ink);
+  font-size: clamp(4.25cqw, 1rem, 5.25cqw);
+  text-shadow: 0 0.12em 0.32em rgb(23 46 84 / 16%);
+  white-space: nowrap;
+}
+
+.appCount strong {
+  color: var(--mc-accent);
+  font-size: 16.5cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  text-shadow:
+    0 0.025em 0.04em rgb(0 52 112 / 18%),
+    0 0.09em 0.18em color-mix(in srgb, currentColor 23%, transparent);
+}
+
+.appCount strong span {
+  margin-left: 0.08em;
+  font-size: 0.61em;
+  vertical-align: top;
+}
+
+.appCaption,
+.appPrompt {
+  grid-area: 2 / 1;
+}
+
+.appPrompt {
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  color: var(--mc-accent);
+  text-shadow: none;
+  opacity: 0;
+}
+
+.artwork img,
+.cloud {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 25%;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 24%;
+}
+
+.cloud {
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(165deg, #5cceff 1%, #1387ff 55%, #0951df);
+  box-shadow:
+    inset 0 2px 4px #ffffff91,
+    inset 0 -4px 7px #0038ad47,
+    0 18px 38px #0066cc36,
+    0 3px 6px #0066cc24;
+}
+
+.cloud svg {
+  width: 69%;
+  height: 69%;
+  filter: drop-shadow(0 2px 2px #04598c30);
+}
+
+.artwork img {
+  background: #fff;
+  rotate: var(--tilt);
+  width: 13%;
+  object-fit: cover;
+  filter: saturate(0.85) contrast(0.95) brightness(1.02);
+  box-shadow:
+    0 10px 22px #172e541a,
+    0 2px 4px #172e540d;
+}
+
+/* 沿图标各自的倾角轻浮，按环上的位置错开相位。 */
+@keyframes floatApp {
+  from {
+    transform: translateY(-5%) rotate(-1deg);
+  }
+  to {
+    transform: translateY(5%) rotate(1deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .artwork img {
+    animation: floatApp 3.6s ease-in-out var(--delay, 0s) infinite alternate;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* 桌面端扩大悬停区，避免图标经过椭圆边缘时反复触发移入和移出。 */
+  .artwork::before {
+    content: "";
+    position: absolute;
+    inset: -10% -3%;
+  }
+  @supports (offset-path: ellipse(42.5% 42%)) {
+    .artwork img {
+      translate: none;
+      rotate: none;
+      offset-path: ellipse(42.5% 42%);
+      offset-distance: calc(var(--start) + var(--mc-orbit-progress));
+      offset-rotate: var(--tilt);
+    }
+  }
+}
+
+.artwork img:nth-of-type(1) {
+  left: 17%;
+  top: 24%;
+  width: 16%;
+  --tilt: -12deg;
+  --start: 59%;
+}
+.artwork img:nth-of-type(2) {
+  left: 80%;
+  top: 20%;
+  width: 14%;
+  --tilt: 10deg;
+  --start: 89.5%;
+  --delay: -6s;
+}
+.artwork img:nth-of-type(3) {
+  left: 24%;
+  top: 82%;
+  --tilt: 7deg;
+  --start: 37.5%;
+  --delay: -2.4s;
+}
+.artwork img:nth-of-type(4) {
+  left: 84%;
+  top: 74%;
+  width: 16%;
+  --tilt: -7deg;
+  --start: 8%;
+  --delay: -4.8s;
+}
+.artwork img:nth-of-type(5) {
+  left: 6%;
+  top: 61%;
+  width: 12%;
+  --tilt: -5deg;
+  --start: 47%;
+  --delay: -1.2s;
+}
+.artwork img:nth-of-type(6) {
+  left: 55%;
+  top: 92%;
+  width: 11%;
+  --tilt: 9deg;
+  --start: 22.5%;
+  --delay: -3.6s;
+}
+
+.plans {
+  margin-top: clamp(28px, 4vh, 56px);
+}
+
+.plans h2 {
+  scroll-margin-top: 88px;
+  margin-bottom: 20px;
+  font-size: 1.625rem;
+  letter-spacing: -0.03em;
+  font-weight: 650;
+}
+
+.planGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.planCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 26px 28px;
+  border-radius: 24px;
+  background: var(--mc-bg);
+  box-shadow: var(--mc-shadow);
+  overflow-wrap: anywhere;
+}
+
+.popularPlan {
+  box-shadow:
+    inset 0 0 0 2px var(--mc-accent),
+    var(--mc-shadow);
+}
+
+.planHeading,
+.planPrice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.planHeading {
+  justify-content: space-between;
+}
+
+.planHeading h3 {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.planHeading span {
+  font-size: 0.8125rem;
+  color: var(--mc-accent);
+  font-weight: 600;
+  background: var(--mc-tint);
+  padding: 3px 10px;
+  border-radius: 24px;
+}
+
+.planPrice {
+  align-items: baseline;
+  gap: 4px;
+  margin: 16px 0 24px;
+  line-height: 1.1;
+}
+
+.planPrice span {
+  font-size: 1.5rem;
+  font-weight: 550;
+}
+
+.planPrice strong {
+  font-size: 2.625rem;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.planPrice del {
+  font-size: 1rem;
+  color: var(--mc-muted);
+  margin-left: 6px;
+}
+
+.planAction,
+.morePlans {
+  justify-content: center;
+  font-weight: 550;
+  color: var(--mc-accent);
+}
+
+.planAction {
+  display: flex;
+  align-items: center;
+  margin-top: auto;
+  min-height: 44px;
+  padding: 8px 18px;
+  background: var(--mc-tint);
+  border-radius: 100px;
+  transition: background 0.18s ease;
+}
+
+.popularPlan .planAction {
+  background: var(--mc-button);
+  color: #fff;
+}
+
+.morePlans {
+  margin: 16px auto;
+  display: flex;
+  cursor: pointer;
+}
+
+.morePlans[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.planAction:active,
+.browse:active,
+.artwork:active,
+.morePlans:active {
+  opacity: 0.8;
+}
+
+.shortcuts {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 32px;
+}
+
+.homeMain .shortcuts {
+  margin-bottom: 0;
+}
+
+.shortcuts {
+  margin-block: 24px;
+  font-size: 0.9375rem;
+}
+
+.shortcuts a {
+  gap: 8px;
+}
+
+.shortcuts svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) {
+  .shortcuts a:hover {
+    color: var(--mc-accent);
+  }
+  .browse:hover,
+  .morePlans:hover {
+    text-decoration: underline;
+  }
+  .artwork:is(:hover, :focus-visible) .appCaption {
+    opacity: 0;
+  }
+  .artwork:is(:hover, :focus-visible) .appPrompt {
+    opacity: 1;
+  }
+  .planAction:hover {
+    background: color-mix(in srgb, var(--mc-tint), var(--mc-accent) 5%);
+  }
+  .popularPlan .planAction:hover {
+    background: #0056b3;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .appCaption,
+  .appPrompt {
+    transition:
+      opacity 0.14s ease,
+      translate 0.24s ease;
+  }
+  .appPrompt {
+    translate: 0 0.32em;
+  }
+  .artwork:is(:hover, :focus-visible) .appCaption {
+    translate: 0 -0.32em;
+  }
+  .artwork:is(:hover, :focus-visible) .appPrompt {
+    translate: 0 0;
+  }
+  .cloud {
+    transition: scale 0.22s ease;
+  }
+  .artwork:hover .cloud {
+    scale: 1.04;
+  }
+}
+
+@media (max-width: 56rem) {
+  .planGrid {
+    gap: 12px;
+  }
+  .planCard {
+    padding: 20px;
+  }
+  .planHeading h3 {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .homeMain {
+    max-width: 34rem;
+    padding: 18px 16px 24px;
+  }
+}
+
+@container home (width < 43rem) {
+  .hero {
+    padding: min(47vw, 210px) 0 0;
+    align-items: center;
+    text-align: center;
+    min-height: 0;
+  }
+  .artwork {
+    width: min(86vw, 380px);
+    aspect-ratio: 1.85;
+    top: 0;
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .hero h1,
+  .hero h1:lang(en) {
+    font-size: clamp(1.5rem, 6.6vw, 2rem);
+    line-height: 1.25;
+    margin-top: 16px;
+  }
+  .hero p {
+    font-size: 1rem;
+    line-height: 1.5;
+    margin: 8px auto 0;
+  }
+  .browse {
+    margin-top: 4px;
+    font-size: 1.125rem;
+  }
+  .plans {
+    margin-top: 16px;
+  }
+  .plans h2 {
+    scroll-margin-top: 20px;
+    font-size: 1.25rem;
+    margin-bottom: 12px;
+  }
+  .planGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .planCard {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+    border-radius: 18px;
+    padding: 12px 20px;
+  }
+  .planHeading {
+    justify-content: flex-start;
+  }
+  .planHeading span {
+    font-size: 0.75rem;
+    padding: 2px 6px;
+  }
+  .planPrice {
+    margin: 4px 0 0;
+  }
+  .planPrice span {
+    font-size: 1.125rem;
+  }
+  .planPrice strong {
+    font-size: 1.75rem;
+  }
+  .planAction {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    margin: 0;
+    min-width: 82px;
+  }
+  .shortcuts {
+    column-gap: 18px;
+    font-size: 0.875rem;
+    margin-top: 18px;
+  }
+  .shortcuts a {
+    gap: 4px;
+  }
+}
+
+@container home (width < 20rem) {
+  .hero p br {
+    display: none;
+  }
+
+  .planCard {
+    padding-inline: 14px;
+  }
+  .planHeading {
+    gap: 4px;
+  }
+  .planAction {
+    padding-inline: 10px;
+  }
+
+  .shortcuts {
+    column-gap: 8px;
+  }
+}
+
+@container home (width < 17rem) {
+  .hero p {
+    word-break: normal;
+  }
+  .planCard {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+  }
+}

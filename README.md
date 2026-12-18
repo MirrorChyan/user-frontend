@@ -41,9 +41,20 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/Checkout.tsx`. The page auto-updates as you edit the file.
-
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+
+### 首页与 Projects
+
+两个页面共用 `page_group`。启动开发服务器后，点击下表中的页面链接即可切换布局。同一会话内跳转和切换语言都会保留所选组。
+
+| 分组      | 首页                                             | Projects                                            | 组件目录                            |
+| --------- | ------------------------------------------------ | --------------------------------------------------- | ----------------------------------- |
+| B（默认） | [HomeB](http://localhost:3000/zh/get-start?_g=b) | [ProjectsB](http://localhost:3000/zh/projects?_g=b) | [design-b](src/components/design-b) |
+| C         | [HomeC](http://localhost:3000/zh/get-start?_g=c) | [ProjectsC](http://localhost:3000/zh/projects?_g=c) | [design-c](src/components/design-c) |
+
+[分组配置](src/config/group.ts)中的值与页面的 `data-page-design` 一致。收银台、查单、时长转移和开发者看板共用 [layout](src/components/layout) 下的页面框架。可查看[页面截图](preview/screenshots)或浏览[历史交互原型](preview/layout-lab)。
+
+从 A/B 切换到 B/C 时，在 `SPLIT_SOURCE` 停用旧实验，为 B/C 使用新的实验 key，以免混合两轮曝光数据。包含已下线分组的实验规则会被整条跳过，未命中有效配置时默认展示 B。
 
 ### Learn More
 

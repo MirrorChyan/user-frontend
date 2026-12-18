@@ -10,7 +10,13 @@ Mirror 酱为开源应用提供下载加速和增量更新。这里是 [mirrorch
 
 ## 给自己的项目接入 Mirror 酱
 
-试试[查询 MAA 的最新稳定版](https://mirrorchyan.com/api/resources/MAA/latest?cdk=&os=windows&arch=x64&channel=stable)（Windows x64）。点开就能看到版本号和更新日志，不需要 CDK。你的客户端也可以这样检查更新，再让用户选择下载源。
+把下面的地址复制到浏览器，就能查看 MAA 在 Windows x64 上的最新稳定版和更新日志，无需 CDK。
+
+```text
+https://mirrorchyan.com/api/resources/MAA/latest?cdk=&os=windows&arch=x64&channel=stable
+```
+
+你的客户端也可以这样检查更新，再让用户选择下载源。
 
 如果你用 GitHub Releases 发版，把仓库地址发给我们（QQ 1751971337），告诉我们要分发哪些文件。我们会提交一个 PR，配置自动上传和更新日志同步。你设置好上传 Token、审阅并合并 PR 后，照常发版就好。
 
@@ -34,18 +40,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-### 首页与 Projects
-
-首页和应用一览共用 `page_group`。启动开发服务器后，点击下表中的链接即可切换布局。同一会话内跳转和切换语言都会保留所选组。
-
-| 分组      | 首页                                             | Projects                                            | 组件目录                            |
-| --------- | ------------------------------------------------ | --------------------------------------------------- | ----------------------------------- |
-| B（默认） | [HomeB](http://localhost:3000/zh/get-start?_g=b) | [ProjectsB](http://localhost:3000/zh/projects?_g=b) | [design-b](src/components/design-b) |
-| C         | [HomeC](http://localhost:3000/zh/get-start?_g=c) | [ProjectsC](http://localhost:3000/zh/projects?_g=c) | [design-c](src/components/design-c) |
-
-[分组配置](src/config/group.ts)中的值与页面的 `data-page-design` 一致。收银台、查单、时长转移和开发者看板共用 [layout](src/components/layout) 下的页面框架。可查看[页面截图](preview/screenshots)或浏览[历史交互原型](preview/layout-lab)。
-
-从 A/B 切换到 B/C 时，在 `SPLIT_SOURCE` 停用旧实验，为 B/C 使用新的实验 key，以免混合两轮曝光数据。包含已下线分组的实验规则会被整条跳过，未命中有效配置时默认展示 B。
+启动后打开 [本地首页](http://localhost:3000/zh/get-start) 或 [应用一览](http://localhost:3000/zh/projects)。也可以直接浏览[页面截图](preview/screenshots)。
 
 ## 交流与反馈
 

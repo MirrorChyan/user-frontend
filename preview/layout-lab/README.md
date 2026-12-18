@@ -1,6 +1,6 @@
 # Mirror 酱历史交互原型
 
-本目录保存本地 HTML 原型，按交互方式命名。要查看当前 B、C 两组，请使用[正式页面预览入口](../../README.md#首页与-projects)或[浏览截图](../screenshots)。
+本目录保存本地 HTML 原型，按交互方式命名。要查看当前页面，可以[在本地运行前端](../../README.md#本地运行)或[浏览截图](../screenshots)。
 
 直接打开 `index.html` 或 `projects.html` 即可评审。也可以在仓库根目录运行以下命令。
 

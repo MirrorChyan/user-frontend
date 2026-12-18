@@ -61,6 +61,7 @@ async function fireConfetti() {
 
 export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
   const t = useTranslations("ShowKey");
+  const layout = useTranslations("Layout");
   const locale = useLocale();
   const format = useFormatter();
   const [showConfetti, setShowConfetti] = useState(false);
@@ -135,7 +136,7 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
         </button>
         <button onClick={handleViewProjects} className={styles.primary}>
           <Layers />
-          {t("viewProjects")}
+          {layout("projects")}
         </button>
       </div>
     </div>

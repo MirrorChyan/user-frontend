@@ -4,11 +4,11 @@
 
 Mirror 酱为开源应用提供下载加速和增量更新。这里是 [mirrorchyan.com](https://mirrorchyan.com) 的前端源码。
 
-在[应用一览](https://mirrorchyan.com/zh/projects)里搜搜你常用的应用，比如 MAA 或三月七小助手。卡片上列出了支持的系统，点右上角的 ↗ 就能回到项目主页。
+在[应用一览](https://mirrorchyan.com/zh/projects)里搜搜你常用的应用，比如 MAA 或三月七小助手。卡片上列出了支持的系统，点右上角的 ↗ 就能回到应用主页。
 
-你可以继续从项目官方渠道免费下载，也可以在支持的应用里填入 Mirror 酱的订阅码（CDK）来加速更新。Mirror 酱只对下载加速收费，收益与项目开发者分享。
+你可以继续从应用官方渠道免费下载，也可以在支持的应用里填入 Mirror 酱的订阅码（CDK）来加速更新。Mirror 酱只对下载加速收费，收益与应用开发者分享。
 
-## 给自己的项目接入 Mirror 酱
+## 给自己的应用接入 Mirror 酱
 
 把下面的地址复制到浏览器，就能查看 MAA 在 Windows x64 上的最新稳定版和更新日志，无需 CDK。
 

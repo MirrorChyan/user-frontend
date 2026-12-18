@@ -5,7 +5,7 @@
     "checkout": "Checkout - MirrorChyan",
     "transfer": "Transfer - MirrorChyan",
     "download": "Download - MirrorChyan",
-    "projects": "Projects - MirrorChyan",
+    "projects": "Apps - MirrorChyan",
     "dashboard": "Dashboard - MirrorChyan"
   },
   "GetStart": {
@@ -141,8 +141,7 @@
     "copySuccess": "Copied",
     "copyFailed": "Copy failed, please copy manually",
     "lostCDK": "If you lose your CDK, you can go to MirrorChyan's website to check it again.",
-    "joinQQGroup": "Feedback QQ Group",
-    "viewProjects": "Project List"
+    "joinQQGroup": "Feedback QQ Group"
   },
   "Order": {
     "ProcessingOrder": "We are getting your order",
@@ -239,29 +238,29 @@
     "copy": "Copy"
   },
   "Projects": {
-    "title": "Project List",
+    "title": "Apps",
     "joinUs": "Join us",
     "openProjectHomepage": "Visit website",
     "onlyInternalUpdate": "{name} currently only be updated through the application itself",
     "dependencies": "Dependencies",
     "shortcuts": "Shortcuts",
-    "categories": "Project categories",
+    "categories": "App categories",
     "filterSystem": "Filter by system",
     "allSystems": "All systems",
     "genericResource": "Universal",
     "internalUpdate": "In-app update",
-    "defaultOrder": "Default project order",
-    "resultsCount": "{count} matching projects",
-    "loadFailed": "Projects are unavailable. Refresh the page to try again.",
-    "empty": "No projects available",
-    "noResults": "No matching projects",
+    "defaultOrder": "Default app order",
+    "resultsCount": "{count, plural, one {# matching app} other {# matching apps}}",
+    "loadFailed": "Apps are unavailable. Refresh the page to try again.",
+    "empty": "No apps available",
+    "noResults": "No matching apps",
     "noResultsHint": "Try another keyword, category, or system.",
     "clearFilters": "Clear filters",
-    "pagination": "Project pagination",
+    "pagination": "App pagination",
     "pageNumber": "Page {page}",
     "previousPage": "Previous page",
     "nextPage": "Next page",
-    "showing": "Showing {start}–{end} of {total} projects"
+    "showing": "Showing {start}–{end} of {total} apps"
   },
   "Common": {
     "ok": "OK",
@@ -352,7 +351,7 @@
   },
   "Layout": {
     "home": "Home",
-    "projects": "Projects",
+    "projects": "Apps",
     "navigation": "Main navigation",
     "subscribe": "Plans",
     "lookup": "Find CDK",
@@ -360,10 +359,10 @@
     "source": "Source code"
   },
   "LayoutB": {
-    "allProjects": "All projects",
-    "applicationProjects": "Applications",
-    "search": "Search project names or descriptions",
-    "contactUs": "Integrate MirrorChyan into your project"
+    "allProjects": "All",
+    "applicationProjects": "Apps",
+    "search": "Search app names or descriptions",
+    "contactUs": "Integrate MirrorChyan into your app"
   },
   "LayoutC": {
     "browse": "Browse all apps",
@@ -377,6 +376,6 @@
     "allProjects": "All",
     "applicationProjects": "Apps",
     "search": "Search",
-    "contactUs": "Integrate MirrorChyan into your project"
+    "contactUs": "Integrate MirrorChyan into your app"
   }
 }

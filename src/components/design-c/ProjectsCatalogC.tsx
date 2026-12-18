@@ -11,11 +11,11 @@ import { PROJECT_SYSTEMS, useProjectCatalog } from "@/hooks/useProjectCatalog";
 import ProjectCardC from "./ProjectCardC";
 import ProjectSelectC from "./ProjectSelectC";
 import styles from "./catalog.module.css";
-import controls from "./projectControls.module.css";
+import controls from "./controls.module.css";
 
 const downloadClassNames = {
   intro: styles.downloadIntro,
-  cdk: controls.cdk,
+  cdk: controls.input,
   disclaimer: styles.disclaimer,
 };
 

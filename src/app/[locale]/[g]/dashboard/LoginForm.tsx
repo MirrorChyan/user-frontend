@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/16/solid";
 import { ChartBarIcon } from "@heroicons/react/24/outline";
+import controls from "@/components/design-c/controls.module.css";
 import styles from "@/components/layout/flow.module.css";
 import { useTranslations } from "next-intl";
-import { Button, Tooltip } from "@heroui/react";
+import { Button, Input, Tooltip } from "@heroui/react";
 import { Waypoints } from "lucide-react";
 import { addToast, closeAll } from "@heroui/toast";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
@@ -38,6 +40,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isUa, setIsUa] = useState<boolean>(false);
+  const [showToken, setShowToken] = useState(false);
 
   // Form submission
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -87,37 +90,49 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
         <h1 className={styles.title}>{t("title")}</h1>
         <form className={styles.form} method="dialog" onSubmit={onSubmit} autoComplete="off">
           <YearMonthPicker />
-          <div>
-            <label className={styles.label} htmlFor="dashboard-rid">
-              {t("rid")}
-            </label>
-            <div className="flex gap-3">
-              <input
-                id="dashboard-rid"
-                className={`${styles.input} min-w-0`}
-                name="rid"
-                type="text"
-                autoCapitalize="none"
-                spellCheck={false}
-              />
-              <Tooltip content={t("tooltip")}>
-                <button
-                  type="button"
-                  aria-label={t("tooltip")}
-                  aria-pressed={isUa}
-                  onClick={() => setIsUa(value => !value)}
-                  className={`${styles.sourceToggle} pointer-coarse:min-w-max pointer-coarse:content-center pointer-coarse:gap-0.5 pointer-coarse:px-2`}
-                >
-                  <Waypoints size={22} className="pointer-coarse:size-5" aria-hidden="true" />
-                  <span className="hidden text-xs pointer-coarse:block">{t("checkInSource")}</span>
-                </button>
-              </Tooltip>
-            </div>
+          <div className="flex gap-3">
+            <Input
+              id="dashboard-rid"
+              name="rid"
+              label="RID"
+              placeholder={t("ridPlaceholder")}
+              autoCapitalize="none"
+              spellCheck="false"
+              classNames={{ base: "min-w-0", input: "text-base", inputWrapper: controls.input }}
+            />
+            <Tooltip content={t("tooltip")}>
+              <button
+                type="button"
+                aria-label={t("tooltip")}
+                aria-pressed={isUa}
+                onClick={() => setIsUa(value => !value)}
+                className={`${styles.sourceToggle} pointer-coarse:min-w-max pointer-coarse:content-center pointer-coarse:gap-0.5 pointer-coarse:px-2`}
+              >
+                <Waypoints size={22} className="pointer-coarse:size-5" aria-hidden="true" />
+                <span className="hidden text-xs pointer-coarse:block">{t("checkInSource")}</span>
+              </button>
+            </Tooltip>
           </div>
-          <label>
-            <span className={styles.label}>{t("token")}</span>
-            <input className={styles.input} name="token" type="password" autoComplete="off" />
-          </label>
+          <Input
+            name="token"
+            label={t("token")}
+            placeholder={t("tokenPlaceholder")}
+            type={showToken ? "text" : "password"}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck="false"
+            classNames={{ input: "text-base", inputWrapper: controls.input }}
+            endContent={
+              <button
+                type="button"
+                aria-label={showToken ? t("hideToken") : t("showToken")}
+                onClick={() => setShowToken(value => !value)}
+                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full"
+              >
+                {showToken ? <EyeSlashIcon /> : <EyeIcon />}
+              </button>
+            }
+          />
           <Button type="submit" isLoading={isLoading} className={styles.primary}>
             {t("confirm")}
           </Button>

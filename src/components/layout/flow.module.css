@@ -101,7 +101,7 @@
 .sourceToggle {
   display: grid;
   place-items: center;
-  flex: 0 0 48px;
+  flex: 0 0 56px;
   color: var(--mc-muted);
   cursor: pointer;
 }

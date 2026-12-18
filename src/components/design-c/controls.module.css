@@ -9,7 +9,7 @@
 
 .trigger,
 .fixed,
-.cdk {
+.input {
   z-index: auto;
   height: auto;
   min-height: 56px;
@@ -52,19 +52,19 @@
 }
 
 .trigger[data-hover],
-.cdk[data-hover] {
+.input[data-hover] {
   border-color: var(--mc-accent);
 }
 
 .trigger[data-open],
-.cdk:focus-within {
+.input:focus-within {
   background: var(--mc-bg);
   border-color: var(--mc-accent);
   box-shadow: 0 0 0 3px var(--mc-tint);
 }
 
 .label,
-.cdk label {
+.input label {
   position: absolute;
   top: 7px;
   left: 14px;
@@ -119,40 +119,44 @@
   background: color-mix(in srgb, var(--mc-muted) 12%, transparent);
 }
 
-.cdk {
-  padding-right: 0;
+.input {
+  padding-right: 13px;
   cursor: text;
 }
 
-.cdk label {
+.input:has(button) {
+  padding-right: 0;
+}
+
+.input label {
   top: 6px;
   left: 13px;
   scale: none;
   translate: none;
 }
 
-.cdk [data-slot="inner-wrapper"] {
+.input [data-slot="inner-wrapper"] {
   height: 2.625rem;
   padding: 0;
 }
 
-.cdk input {
+.input input {
   min-width: 0;
   color: var(--mc-ink);
   caret-color: var(--mc-accent);
 }
 
-.cdk input::placeholder {
+.input input::placeholder {
   color: var(--mc-muted);
 }
 
-.cdk button {
+.input button {
   align-self: center;
   margin: 0;
   color: var(--mc-accent);
 }
 
-.cdk button svg {
+.input button svg {
   width: 28px;
   height: 28px;
   padding: 4px;
@@ -160,7 +164,7 @@
   background: var(--mc-tint);
 }
 
-.cdk button:hover svg {
+.input button:hover svg {
   color: white;
   background: var(--mc-button);
 }

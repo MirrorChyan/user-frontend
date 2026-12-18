@@ -188,6 +188,7 @@
   background: #fff;
   width: 13%;
   object-fit: cover;
+  filter: saturate(0.85) contrast(0.95) brightness(1.02);
   box-shadow:
     0 10px 22px #172e541a,
     0 2px 4px #172e540d;

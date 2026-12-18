@@ -150,8 +150,8 @@ function SalesPieChart({
           <PieChart title={title}>
             <Pie
               data={data}
-              outerRadius={73}
-              innerRadius={53}
+              outerRadius="98%"
+              innerRadius="72%"
               stroke="var(--mc-bg)"
               dataKey="count"
               // recharts 3 的饼图动画每帧都会重建全部扇区，改用 CSS 入场动画
@@ -176,13 +176,11 @@ function SalesPieChart({
                   className={styles.dot}
                   style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}
                 />
-                <span className="min-w-0">
-                  <span className={styles.name}>{entry.name || "—"}</span>
-                  <small>
-                    {entry.count} {t("unit.count")} · {entry.amount.toFixed(2)} {t("unit.amount")}
-                  </small>
-                </span>
+                <span className={styles.name}>{entry.name || "—"}</span>
                 <strong>{entry.percentage}%</strong>
+                <small>
+                  {entry.count} {t("unit.count")} · {entry.amount.toFixed(2)} {t("unit.amount")}
+                </small>
               </button>
             </li>
           ))}
@@ -562,21 +560,9 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
           </Popover>
         </div>
 
-        <div className={styles.trend}>
-          <SalesLineChart revenueData={filteredData} date={date} />
-          <section className={styles.panel}>
-            <h2>{t("list.title")}</h2>
-            <SalesList
-              listData={filteredData}
-              date={date}
-              activeDate={filterDate}
-              onDateClick={handleDateFilterToggle}
-            />
-          </section>
-        </div>
-        {filteredData.length ? (
-          <div className={styles.breakdowns}>
-            {(
+        <div className={styles.overview}>
+          {filteredData.length ? (
+            (
               [
                 ["application", applicationData],
                 ["plan", planData],
@@ -593,11 +579,21 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
                 activeValue={filters[field]}
                 onToggle={handleFilterToggle}
               />
-            ))}
-          </div>
-        ) : (
-          <p className={styles.empty}>{t("noSales")}</p>
-        )}
+            ))
+          ) : (
+            <p className={styles.empty}>{t("noSales")}</p>
+          )}
+          <section className={cn(styles.panel, styles.daily)}>
+            <h2>{t("list.title")}</h2>
+            <SalesList
+              listData={filteredData}
+              date={date}
+              activeDate={filterDate}
+              onDateClick={handleDateFilterToggle}
+            />
+          </section>
+        </div>
+        <SalesLineChart revenueData={filteredData} date={date} />
       </div>
     </div>
   );

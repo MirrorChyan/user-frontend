@@ -7,15 +7,13 @@ export default function RevenueSkeleton() {
     <div className={styles.dashboard} aria-busy="true">
       <Skeleton className="mb-6 h-16 w-1/2 rounded-2xl" />
       <Skeleton className="h-32 rounded-[22px]" />
-      <div className={styles.trend}>
-        <Skeleton className="h-80 rounded-[22px]" />
-        <Skeleton className="h-80 rounded-[22px]" />
-      </div>
-      <div className={styles.breakdowns}>
+      <div className={styles.overview}>
         {[1, 2, 3, 4].map(i => (
           <Skeleton key={i} className="h-60 rounded-[22px]" />
         ))}
+        <Skeleton className={`${styles.daily} min-h-80 rounded-[22px]`} />
       </div>
+      <Skeleton className="h-80 rounded-[22px]" />
     </div>
   );
 }

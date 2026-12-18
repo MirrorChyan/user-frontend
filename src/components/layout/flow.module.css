@@ -81,6 +81,7 @@
 }
 
 .downloadSelect select,
+.sourceToggle,
 .input,
 .inputWrapper {
   width: 100%;
@@ -95,6 +96,24 @@
 .input {
   padding: 12px 14px;
   font-size: 1rem;
+}
+
+.sourceToggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  color: var(--mc-muted);
+  cursor: pointer;
+}
+
+.sourceToggle:hover {
+  border-color: var(--mc-accent);
+}
+
+.sourceToggle[aria-pressed="true"] {
+  background: var(--mc-button);
+  border-color: var(--mc-button);
+  color: white;
 }
 
 .inputWrapper input::placeholder {

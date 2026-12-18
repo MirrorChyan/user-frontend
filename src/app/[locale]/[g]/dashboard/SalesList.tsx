@@ -120,6 +120,7 @@ export default function SalesList({ listData, date, activeDate, onDateClick }: P
     <Table
       shadow="none"
       classNames={{
+        base: styles.salesTable,
         wrapper: styles.salesList,
         th: styles.column,
         td: styles.cell,

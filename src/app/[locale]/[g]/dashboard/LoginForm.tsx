@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import { ChartBarIcon } from "@heroicons/react/24/outline";
 import styles from "@/components/layout/flow.module.css";
 import { useTranslations } from "next-intl";
-import { Button, Switch } from "@heroui/react";
+import { Button, Tooltip } from "@heroui/react";
+import { Waypoints } from "lucide-react";
 import { addToast, closeAll } from "@heroui/toast";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import YearMonthPicker from "@/components/YearMonthPicker";
@@ -86,31 +87,36 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
         <h1 className={styles.title}>{t("title")}</h1>
         <form className={styles.form} method="dialog" onSubmit={onSubmit} autoComplete="off">
           <YearMonthPicker />
-          <label>
-            <span className={styles.label}>{t("rid")}</span>
-            <input
-              className={styles.input}
-              name="rid"
-              type="text"
-              autoCapitalize="none"
-              spellCheck={false}
-            />
-          </label>
+          <div>
+            <label className={styles.label} htmlFor="dashboard-rid">
+              {t("rid")}
+            </label>
+            <div className="flex gap-3">
+              <input
+                id="dashboard-rid"
+                className={`${styles.input} min-w-0`}
+                name="rid"
+                type="text"
+                autoCapitalize="none"
+                spellCheck={false}
+              />
+              <Tooltip content={t("tooltip")}>
+                <button
+                  type="button"
+                  aria-label={t("tooltip")}
+                  aria-pressed={isUa}
+                  onClick={() => setIsUa(value => !value)}
+                  className={styles.sourceToggle}
+                >
+                  <Waypoints size={22} aria-hidden="true" />
+                </button>
+              </Tooltip>
+            </div>
+          </div>
           <label>
             <span className={styles.label}>{t("token")}</span>
             <input className={styles.input} name="token" type="password" autoComplete="off" />
           </label>
-          <Switch
-            isSelected={isUa}
-            onValueChange={setIsUa}
-            classNames={{
-              base: "min-h-11 max-w-none flex-row-reverse justify-between",
-              wrapper: "me-0 group-data-[selected=true]:bg-[var(--mc-button)]",
-              label: "text-[var(--mc-ink)] text-sm",
-            }}
-          >
-            {t("tooltip")}
-          </Switch>
           <Button type="submit" isLoading={isLoading} className={styles.primary}>
             {t("confirm")}
           </Button>

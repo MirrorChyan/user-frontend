@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations, useFormatter } from "next-intl";
-import { useIsLayoutC } from "@/components/GroupProvider";
 import AppDialog from "@/components/AppDialog";
 import { useEffect, useMemo, useState } from "react";
 import styles from "@/components/layout/flow.module.css";
@@ -44,8 +43,6 @@ async function queryOrder(orderId: string): Promise<OrderQueryResult> {
 
 export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps) {
   const t = useTranslations("ShowKey");
-  const isC = useIsLayoutC();
-  const c = useTranslations("LayoutC");
   const format = useFormatter();
   // 按 orderId 记录查询结果，orderId 变化后旧结果自动失效，加载状态由此推导
   const [result, setResult] = useState<OrderQueryResult & { orderId: string }>();
@@ -104,7 +101,7 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
             <CheckCircle className="mx-auto mb-4 size-12 text-emerald-700 dark:text-emerald-400" />
           )}
           <h2 className="mb-5 text-xl font-semibold">
-            {isExpired ? t("orderExpired") : isC ? c("thanks") : t("thanksForBuying")}
+            {isExpired ? t("orderExpired") : t("thanksForBuying")}
           </h2>
           <CdkDisplay
             cdk={orderInfo.cdk}
@@ -116,11 +113,7 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
           />
           {orderInfo.expired_at && formattedTime && (
             <p className="text-sm text-(--mc-muted)">
-              <span>
-                {isC
-                  ? c("expiry", { time: formattedTime })
-                  : t("expireAt", { time: formattedTime })}
-              </span>
+              <span>{t("expireAt", { time: formattedTime })}</span>
               {!isExpired && relativeTime && <span>{t("timeLeft", { relativeTime })}</span>}
             </p>
           )}

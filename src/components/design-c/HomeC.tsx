@@ -47,7 +47,7 @@ export default async function HomeC({
         )}
         <div className={styles.hero}>
           <h1>{t("title")}</h1>
-          <p>{c.rich("description", { br: () => (locale === "zh" ? <br /> : " ") })}</p>
+          <p>{t.rich("description", { br: () => (locale === "zh" ? <br /> : " ") })}</p>
           <Link href="/projects" className={styles.browse}>
             {browseLabel}
             <ChevronRightIcon />

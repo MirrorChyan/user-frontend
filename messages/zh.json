@@ -231,8 +231,7 @@
     "copyDownloadLink": "复制下载链接",
     "linkCopied": "已复制，请粘贴到浏览器中打开",
     "copyShareLinkManually": "自动复制失败，请手动复制链接",
-    "copy": "复制",
-    "disclaimerC": "Mirror 酱提供自动更新和高速下载，{rid} 本身可免费获取。"
+    "copy": "复制"
   },
   "Projects": {
     "joinUs": "加入我们",
@@ -372,14 +371,6 @@
     "allProjects": "全部",
     "applicationProjects": "应用",
     "search": "搜索名称或简介",
-    "contactUs": "将 Mirror 酱集成到你的项目",
-    "description": "常用应用自动更新，新版本高速下载。<br></br>你的订阅也在支持应用开发者。",
-    "terms": "用户服务协议",
-    "privacy": "隐私政策",
-    "purchase": "自动更新 · 高速下载",
-    "notice": "确认支付即表示你同意<terms>《用户服务协议》</terms>并已阅读<privacy>《隐私政策》</privacy>。",
-    "thanks": "感谢订阅",
-    "expiry": "有效期至 {time}",
-    "usage": "下载与使用规则"
+    "contactUs": "将 Mirror 酱集成到你的项目"
   }
 }

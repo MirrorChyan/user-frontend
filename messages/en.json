@@ -236,8 +236,7 @@
     "copyDownloadLink": "Copy download link",
     "linkCopied": "Copied. Paste it into your browser",
     "copyShareLinkManually": "Couldn't copy automatically. Please copy the link manually",
-    "copy": "Copy",
-    "disclaimerC": "MirrorChyan provides automatic updates and faster downloads. {rid} itself is free. "
+    "copy": "Copy"
   },
   "Projects": {
     "title": "Project List",
@@ -378,14 +377,6 @@
     "allProjects": "All",
     "applicationProjects": "Apps",
     "search": "Search",
-    "contactUs": "Integrate MirrorChyan into your project",
-    "description": "Get automatic updates and faster downloads for your favorite apps while supporting their developers.",
-    "terms": "Terms of Service (Chinese)",
-    "privacy": "Privacy Policy (Chinese)",
-    "purchase": "Auto-updates · Fast downloads",
-    "notice": "By confirming payment, you agree to the <terms>Terms of Service</terms> and acknowledge reading the <privacy>Privacy Policy</privacy> (both in Chinese).",
-    "thanks": "Thanks for subscribing",
-    "expiry": "Valid until {time}",
-    "usage": "Usage rules (Chinese)"
+    "contactUs": "Integrate MirrorChyan into your project"
   }
 }

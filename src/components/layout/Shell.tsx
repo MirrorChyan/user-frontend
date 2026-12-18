@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 
 import { Link } from "@/i18n/routing";
+import LegalLinks from "./LegalLinks";
 import IcpInfo from "@/components/home/IcpInfo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import styles from "./shell.module.css";
@@ -84,11 +85,14 @@ export async function Footer({ showIcp = false }: { showIcp?: boolean }) {
         <a href="https://github.com/MirrorChyan/user-frontend" target="_blank" rel="noreferrer">
           {layout("source")} <ArrowUpRightIcon />
         </a>
-        <a href="/disclaimer.html" target="_blank" rel="noreferrer">
-          {t("disclaimer")}
-        </a>
+        <LegalLinks />
       </div>
-      {showIcp && <IcpInfo className={styles.footerIcp} />}
+      {showIcp && (
+        <div className="flex flex-wrap items-center justify-center gap-x-4 text-center">
+          <span lang="zh-CN">铜陵市铜官区米诺斯互联网科技工作室（个体工商户）</span>
+          <IcpInfo className={styles.footerIcp} />
+        </div>
+      )}
     </footer>
   );
 }

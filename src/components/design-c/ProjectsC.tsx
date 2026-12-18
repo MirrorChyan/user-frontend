@@ -23,7 +23,7 @@ export default async function ProjectsC({ projects }: { projects: ProjectCardPro
       <main className={styles.main}>
         <div className={styles.intro}>
           <h1>{t("title")}</h1>
-          <p>{t.rich("description", { br: () => (locale === "zh" ? <br /> : " ") })}</p>
+          <p>{c.rich("description", { br: () => (locale === "zh" ? <br /> : " ") })}</p>
           <Link href="/get-start#plans-title">
             {c("viewPlans")}
             <ChevronRightIcon />

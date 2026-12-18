@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react";
 
-import type { Slot } from "@/config/group";
+import { Slot } from "@/config/group";
 import { defaultSegment, groupOf, type SlotValue } from "@/lib/group";
 
 const GroupContext = createContext(defaultSegment());
@@ -19,4 +19,8 @@ export default function GroupProvider({
 
 export function useGroup<S extends Slot>(slot: S): SlotValue<S> {
   return groupOf(useContext(GroupContext), slot);
+}
+
+export function useIsLayoutC() {
+  return useGroup(Slot.PageGroup) === "c";
 }

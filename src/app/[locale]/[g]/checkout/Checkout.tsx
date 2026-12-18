@@ -16,6 +16,8 @@ import RenewalCdkInput, { RenewalCdkInputRef } from "@/components/checkout/Renew
 import OrderSummaryCard from "@/components/checkout/OrderSummaryCard";
 import PaymentMethodSelector from "@/components/checkout/PaymentMethodSelector";
 import PaymentButton from "@/components/checkout/PaymentButton";
+import { useIsLayoutC } from "@/components/GroupProvider";
+import PurchaseNotice from "@/components/design-c/PurchaseNotice";
 import SecurityFooter from "@/components/checkout/SecurityFooter";
 import PaymentModalsContainer from "@/components/checkout/PaymentModalsContainer";
 import PendingOrderRecovery from "@/components/checkout/PendingOrderRecovery";
@@ -51,6 +53,7 @@ export interface PlanInfoDetail {
 type ShowedType = "none" | PaymentMethod;
 
 export default function Checkout(params: CheckoutProps) {
+  const isC = useIsLayoutC();
   const t = useTranslations("Checkout");
   const router = useRouter();
 
@@ -230,8 +233,9 @@ export default function Checkout(params: CheckoutProps) {
               value={paymentMethod}
               onChange={setPaymentMethod}
             />
+            {isC && <PurchaseNotice />}
             <PaymentButton onClick={handlePayment} loading={validatingPayment || paymentLoading} />
-            <SecurityFooter />
+            {!isC && <SecurityFooter />}
           </section>
         </div>
       )}

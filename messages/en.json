@@ -236,7 +236,8 @@
     "copyDownloadLink": "Copy download link",
     "linkCopied": "Copied. Paste it into your browser",
     "copyShareLinkManually": "Couldn't copy automatically. Please copy the link manually",
-    "copy": "Copy"
+    "copy": "Copy",
+    "disclaimerC": "MirrorChyan charges only for automatic updates and faster downloads.<br></br>You can still get and use {rid} for free through its official channels."
   },
   "Projects": {
     "title": "Project List",
@@ -377,6 +378,14 @@
     "allProjects": "All",
     "applicationProjects": "Apps",
     "search": "Search",
-    "contactUs": "Integrate MirrorChyan into your project"
+    "contactUs": "Integrate MirrorChyan into your project",
+    "description": "Subscribe for automatic updates and faster downloads while supporting developers. Apps remain free from their official sources.",
+    "terms": "Terms of Service (Chinese)",
+    "privacy": "Privacy Policy (Chinese)",
+    "purchase": "You’re paying for automatic updates and faster downloads. Apps are free from their official sources.",
+    "limits": "Each CDK has a daily download limit. Supported apps may change. <refund>Refund terms (Chinese)</refund>",
+    "notice": "By confirming payment, you agree to the <terms>Terms of Service</terms> and acknowledge reading the <privacy>Privacy Policy</privacy> (both in Chinese).",
+    "thanks": "Thanks for subscribing",
+    "expiry": "Valid until {time}"
   }
 }

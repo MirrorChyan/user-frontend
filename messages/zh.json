@@ -231,7 +231,8 @@
     "copyDownloadLink": "复制下载链接",
     "linkCopied": "已复制，请粘贴到浏览器中打开",
     "copyShareLinkManually": "自动复制失败，请手动复制链接",
-    "copy": "复制"
+    "copy": "复制",
+    "disclaimerC": "Mirror 酱仅对自动更新和高速下载服务收费。<br></br>您仍可从 {rid} 的官方渠道免费获取和使用应用。"
   },
   "Projects": {
     "joinUs": "加入我们",
@@ -371,6 +372,14 @@
     "allProjects": "全部",
     "applicationProjects": "应用",
     "search": "搜索名称或简介",
-    "contactUs": "将 Mirror 酱集成到你的项目"
+    "contactUs": "将 Mirror 酱集成到你的项目",
+    "description": "订阅自动更新和高速下载，支持应用开发者。<br></br>应用本身可从开发者的官方渠道免费获取。",
+    "terms": "用户服务协议",
+    "privacy": "隐私政策",
+    "purchase": "您订阅的是自动更新和高速下载服务。应用可从官方渠道免费获取。",
+    "limits": "每个 CDK 有每日下载上限，支持的应用可能变化。<refund>查看退款规则</refund>",
+    "notice": "点击“确认支付”即表示您同意<terms>《用户服务协议》</terms>并已阅读<privacy>《隐私政策》</privacy>。",
+    "thanks": "感谢订阅",
+    "expiry": "有效期至 {time}"
   }
 }

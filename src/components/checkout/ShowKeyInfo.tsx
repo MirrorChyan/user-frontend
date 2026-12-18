@@ -1,3 +1,4 @@
+import { useIsLayoutC } from "@/components/GroupProvider";
 import styles from "@/components/layout/flow.module.css";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { CheckCircle, Gift, Layers, MessageCircle, TrendingUp } from "lucide-react";
@@ -63,13 +64,8 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
   const t = useTranslations("ShowKey");
   const locale = useLocale();
   const format = useFormatter();
-  const [showConfetti, setShowConfetti] = useState(false);
-  const [extraDays, setExtraDays] = useState(0);
-  const randomDays = 1;
-
-  // 到期时间和剩余天数只在首次渲染时计算
-  const [{ initialExpiredTime, relativeDays }] = useState(() => getInitialExpiry(info.expired_at));
-  const expiredTime = initialExpiredTime + extraDays * DAY_MS;
+  const isC = useIsLayoutC();
+  const c = useTranslations("LayoutC");
 
   const handleJoinQQGroup = async () => {
     window.open(await getGroupUrl(), "_blank");
@@ -78,6 +74,48 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
   const handleViewProjects = () => {
     window.open(`/${locale}/projects`, "_blank");
   };
+
+  return (
+    <div className="text-center">
+      <CheckCircle className="mx-auto mb-4 size-12 text-emerald-700 dark:text-emerald-400" />
+      <h2 className="mb-5 text-xl font-semibold">
+        {info.is_renewal ? t("renewalSuccess") : isC ? c("thanks") : t("thanksForBuying")}
+      </h2>
+      <CdkDisplay cdk={info.cdk} customOrderId={info.customOrderId} />
+      {isC ? (
+        info.expired_at && (
+          <p className="text-sm text-(--mc-muted)" role="status">
+            {c("expiry", { time: formatExpiry(format, info.expired_at) })}
+          </p>
+        )
+      ) : (
+        <BonusDays expiredAt={info.expired_at} />
+      )}
+      <p className="mt-6 text-sm text-(--mc-muted)">{t("lostCDK")}</p>
+      <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+        <button onClick={handleJoinQQGroup} className={styles.secondary}>
+          <MessageCircle />
+          {t("joinQQGroup")}
+        </button>
+        <button onClick={handleViewProjects} className={styles.primary}>
+          <Layers />
+          {t("viewProjects")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BonusDays({ expiredAt }: { expiredAt?: string }) {
+  const t = useTranslations("ShowKey");
+  const format = useFormatter();
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [extraDays, setExtraDays] = useState(0);
+  const randomDays = 1;
+
+  // 到期时间和剩余天数只在首次渲染时计算
+  const [{ initialExpiredTime, relativeDays }] = useState(() => getInitialExpiry(expiredAt));
+  const expiredTime = initialExpiredTime + extraDays * DAY_MS;
 
   const handleGetExtraDays = () => {
     setExtraDays(randomDays);
@@ -92,13 +130,8 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
   };
 
   return (
-    <div className="text-center">
-      <CheckCircle className="mx-auto mb-4 size-12 text-emerald-700 dark:text-emerald-400" />
-      <h2 className="mb-5 text-xl font-semibold">
-        {info.is_renewal ? t("renewalSuccess") : t("thanksForBuying")}
-      </h2>
-      <CdkDisplay cdk={info.cdk} customOrderId={info.customOrderId} />
-      {info.expired_at && (
+    <>
+      {expiredAt && (
         <div className="mb-4 text-sm text-(--mc-muted)" role="status">
           {showConfetti ? (
             <>
@@ -127,17 +160,6 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
         <Gift />
         {showConfetti ? t.rich("confettiGotText", { days: randomDays }) : t("getRandomDaysText")}
       </button>
-      <p className="mt-6 text-sm text-(--mc-muted)">{t("lostCDK")}</p>
-      <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-        <button onClick={handleJoinQQGroup} className={styles.secondary}>
-          <MessageCircle />
-          {t("joinQQGroup")}
-        </button>
-        <button onClick={handleViewProjects} className={styles.primary}>
-          <Layers />
-          {t("viewProjects")}
-        </button>
-      </div>
-    </div>
+    </>
   );
 }

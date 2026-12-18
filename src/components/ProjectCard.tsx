@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsLayoutC } from "@/components/GroupProvider";
 import styles from "@/components/layout/flow.module.css";
 
 import { useMemo, useRef, useState, type ComponentType } from "react";
@@ -275,6 +276,7 @@ export default function ProjectCard({
   const [shareUrl, setShareUrl] = useState("");
 
   const t = useTranslations("Download");
+  const isC = useIsLayoutC();
   const p = useTranslations("Projects");
   const common = useTranslations("Common");
 
@@ -682,12 +684,12 @@ export default function ProjectCard({
                     downloadClassNames?.disclaimer
                   )}
                 >
-                  {t.rich("disclaimer", {
+                  {t.rich(isC ? "disclaimerC" : "disclaimer", {
                     rid: name,
                     br: () => <br />,
                   })}
                   <a
-                    href="/disclaimer.html"
+                    href={isC ? "/terms.html" : "/disclaimer.html"}
                     className="text-(--mc-accent) underline underline-offset-2"
                     target="_blank"
                     rel="noreferrer"

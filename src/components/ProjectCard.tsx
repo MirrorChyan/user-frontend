@@ -485,6 +485,7 @@ export default function ProjectCard({
     }
 
     setDownloadStarted(false);
+    setIsPasswordVisible(false);
     setIsLoadingAnimation(false);
     setShareUrl("");
   };
@@ -706,7 +707,7 @@ export default function ProjectCard({
                     setDownloadStarted(false);
                   }}
                 >
-                  {common("close")}
+                  {t("backToOptions")}
                 </Button>
               ) : (
                 <>

@@ -215,18 +215,21 @@
   height: 18px;
 }
 
-@media (max-width: 1020px) {
-  .filter {
-    grid-area: 1 / 2;
-  }
-}
-
 @media (max-width: 500px) {
   .filter {
     width: 8.75rem;
   }
+  .filter:where(:lang(zh)) {
+    width: 7.5rem;
+  }
   .filter .trigger {
     padding-inline: 10px 36px;
+  }
+}
+
+@container projects (width < 17rem) {
+  .filter {
+    width: 100%;
   }
 }
 

@@ -32,7 +32,8 @@ export default function PlanCardC({ plan, C2URate }: { plan: Plan; C2URate: numb
       </p>
       <Link
         href={`/checkout/${plan.plan_id}`}
-        aria-describedby={plan.plan_id}
+        id={`subscribe-${plan.plan_id}`}
+        aria-labelledby={`subscribe-${plan.plan_id} ${plan.plan_id}`}
         onClick={() => track("plan_click", { plan_id: plan.plan_id })}
         className={styles.planAction}
       >

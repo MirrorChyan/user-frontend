@@ -1,4 +1,5 @@
 .main {
+  container: projects / inline-size;
   width: 100%;
   max-width: 1184px;
   margin-inline: auto;
@@ -7,23 +8,11 @@
 }
 
 .intro {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
   margin-bottom: 28px;
-}
-
-.intro h1 {
   font-weight: 700;
   font-size: clamp(2.125rem, 4vw, 3rem);
   line-height: 1.15;
   letter-spacing: -0.035em;
-}
-
-.intro span {
-  color: var(--mc-muted);
-  font-size: 1.375rem;
-  font-weight: 500;
 }
 
 .catalog {
@@ -147,7 +136,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
   gap: 24px;
 }
 
@@ -279,12 +268,17 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   font-size: 0.8125rem;
   color: var(--mc-muted);
-  text-wrap: pretty;
+  text-wrap: balance;
+}
+
+.actions > span {
+  flex: 1 1 8em;
 }
 
 .download,
@@ -301,7 +295,8 @@
 
 .download {
   flex: none;
-  max-width: 55%;
+  max-width: 100%;
+  margin-left: auto;
   min-height: 36px;
   padding: 6px 16px;
   border-radius: 999px;
@@ -425,20 +420,19 @@
   text-decoration: underline;
 }
 
-@media (max-width: 1020px) {
+@container projects (width < 59rem) {
   .toolbar {
     grid-template-columns: minmax(0, 1fr) auto;
   }
   .searchForm {
     width: 100%;
-    grid-area: 1 / 1;
   }
   .categories {
     grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 800px) {
+@container projects (width < 46rem) {
   .pagination {
     flex-direction: column;
     gap: 8px;
@@ -479,7 +473,7 @@
     font-size: 0.875rem;
   }
   .categories button span {
-    display: none;
+    margin-left: 4px;
   }
   .integration {
     padding: 20px;
@@ -509,7 +503,7 @@
   .toolbar {
     gap: 10px;
   }
-  .categories {
+  .categories:where(:lang(en)) {
     grid-template-columns: auto auto auto;
   }
   .search {
@@ -518,6 +512,13 @@
   }
   .pageStep {
     padding: 6px;
+  }
+}
+
+@container projects (width < 17rem) {
+  .toolbar,
+  .categories {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

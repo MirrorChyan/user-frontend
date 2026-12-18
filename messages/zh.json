@@ -222,6 +222,7 @@
     "troubleshoot1": "加入QQ群获取帮助",
     "downloadReady": "{name} {version} 已准备好",
     "downloadReadyForShare": "请在系统浏览器中下载",
+    "backToOptions": "返回下载选项",
     "clickToDownload": "点击下载",
     "manualDownloadHint": "如果下载没有自动开始，",
     "manualDownloadLink": "点击这里重新下载",
@@ -234,7 +235,7 @@
   },
   "Projects": {
     "joinUs": "加入我们",
-    "openProjectHomepage": "访问项目官网查看详细文档和使用说明",
+    "openProjectHomepage": "访问项目官网",
     "onlyInternalUpdate": "{name} 目前只能通过应用本身更新",
     "dependencies": "依赖组件",
     "shortcuts": "快捷入口",
@@ -357,14 +358,15 @@
   "LayoutC": {
     "headline": "使用 Mirror 酱<br></br>更新你的 App",
     "intro": "Mirror 酱是开源的第三方应用分发平台。<br></br>订阅下载加速服务，收益与开发者共享。",
-    "browse": "查看 {appCount}+ 款应用",
+    "browse": "浏览全部应用",
+    "connected": "<count>{appCount}</count> 款应用已接入",
     "choosePlan": "选择订阅方案",
     "planAction": "订阅",
     "popular": "推荐",
     "morePlans": "更多方案",
-    "allProjects": "全部项目",
-    "applicationProjects": "应用项目",
-    "search": "搜索项目",
+    "allProjects": "全部",
+    "applicationProjects": "应用",
+    "search": "搜索名称或简介",
     "contactUs": "将 Mirror 酱集成到你的项目"
   }
 }

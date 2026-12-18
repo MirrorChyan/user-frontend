@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, type MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 import { MagnifyingGlassIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 
@@ -22,6 +23,7 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
   const layout = useTranslations("Layout");
   const c = useTranslations("LayoutC");
   const p = useTranslations("Projects");
+  const searchInput = useRef<HTMLInputElement>(null);
   const {
     filters: { query, category, system },
     categories,
@@ -33,6 +35,12 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
     setPage,
     pagination,
   } = useProjectCatalog(projects, "LayoutC");
+
+  const clearFilters = (event: MouseEvent<HTMLButtonElement>) => {
+    reset();
+    // 仅键盘激活时恢复焦点，触屏清除筛选不弹出软键盘。
+    if (event.detail === 0) searchInput.current?.focus();
+  };
 
   const changePage = (next: number) => {
     setPage(next);
@@ -69,6 +77,7 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
           <label className={styles.search}>
             <MagnifyingGlassIcon />
             <input
+              ref={searchInput}
               type="search"
               autoComplete="off"
               aria-label={c("search")}
@@ -91,7 +100,7 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
           {hasFilter ? p("resultsCount", { count: total }) : p("defaultOrder")}
         </span>
         {hasFilter && total > 0 && (
-          <button type="button" onClick={reset}>
+          <button type="button" onClick={clearFilters}>
             {p("clearFilters")}
           </button>
         )}
@@ -110,7 +119,7 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
           <MagnifyingGlassIcon />
           <h2>{p("noResults")}</h2>
           <p>{p("noResultsHint")}</p>
-          <button type="button" onClick={reset}>
+          <button type="button" onClick={clearFilters}>
             {p("clearFilters")}
             <ArrowRightIcon />
           </button>

@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { PlusIcon, ArrowUpRightIcon } from "@heroicons/react/24/outline";
 
 import type { ProjectCardProps } from "@/components/ProjectCard";
-import { displayAppCount } from "@/lib/utils/project";
 import { Footer, Header } from "@/components/layout/Shell";
 import shell from "@/components/layout/shell.module.css";
 import ShortcutsC from "./ShortcutsC";
@@ -15,16 +14,12 @@ export default async function ProjectsC({ projects }: { projects: ProjectCardPro
   const c = await getTranslations("LayoutC");
   const t = await getTranslations("GetStart");
   const p = await getTranslations("Projects");
-  const appCount = displayAppCount(projects?.length ?? 0);
 
   return (
     <div className={shell.page} data-page-design="c">
       <Header current="projects" />
       <main className={styles.main}>
-        <div className={styles.intro}>
-          <h1>{layout("projects")}</h1>
-          {appCount > 0 && <span>{appCount}+</span>}
-        </div>
+        <h1 className={styles.intro}>{layout("projects")}</h1>
         {projects?.length ? (
           <Suspense fallback={null}>
             <ProjectsCatalogC projects={projects} />

@@ -1,10 +1,11 @@
-import { ChevronRightIcon, CloudArrowDownIcon } from "@heroicons/react/24/solid";
+import { ChevronRightIcon } from "@heroicons/react/20/solid";
+import { CloudArrowDownIcon } from "@heroicons/react/24/solid";
 import { getTranslations } from "next-intl/server";
 import ReactMarkdown from "react-markdown";
 
 import type { Plan } from "@/app/requests/plan";
 import type { ProjectCardProps } from "@/components/ProjectCard";
-import { displayAppCount, listedProjects } from "@/lib/utils/project";
+import { displayAppCount, GAME_TOOLS_TYPE_ID } from "@/lib/utils/project";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { Link } from "@/i18n/routing";
 import { Footer, Header } from "@/components/layout/Shell";
@@ -26,11 +27,10 @@ export default async function HomeC({
   projects: ProjectCardProps[];
   announcement?: { summary: string; details: string };
 }) {
-  const layout = await getTranslations("Layout");
   const c = await getTranslations("LayoutC");
-  const listed = listedProjects(projects);
-  const appCount = displayAppCount(listed.length);
-  const featuredProjects = listed.filter(project => project.image).slice(0, 6);
+  const apps = projects.filter(project => project.type_id === GAME_TOOLS_TYPE_ID);
+  const appCount = displayAppCount(apps.length);
+  const featuredProjects = apps.filter(project => project.image).slice(0, 6);
   return (
     <div className={shell.page} data-page-design="c">
       <Header current="home" />
@@ -45,12 +45,26 @@ export default async function HomeC({
           <h1>{c.rich("headline", { br: () => <br /> })}</h1>
           <p>{c.rich("intro", { br: () => <br /> })}</p>
           <Link href="/projects" className={styles.browse}>
-            {appCount ? c("browse", { appCount }) : layout("projects")}
+            {c("browse")}
             <ChevronRightIcon />
-            <span className={styles.artwork} aria-hidden="true">
-              <span className={styles.cloud}>
-                <CloudArrowDownIcon />
-              </span>
+            <span className={styles.artwork}>
+              {appCount ? (
+                <span className={styles.appCount}>
+                  {c.rich("connected", {
+                    appCount,
+                    count: value => (
+                      <strong>
+                        {value}
+                        <span>+</span>
+                      </strong>
+                    ),
+                  })}
+                </span>
+              ) : (
+                <span className={styles.cloud}>
+                  <CloudArrowDownIcon />
+                </span>
+              )}
               {featuredProjects.map(project => (
                 <img
                   key={project.resource}

@@ -227,6 +227,7 @@
     "troubleshoot1": "Join QQ group for help",
     "downloadReady": "{name} {version} is ready",
     "downloadReadyForShare": "Please download in your system browser",
+    "backToOptions": "Back to download options",
     "clickToDownload": "Download now",
     "manualDownloadHint": "If the download didn't start automatically,",
     "manualDownloadLink": "click here to download",
@@ -240,7 +241,7 @@
   "Projects": {
     "title": "Project List",
     "joinUs": "Join us",
-    "openProjectHomepage": "Visit project website for detailed documentation and usage guide",
+    "openProjectHomepage": "Visit website",
     "onlyInternalUpdate": "{name} currently only be updated through the application itself",
     "dependencies": "Dependencies",
     "shortcuts": "Shortcuts",
@@ -363,14 +364,15 @@
   "LayoutC": {
     "headline": "Update your apps<br></br>with MirrorChyan.",
     "intro": "Get faster downloads and updates for open-source apps. We share subscription revenue with developers.",
-    "browse": "Browse {appCount}+ apps",
+    "browse": "Browse all apps",
+    "connected": "<count>{appCount}</count> apps supported",
     "choosePlan": "Choose your plan",
     "planAction": "Subscribe",
     "popular": "Popular",
     "morePlans": "More plans",
     "allProjects": "All",
     "applicationProjects": "Apps",
-    "search": "Search projects",
+    "search": "Search",
     "contactUs": "Integrate MirrorChyan into your project"
   }
 }

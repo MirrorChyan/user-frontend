@@ -1,51 +1,42 @@
-## Mirror酱
+<img align="right" src="public/brand/mirrorchyan-logo.webp" width="88" alt="">
 
-### **使用Mirror酱更新你的App**
+# Mirror 酱
 
-Mirror酱是一个第三方应用分发平台，让开源应用的更新更简单。  
-用户付费使用，收益与开发者共享。此外，Mirror酱本身也是开源的。
+Mirror 酱为开源应用提供下载加速和增量更新。这里是 [mirrorchyan.com](https://mirrorchyan.com) 的前端源码。
 
-## 官网
+在[应用一览](https://mirrorchyan.com/zh/projects)里搜搜你常用的应用，比如 MAA 或三月七小助手。卡片上列出了支持的系统，点右上角的 ↗ 就能回到项目主页。
 
-- 主站: [mirrorchyan.com](https://mirrorchyan.com)
-- 备站: [mirrorchyan.net](https://mirrorchyan.net)
+你可以继续从项目官方渠道免费下载，也可以在支持的应用里填入 Mirror 酱的订阅码（CDK）来加速更新。Mirror 酱只对下载加速收费，收益与项目开发者分享。
 
-## 交流反馈
+## 给自己的项目接入 Mirror 酱
 
-- B 站: [Mirror酱-Official](https://space.bilibili.com/3546848463685966)
-- QQ 频道：[MirrorChyan](https://pd.qq.com/g/MirrorChyan)
-- 用户售后 QQ 群：534984726
-- 项目接入 QQ：1751971337
+试试[查询 MAA 的最新稳定版](https://mirrorchyan.com/api/resources/MAA/latest?cdk=&os=windows&arch=x64&channel=stable)（Windows x64）。点开就能看到版本号和更新日志，不需要 CDK。你的客户端也可以这样检查更新，再让用户选择下载源。
 
-## 开发者文档
+如果你用 GitHub Releases 发版，把仓库地址发给我们（QQ 1751971337），告诉我们要分发哪些文件。我们会提交一个 PR，配置自动上传和更新日志同步。你设置好上传 Token、审阅并合并 PR 后，照常发版就好。
 
-[Mirror酱服务集成指南](https://github.com/MirrorChyan/docs)
+[接入指南](https://github.com/MirrorChyan/docs) · [客户端集成](https://github.com/MirrorChyan/docs/blob/main/Integration.md) · [增量更新](https://github.com/MirrorChyan/docs/blob/main/Incremental.md)
 
-## 前端开发
+## 参与前端开发
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+这个仓库使用 Next.js、React 和 TypeScript，按 [AGPL-3.0](LICENSE) 开源。欢迎提 [Issue](https://github.com/MirrorChyan/user-frontend/issues) 或 PR。
 
-### Getting Started
+- 想改一句文案？中英文翻译都在 [messages](messages)。
+- 想看看点「下载」之后发生了什么？从 [ProjectCard.tsx](src/components/ProjectCard.tsx) 开始，它负责选择平台、查询版本和获取下载地址。
 
-First, run the development server:
+### 本地运行
+
+准备好 Node.js 和 pnpm（[CI](.github/workflows/release.yaml) 使用 Node.js 26，pnpm 版本见 [package.json](package.json)）。
+
+将 [.env.example](.env.example) 复制为 `.env.local`，把示例域名换成可用的后端地址。`CLIENT_BACKEND` 用于转发浏览器的 `/api` 请求，`SERVER_BACKEND` 用于服务端请求。
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install --frozen-lockfile
 pnpm dev
-# or
-bun dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ### 首页与 Projects
 
-两个页面共用 `page_group`。启动开发服务器后，点击下表中的页面链接即可切换布局。同一会话内跳转和切换语言都会保留所选组。
+首页和应用一览共用 `page_group`。启动开发服务器后，点击下表中的链接即可切换布局。同一会话内跳转和切换语言都会保留所选组。
 
 | 分组      | 首页                                             | Projects                                            | 组件目录                            |
 | --------- | ------------------------------------------------ | --------------------------------------------------- | ----------------------------------- |
@@ -56,11 +47,8 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 从 A/B 切换到 B/C 时，在 `SPLIT_SOURCE` 停用旧实验，为 B/C 使用新的实验 key，以免混合两轮曝光数据。包含已下线分组的实验规则会被整条跳过，未命中有效配置时默认展示 B。
 
-### Learn More
+## 交流与反馈
 
-To learn more about Next.js, take a look at the following resources:
+遇到订单或 CDK 问题，可以在[查询 CDK](https://mirrorchyan.com/zh/get-key) 页面点击「查询遇到问题？」加入售后 QQ 群。请勿在公开 Issue 或截图中贴出 CDK、订单号或完整下载链接。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+[QQ 频道](https://pd.qq.com/g/MirrorChyan) · [B 站](https://space.bilibili.com/3546848463685966) · [官网备站](https://mirrorchyan.net)

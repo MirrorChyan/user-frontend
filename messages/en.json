@@ -362,10 +362,10 @@
     "contactUs": "Integrate MirrorChyan into your project"
   },
   "LayoutC": {
-    "headline": "Update your apps<br></br>with MirrorChyan.",
-    "intro": "Get faster downloads and updates for open-source apps. We share subscription revenue with developers.",
     "browse": "Browse all apps",
-    "connected": "<count>{appCount}</count> apps supported",
+    "browseWithCount": "Browse all {appCount}+ apps",
+    "connected": "apps supported",
+    "viewPlans": "View plans",
     "choosePlan": "Choose your plan",
     "planAction": "Subscribe",
     "popular": "Popular",

@@ -1,8 +1,10 @@
 import { Suspense } from "react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ChevronRightIcon } from "@heroicons/react/20/solid";
 import { PlusIcon, ArrowUpRightIcon } from "@heroicons/react/24/outline";
 
 import type { ProjectCardProps } from "@/components/ProjectCard";
+import { Link } from "@/i18n/routing";
 import { Footer, Header } from "@/components/layout/Shell";
 import shell from "@/components/layout/shell.module.css";
 import ShortcutsC from "./ShortcutsC";
@@ -10,7 +12,7 @@ import ProjectsCatalogC from "./ProjectsCatalogC";
 import styles from "./catalog.module.css";
 
 export default async function ProjectsC({ projects }: { projects: ProjectCardProps[] | null }) {
-  const layout = await getTranslations("Layout");
+  const locale = await getLocale();
   const c = await getTranslations("LayoutC");
   const t = await getTranslations("GetStart");
   const p = await getTranslations("Projects");
@@ -19,7 +21,14 @@ export default async function ProjectsC({ projects }: { projects: ProjectCardPro
     <div className={shell.page} data-page-design="c">
       <Header current="projects" />
       <main className={styles.main}>
-        <h1 className={styles.intro}>{layout("projects")}</h1>
+        <div className={styles.intro}>
+          <h1>{t("title")}</h1>
+          <p>{t.rich("description", { br: () => (locale === "zh" ? <br /> : " ") })}</p>
+          <Link href="/get-start#plans-title">
+            {c("viewPlans")}
+            <ChevronRightIcon />
+          </Link>
+        </div>
         {projects?.length ? (
           <Suspense fallback={null}>
             <ProjectsCatalogC projects={projects} />

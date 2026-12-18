@@ -3,16 +3,50 @@
   width: 100%;
   max-width: 1184px;
   margin-inline: auto;
-  padding: clamp(32px, 4vw, 56px) 32px 36px;
+  padding: clamp(32px, 4vw, 44px) 32px 36px;
   overflow-wrap: anywhere;
 }
 
 .intro {
-  margin-bottom: 28px;
+  margin-bottom: 20px;
+  text-autospace: normal;
+  text-wrap: balance;
+}
+
+.intro h1 {
   font-weight: 700;
-  font-size: clamp(2.125rem, 4vw, 3rem);
-  line-height: 1.15;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.5rem, 7.5cqw, 2.875rem);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+.intro h1:lang(en) {
+  font-size: clamp(1.75rem, 4.9cqw, 2.875rem);
+  letter-spacing: -0.04em;
+}
+
+.intro p {
+  margin-top: 12px;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  word-break: keep-all;
+  color: var(--mc-muted);
+}
+
+.intro a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12em;
+  min-height: 44px;
+  margin-top: 10px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--mc-accent);
+}
+
+.intro a svg {
+  width: 1em;
+  height: 1em;
 }
 
 .catalog {
@@ -414,6 +448,7 @@
   font-size: 0.9375rem;
 }
 
+.intro a:hover,
 .integration:hover .integrationAction,
 .results button:hover,
 .empty button:hover {
@@ -451,10 +486,14 @@
 
 @media (max-width: 47.99rem) {
   .main {
-    padding: 28px 16px 24px;
+    padding: 24px 16px;
   }
   .intro {
-    margin-bottom: 20px;
+    margin-bottom: 12px;
+  }
+  .intro p {
+    margin-top: 8px;
+    font-size: 0.9375rem;
   }
   .grid {
     gap: 16px;
@@ -523,6 +562,9 @@
 }
 
 @media (max-width: 360px) {
+  .intro h1:lang(en) {
+    font-size: 1.5rem;
+  }
   .search {
     padding-inline: 6px;
   }

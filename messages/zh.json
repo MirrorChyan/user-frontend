@@ -356,10 +356,10 @@
     "contactUs": "集成Mirror酱到您的项目"
   },
   "LayoutC": {
-    "headline": "使用 Mirror 酱<br></br>更新你的 App",
-    "intro": "Mirror 酱是开源的第三方应用分发平台。<br></br>订阅下载加速服务，收益与开发者共享。",
     "browse": "浏览全部应用",
-    "connected": "<count>{appCount}</count> 款应用已接入",
+    "browseWithCount": "浏览全部 {appCount}+ 款应用",
+    "connected": "款应用已接入",
+    "viewPlans": "查看订阅方案",
     "choosePlan": "选择订阅方案",
     "planAction": "订阅",
     "popular": "推荐",

@@ -1,6 +1,6 @@
 import { ChevronRightIcon } from "@heroicons/react/20/solid";
 import { CloudArrowDownIcon } from "@heroicons/react/24/solid";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import ReactMarkdown from "react-markdown";
 
 import type { Plan } from "@/app/requests/plan";
@@ -10,6 +10,7 @@ import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { Link } from "@/i18n/routing";
 import { Footer, Header } from "@/components/layout/Shell";
 import shell from "@/components/layout/shell.module.css";
+import AppOrbitLink from "./AppOrbitLink";
 import ShortcutsC from "./ShortcutsC";
 import PlansC from "./PlansC";
 import styles from "./design-c.module.css";
@@ -27,9 +28,12 @@ export default async function HomeC({
   projects: ProjectCardProps[];
   announcement?: { summary: string; details: string };
 }) {
+  const locale = await getLocale();
+  const t = await getTranslations("GetStart");
   const c = await getTranslations("LayoutC");
   const apps = projects.filter(project => project.type_id === GAME_TOOLS_TYPE_ID);
   const appCount = displayAppCount(apps.length);
+  const browseLabel = appCount ? c("browseWithCount", { appCount }) : c("browse");
   const featuredProjects = apps.filter(project => project.image).slice(0, 6);
   return (
     <div className={shell.page} data-page-design="c">
@@ -42,29 +46,30 @@ export default async function HomeC({
           </details>
         )}
         <div className={styles.hero}>
-          <h1>{c.rich("headline", { br: () => <br /> })}</h1>
-          <p>{c.rich("intro", { br: () => <br /> })}</p>
+          <h1>{t("title")}</h1>
+          <p>{t.rich("description", { br: () => (locale === "zh" ? <br /> : " ") })}</p>
           <Link href="/projects" className={styles.browse}>
-            {c("browse")}
+            {browseLabel}
             <ChevronRightIcon />
-            <span className={styles.artwork}>
-              {appCount ? (
-                <span className={styles.appCount}>
-                  {c.rich("connected", {
-                    appCount,
-                    count: value => (
-                      <strong>
-                        {value}
-                        <span>+</span>
-                      </strong>
-                    ),
-                  })}
+          </Link>
+          <AppOrbitLink label={browseLabel}>
+            {appCount ? (
+              <span className={styles.appCount}>
+                <strong>
+                  {appCount}
+                  <span>+</span>
+                </strong>
+                <span className={styles.appCaption}>{c("connected")}</span>
+                <span className={styles.appPrompt} aria-hidden="true">
+                  {c("browse")} <ChevronRightIcon />
                 </span>
-              ) : (
-                <span className={styles.cloud}>
-                  <CloudArrowDownIcon />
-                </span>
-              )}
+              </span>
+            ) : (
+              <span className={styles.cloud}>
+                <CloudArrowDownIcon />
+              </span>
+            )}
+            <span className={styles.orbit}>
               {featuredProjects.map(project => (
                 <img
                   key={project.resource}
@@ -75,7 +80,7 @@ export default async function HomeC({
                 />
               ))}
             </span>
-          </Link>
+          </AppOrbitLink>
         </div>
         <PlansC homePlans={homePlans} morePlans={morePlans} C2URate={C2URate} />
         <ShortcutsC />

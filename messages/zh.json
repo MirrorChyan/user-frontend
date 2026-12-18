@@ -150,9 +150,9 @@
   "Transmission": {
     "title": "转移 CDK 时长",
     "description": "转移有效时间到另一个 CDK 上",
-    "fromCdk": "CDK/兑换码",
+    "fromCdk": "转出 CDK 或兑换码",
     "transferTo": "转移到",
-    "toCdk": "CDK",
+    "toCdk": "转入 CDK",
     "transfer": "转移",
     "timeRemain": "剩余时长: {duration}",
     "expireAt": "在 {time} 内可用，共计{duration}",
@@ -277,6 +277,7 @@
     "rid": "RID（如有多个以逗号分隔）",
     "token": "Token",
     "tooltip": "通过签到源查询",
+    "checkInSource": "签到源",
     "confirm": "查看数据",
     "requiredFields": "请输入 RID 和 Token",
     "error": "～(>_<) 怎么不对呢！是不是手指抖了一下呀？",
@@ -322,6 +323,7 @@
     },
     "list": {
       "date": "日期",
+      "clearDate": "清除 {date} 日期筛选",
       "count": "销量",
       "amount": "销售额",
       "title": "日销售记录"
@@ -335,6 +337,8 @@
       "toggleRequest": "切换为UV",
       "pinHint": "点击固定后可滚动查看",
       "unpinHint": "按 Esc 或点击空白处取消固定",
+      "pinTouchHint": "再点一下图表即可固定",
+      "unpinTouchHint": "轻点图表外部取消固定",
       "unpin": "取消固定"
     },
     "yearInput": "年份",

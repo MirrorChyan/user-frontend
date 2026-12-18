@@ -49,6 +49,10 @@
   height: 1em;
 }
 
+.intro a:active {
+  opacity: 0.8;
+}
+
 .catalog {
   scroll-margin-top: 88px;
 }
@@ -282,6 +286,16 @@
   text-decoration-thickness: 2px;
 }
 
+@media (pointer: coarse) {
+  .disclaimer a {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 44px;
+    margin-inline: auto;
+  }
+}
+
 .website {
   position: absolute;
   z-index: 2;
@@ -495,6 +509,9 @@
     margin-top: 8px;
     font-size: 0.9375rem;
   }
+  .catalog {
+    scroll-margin-top: 16px;
+  }
   .grid {
     gap: 16px;
   }
@@ -555,6 +572,9 @@
 }
 
 @container projects (width < 17rem) {
+  .intro p {
+    word-break: normal;
+  }
   .toolbar,
   .categories {
     grid-template-columns: minmax(0, 1fr);

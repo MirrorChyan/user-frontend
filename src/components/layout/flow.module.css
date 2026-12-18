@@ -412,6 +412,24 @@
   container: dialog-viewport / size;
 }
 
+@container dialog-viewport (width < 26.25rem) {
+  .downloadFooter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .downloadFooter > :first-child {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+}
+
+@container dialog-viewport (width < 18rem) {
+  .downloadFooter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* 高度不足时让整个弹窗滚动，避免固定的标题栏和底栏挤掉正文。 */
 @container dialog-viewport (max-height: 30rem) {
   .dialog {
@@ -449,6 +467,10 @@
   .checkoutGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+  }
+
+  .summary > .summaryPayment {
+    display: none;
   }
 }
 
@@ -499,15 +521,32 @@
   }
 
   .card {
-    padding: 20px;
+    padding: 16px 20px;
   }
 
   .checkoutGrid {
-    margin-top: 22px;
+    margin-top: 16px;
+  }
+
+  .sectionTitle {
+    margin-bottom: 14px;
+  }
+
+  .summary {
+    gap: 10px;
+  }
+
+  .total {
+    padding-top: 14px;
+  }
+
+  .renewal {
+    margin-top: 16px;
+    padding-top: 8px;
   }
 
   .paymentOption {
-    padding: 14px 12px;
+    padding: 12px;
   }
 
   .dialogBody {

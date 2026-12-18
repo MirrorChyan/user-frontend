@@ -106,9 +106,10 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
                   aria-label={t("tooltip")}
                   aria-pressed={isUa}
                   onClick={() => setIsUa(value => !value)}
-                  className={styles.sourceToggle}
+                  className={`${styles.sourceToggle} pointer-coarse:min-w-max pointer-coarse:content-center pointer-coarse:gap-0.5 pointer-coarse:px-2`}
                 >
-                  <Waypoints size={22} aria-hidden="true" />
+                  <Waypoints size={22} className="pointer-coarse:size-5" aria-hidden="true" />
+                  <span className="hidden text-xs pointer-coarse:block">{t("checkInSource")}</span>
                 </button>
               </Tooltip>
             </div>

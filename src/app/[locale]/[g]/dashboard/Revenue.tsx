@@ -464,7 +464,7 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
       <div className={cn(!isSalesTab && INACTIVE_PANEL_CLASS)} inert={!isSalesTab}>
         <div className={styles.summary}>
           <div>
-            <span>{t("monthlyCount")}</span>
+            <span>{t(hasFilters ? "count" : "monthlyCount")}</span>
             <strong>
               {totalCount}
               <small>{t("unit.count")}</small>
@@ -472,7 +472,7 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
             {refundedCount > 0 && <small>{t("refundedCount", { count: refundedCount })}</small>}
           </div>
           <div>
-            <span>{t("monthlyAmount")}</span>
+            <span>{t(hasFilters ? "amount" : "monthlyAmount")}</span>
             <strong>
               {totalAmount.toFixed(2)}
               <small>{t("unit.amount")}</small>
@@ -584,7 +584,20 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
             <p className={styles.empty}>{t("noSales")}</p>
           )}
           <section className={cn(styles.panel, styles.daily)}>
-            <h2>{t("list.title")}</h2>
+            <div className={styles.dailyHeading}>
+              <h2>{t("list.title")}</h2>
+              {filterDate && (
+                <button
+                  type="button"
+                  aria-label={t("list.clearDate", { date: filterDate })}
+                  className="inline-flex min-h-11 items-center gap-1 text-sm text-(--mc-accent)"
+                  onClick={() => handleDateFilterToggle(filterDate)}
+                >
+                  {filterDate}
+                  <XMarkIcon />
+                </button>
+              )}
+            </div>
             <SalesList
               listData={filteredData}
               date={date}

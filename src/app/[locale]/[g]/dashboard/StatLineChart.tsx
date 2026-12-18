@@ -88,7 +88,12 @@ function StatChart({ data, title, rids, animationCycle }: StatChartProps) {
             ))}
         </div>
         <p className="mt-2 text-xs text-[var(--mc-muted)]">
-          {pinned ? t("statChart.unpinHint") : t("statChart.pinHint")}
+          <span className="pointer-coarse:hidden">
+            {pinned ? t("statChart.unpinHint") : t("statChart.pinHint")}
+          </span>
+          <span className="hidden pointer-coarse:inline">
+            {t(pinned ? "statChart.unpinTouchHint" : "statChart.pinTouchHint")}
+          </span>
         </p>
       </div>
     );

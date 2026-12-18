@@ -53,7 +53,7 @@ export default function OrderSummaryCard({
             </dd>
           </div>
         )}
-        <div>
+        <div className={styles.summaryPayment}>
           <dt>{t("paymentMethod")}</dt>
           <dd>{t(paymentMethod)}</dd>
         </div>

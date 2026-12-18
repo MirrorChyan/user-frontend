@@ -155,9 +155,9 @@
   "Transmission": {
     "title": "Transfer time",
     "description": "Transfer the validity period to another CDKey",
-    "fromCdk": "CDKey or Redeem code",
+    "fromCdk": "Source CDK or redemption code",
     "transferTo": "Transfer to",
-    "toCdk": "CDKey",
+    "toCdk": "Destination CDK",
     "transfer": "Transfer",
     "timeRemain": "Remaining time: {duration}",
     "expireAt": "Valid within {time}, total {duration}",
@@ -283,6 +283,7 @@
     "rid": "RID (separate multiple IDs with commas)",
     "token": "Token",
     "tooltip": "Query by check-in source",
+    "checkInSource": "Check-in",
     "confirm": "View dashboard",
     "requiredFields": "Please enter RID and Token",
     "error": "Please confirm that you have entered the correct content",
@@ -328,6 +329,7 @@
     },
     "list": {
       "date": "Date",
+      "clearDate": "Clear date filter for {date}",
       "count": "Deals",
       "amount": "Revenue",
       "title": "Daily Sales Record"
@@ -341,6 +343,8 @@
       "toggleRequest": "Switch to UV",
       "pinHint": "Click to pin and scroll",
       "unpinHint": "Press Esc or click outside to unpin",
+      "pinTouchHint": "Tap the chart again to pin",
+      "unpinTouchHint": "Tap outside the chart to unpin",
       "unpin": "Unpin"
     },
     "yearInput": "Year",

@@ -225,6 +225,10 @@
   .filter .trigger {
     padding-inline: 10px 36px;
   }
+  .option {
+    gap: 4px;
+    padding-inline: 8px;
+  }
 }
 
 @container projects (width < 17rem) {

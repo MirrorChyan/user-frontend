@@ -88,6 +88,7 @@
   gap: 4px;
   margin-top: 12px;
   font-size: 1.3125rem;
+  text-wrap: balance;
   color: var(--mc-accent);
   font-weight: 600;
 }
@@ -114,13 +115,6 @@
   transform: translateY(-50%);
   width: 49%;
   aspect-ratio: 1.65;
-}
-
-/* 图标经过椭圆边缘时，指针下方始终是同一个链接。 */
-.artwork::before {
-  content: "";
-  position: absolute;
-  inset: -10% -3%;
 }
 
 .orbit {
@@ -247,6 +241,12 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* 桌面端扩大悬停区，避免图标经过椭圆边缘时反复触发移入和移出。 */
+  .artwork::before {
+    content: "";
+    position: absolute;
+    inset: -10% -3%;
+  }
   @supports (offset-path: ellipse(42.5% 42%)) {
     .artwork img {
       translate: none;
@@ -426,6 +426,7 @@
 
 .planAction:active,
 .browse:active,
+.artwork:active,
 .morePlans:active {
   opacity: 0.8;
 }
@@ -539,18 +540,19 @@
   .hero h1:lang(en) {
     font-size: clamp(1.5rem, 6.6vw, 2rem);
     line-height: 1.25;
-    margin-top: 20px;
+    margin-top: 16px;
   }
   .hero p {
     font-size: 1rem;
-    margin: 12px auto 0;
+    line-height: 1.5;
+    margin: 8px auto 0;
   }
   .browse {
-    margin-top: 6px;
+    margin-top: 4px;
     font-size: 1.125rem;
   }
   .plans {
-    margin-top: 20px;
+    margin-top: 16px;
   }
   .plans h2 {
     scroll-margin-top: 20px;
@@ -566,7 +568,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 8px;
     border-radius: 18px;
-    padding: 16px 20px;
+    padding: 12px 20px;
   }
   .planHeading {
     justify-content: flex-start;
@@ -621,6 +623,9 @@
 }
 
 @container home (width < 17rem) {
+  .hero p {
+    word-break: normal;
+  }
   .planCard {
     display: flex;
     align-items: stretch;

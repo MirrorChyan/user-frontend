@@ -698,10 +698,12 @@ export default function ProjectCard({
                 </div>
               )}
             </ModalBody>
-            <ModalFooter className="gap-2 max-[420px]:grid max-[420px]:grid-cols-2 max-sm:px-4">
+            <ModalFooter
+              className={cn("gap-2 max-sm:px-4", !downloadStarted && styles.downloadFooter)}
+            >
               {downloadStarted ? (
                 <Button
-                  className={`${styles.primary} col-span-full w-full`}
+                  className={`${styles.primary} w-full`}
                   onPress={() => {
                     dialogBody.current?.focus();
                     setDownloadStarted(false);
@@ -712,7 +714,7 @@ export default function ProjectCard({
               ) : (
                 <>
                   <Button
-                    className="min-h-11 rounded-full bg-transparent text-base text-(--mc-accent) max-[420px]:col-span-full max-[420px]:row-start-2"
+                    className="min-h-11 rounded-full bg-transparent text-base text-(--mc-accent)"
                     variant="light"
                     onPress={onModalClose}
                   >

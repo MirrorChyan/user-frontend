@@ -240,6 +240,7 @@
 }
 
 .overview {
+  container: overview / inline-size;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gap);
@@ -264,7 +265,16 @@
   letter-spacing: -0.01em;
 }
 
-.panel > h2 {
+.dailyHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 8px;
+}
+
+.panel > h2,
+.dailyHeading {
   margin-bottom: 18px;
 }
 
@@ -278,6 +288,19 @@
   padding: 6px 12px;
   min-height: 34px;
   font-size: 0.8125rem;
+}
+
+@media (pointer: coarse) {
+  .segments button,
+  .filters button {
+    min-height: 44px;
+  }
+
+  /* 扩大拖动手柄的触控范围，保留原有的图表宽度。 */
+  .panel :global(.recharts-brush-traveller) > rect {
+    stroke: transparent;
+    stroke-width: 32px;
+  }
 }
 
 .salesTable {
@@ -326,7 +349,7 @@
 }
 
 .legend {
-  max-height: 172px;
+  max-height: 10.75rem;
   overflow-y: auto;
   scrollbar-width: thin;
   padding: 6px;
@@ -512,9 +535,8 @@
   }
 }
 
-@media (max-width: 460px) {
+@container overview (width < 21rem) {
   .distribution {
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
   }
 }

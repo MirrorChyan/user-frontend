@@ -13,7 +13,7 @@ export default function SecurityFooter() {
         href="/disclaimer.html"
         target="_blank"
         rel="noreferrer"
-        className="inline-flex min-h-11 items-center text-[0.8125rem] text-balance underline-offset-2 hover:underline"
+        className="inline-flex min-h-11 items-center text-[0.8125rem] text-balance underline-offset-2 hover:underline pointer-coarse:underline"
       >
         {t("privacyNotice")}
       </a>

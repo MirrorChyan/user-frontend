@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "@/components/layout/flow.module.css";
+import Spinner from "./Spinner";
 import { useTranslations } from "next-intl";
 import AppDialog from "@/components/AppDialog";
 import ShowKeyInfo from "@/components/checkout/ShowKeyInfo";
@@ -30,39 +32,34 @@ export default function WaitForPayModal({
   return (
     <AppDialog open={open} title={paymentType} onClose={onClose}>
       {isLoading || !orderInfo ? (
-        <>
-          <div className="flex flex-col items-center justify-center py-10">
-            <div className="mb-4 h-16 w-16 animate-spin rounded-full border-t-2 border-b-2 border-pink-500"></div>
-            <p className="text-base text-gray-500 dark:text-gray-400">
-              {orderT("ProcessingOrder")}
-            </p>
+        <div className="text-center text-sm text-(--mc-muted)">
+          <div
+            role="status"
+            className="flex flex-col items-center justify-center gap-4 py-8 text-base"
+          >
+            <Spinner className="text-(--mc-accent)" />
+            {orderT("ProcessingOrder")}
           </div>
           {paymentUrl && (
-            <div className="flex flex-col items-center">
-              <p className="mb-3 text-center text-sm text-gray-500 dark:text-gray-400">
-                {t("paymentPageNotOpened")}
-              </p>
+            <>
+              <p className="mb-3">{t("paymentPageNotOpened")}</p>
               <a
                 href={paymentUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
+                className={styles.primary}
               >
                 {t("openPaymentPage")}
               </a>
-            </div>
+            </>
           )}
-          <div className="mt-6">
-            <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-              {t("paymentNote")}
-            </p>
-            <p className="mt-3 text-center text-sm">
-              <QQGroupLink text={t("paymentIssue")} />
-            </p>
+          <div className="mt-6 border-t border-(--mc-border) pt-5">
+            <p>{t("paymentNote")}</p>
+            <QQGroupLink text={t("paymentIssue")} />
           </div>
-        </>
+        </div>
       ) : (
-        <ShowKeyInfo info={orderInfo}></ShowKeyInfo>
+        <ShowKeyInfo info={orderInfo} />
       )}
     </AppDialog>
   );

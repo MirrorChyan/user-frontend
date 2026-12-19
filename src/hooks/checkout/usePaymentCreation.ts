@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
-import { addToast } from "@heroui/toast";
+import { addToast } from "@/components/AppToast";
 import { getSource } from "@/components/SourceTracker";
 import { ApiPaymentMethod, buildPaymentParams } from "@/lib/utils/payment";
 
@@ -97,10 +97,17 @@ export function usePaymentCreation({
     );
     setLoading(false);
 
-    if (!result || result.response.code !== 0 || !result.response.data?.custom_order_id) {
+    const data = result?.response.data;
+    // 没有支付链接和表单时无从付款
+    if (
+      !result ||
+      result.response.code !== 0 ||
+      !data?.custom_order_id ||
+      (!data.pay_url && !data.html)
+    ) {
       addToast({
-        color: "warning",
-        description: t("createOrderError"),
+        type: "danger",
+        title: t("createOrderError"),
       });
       return { success: false };
     }

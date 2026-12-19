@@ -1,29 +1,28 @@
 "use client";
 
 import { Key, useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
-import { ChartBarIcon, ServerStackIcon } from "@heroicons/react/24/outline";
-import styles from "@/components/design-a/flow.module.css";
-import { Button, Card, Chip, Popover, PopoverContent, PopoverTrigger } from "@heroui/react";
+import { useLocale, useTranslations } from "next-intl";
 import {
-  Cell,
-  DefaultLegendContentProps,
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  TooltipContentProps,
-} from "recharts";
+  ArrowDownTrayIcon,
+  ChartBarIcon,
+  ChevronRightIcon,
+  ServerStackIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
+import styles from "@/components/dashboard/dashboard.module.css";
+import { Popover, PopoverContent, PopoverTrigger } from "@heroui/react";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip, TooltipContentProps } from "recharts";
 import { RevenueType, StatData } from "@/app/[locale]/[g]/dashboard/page";
 import SalesList from "@/app/[locale]/[g]/dashboard/SalesList";
 import SalesLineChart from "@/app/[locale]/[g]/dashboard/SalesLineChart";
-import StatLineChartCard from "@/app/[locale]/[g]/dashboard/StatLineChartCard";
+import StatLineChart from "@/app/[locale]/[g]/dashboard/StatLineChart";
 import { cn } from "@/lib/utils/css";
 import {
+  CHART_COLORS,
   formatDashboardDayKeyFromDate,
   getDashboardMonth,
   parseDashboardAmount,
+  parseDashboardCount,
 } from "@/app/[locale]/[g]/dashboard/utils";
 
 type RevenueProps = {
@@ -54,12 +53,6 @@ type SalesPieChartProps = {
   animationCycle: number;
 };
 
-type LegendPayloadEntry = {
-  color?: string;
-  payload: ChartDataItem;
-  value: string;
-};
-
 const PLATFORM_FEE_RATES: Record<string, number> = {
   yimapay: 0.02,
   afdian: 0.06,
@@ -67,32 +60,28 @@ const PLATFORM_FEE_RATES: Record<string, number> = {
   alipay: 0.006,
 };
 
-const PLATFORM_LABELS: Record<string, string> = {
-  yimapay: "易码付",
-  afdian: "爱发电",
-  weixin: "微信",
-  alipay: "支付宝",
-};
+function csvCell(value: string | number | boolean | Date | null | undefined) {
+  let text = value == null ? "" : String(value);
+  // 防止 source 等外部字段被表格软件当公式执行，合法数字保持原样
+  if (/^[=+\-@\t\r]/.test(text) && !Number.isFinite(Number(text))) {
+    text = "'" + text;
+  }
+  return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+}
 
 // Function to prepare chart data by grouping
 function prepareChartData(data: RevenueType[], key: keyof RevenueType): ChartDataItem[] {
-  const grouped: Record<string, { amount: number; count: number }> = data.reduce(
-    (acc, item) => {
-      const keyValue = String(item[key]);
-      const amount = parseDashboardAmount(item.amount);
-      const count = Number(item.buy_count);
+  // 分组值来自客户端，用 Map 避免命中 "constructor" 等原型属性
+  const grouped = new Map<string, { amount: number; count: number }>();
+  data.forEach(item => {
+    const keyValue = String(item[key]);
+    const group = grouped.get(keyValue) ?? { amount: 0, count: 0 };
+    group.amount += parseDashboardAmount(item.amount);
+    group.count += parseDashboardCount(item.buy_count);
+    grouped.set(keyValue, group);
+  });
 
-      if (!acc[keyValue]) {
-        acc[keyValue] = { amount: 0, count: 0 };
-      }
-      acc[keyValue].amount += amount;
-      acc[keyValue].count += count;
-      return acc;
-    },
-    {} as Record<string, { amount: number; count: number }>
-  );
-
-  return Object.entries(grouped).map(([name, { amount, count }]) => ({
+  return [...grouped].map(([name, { amount, count }]) => ({
     name,
     amount: parseFloat(amount.toFixed(2)),
     count,
@@ -120,18 +109,6 @@ function calculatePercentages(data: ChartDataItem[]): ChartDataItem[] {
 // 未激活的标签页保持挂载但隐藏：高度收为 0 且不可交互，图表宽度不变，切换时无需重新渲染
 const INACTIVE_PANEL_CLASS = "invisible h-0 overflow-hidden";
 
-const PIE_COLORS = [
-  "#0088FE",
-  "#00C49F",
-  "#FFBB28",
-  "#FF8042",
-  "#8884D8",
-  "#82CA9D",
-  "#DC143C",
-  "#9370DB",
-  "#20B2AA",
-];
-
 // 饼图需要定义在组件外部，否则父组件每次渲染都会让它重新挂载并重播动画
 function SalesPieChart({
   data,
@@ -142,116 +119,66 @@ function SalesPieChart({
   animationCycle,
 }: SalesPieChartProps) {
   const t = useTranslations("Dashboard");
-  const customTooltip = (toolTipProps: TooltipContentProps) => {
-    const { active, payload } = toolTipProps;
-    if (active && payload && payload.length) {
-      const data = payload[0].payload;
-      return (
-        <div className="rounded border bg-white p-2 shadow dark:border-gray-700 dark:bg-gray-800">
-          <p className="font-medium text-gray-900 dark:text-white">
-            {data.name} {data.percentage}%
-          </p>
-          <p className="text-gray-700 dark:text-gray-300">
-            {data.count}
-            {t("unit.count")} {data.amount.toFixed(2)}
-            {t("unit.amount")}
-          </p>
-        </div>
-      );
-    }
-    return null;
-  };
-
-  const legendContent = ({ payload }: DefaultLegendContentProps) => {
-    if (!payload) return null;
-
-    const legendEntries = payload as unknown as LegendPayloadEntry[];
-
+  const customTooltip = ({ active, payload }: TooltipContentProps) => {
+    if (!active || !payload?.length) return null;
+    const entry = payload[0].payload as ChartDataItem;
     return (
-      <ul className="flex flex-wrap justify-center gap-x-3 text-xs">
-        {legendEntries.map((entry, index) => {
-          const isActive = activeValue === entry.value;
-          return (
-            <li key={`item-${index}`} className="mb-1">
-              <button
-                type="button"
-                className={`flex w-full items-center rounded px-1 py-0.5 text-left transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none dark:hover:bg-gray-700 ${
-                  isActive
-                    ? "bg-blue-100 ring-1 ring-blue-300 dark:bg-blue-900/30 dark:ring-blue-700"
-                    : ""
-                }`}
-                onClick={() => onToggle(field, entry.value)}
-                aria-pressed={isActive}
-              >
-                <span
-                  className="mr-1 inline-block h-3 w-3 shrink-0"
-                  style={{ backgroundColor: entry.color }}
-                />
-                <div className="flex flex-col">
-                  <span>
-                    {entry.value} {entry.payload.percentage}%{" "}
-                  </span>
-                  <span className="text-gray-500">
-                    {entry.payload.count}
-                    {t("unit.count")} {entry.payload.amount.toFixed(2)}
-                    {t("unit.amount")}
-                  </span>
-                </div>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <div className={styles.tooltip}>
+        <strong>
+          {entry.name} · {entry.percentage}%
+        </strong>
+        <p>
+          {entry.count} {t("unit.count")} · {entry.amount.toFixed(2)} {t("unit.amount")}
+        </p>
+      </div>
     );
   };
 
   return (
-    <div className="sales-pie-chart h-full" data-cycle={animationCycle % 2}>
-      <h3 className="mb-2">
-        {title}
-        {activeValue && (
-          <span className="ml-2 text-sm font-normal text-blue-500">({activeValue})</span>
-        )}
-      </h3>
-      <ResponsiveContainer width="100%" height={250}>
-        <PieChart>
-          <Pie
-            data={data}
-            cx="50%"
-            cy="50%"
-            labelLine={false}
-            outerRadius={70}
-            innerRadius={30}
-            fill="#8884d8"
-            dataKey="count"
-            // recharts 3 的饼图动画每帧都会重建全部扇区（扇区 key 含角度），改用 CSS 入场动画
-            isAnimationActive={false}
-          >
-            {data.map((_entry, index) => (
-              <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-            ))}
-          </Pie>
-          <Legend
-            layout="horizontal"
-            align="center"
-            verticalAlign="bottom"
-            content={legendContent}
-            // recharts 3 的图例默认按名称字母序排序，这里保持 data 原有顺序（按份数、金额降序）
-            itemSorter={item => data.findIndex(entry => entry.name === item.value)}
-            wrapperStyle={{
-              maxHeight: "88px",
-              overflowY: "auto",
-              direction: "ltr",
-              textAlign: "left",
-              scrollbarWidth: "none" /* Firefox */,
-              msOverflowStyle: "none" /* Internet Explorer 10+ */,
-            }}
-          />
-          {/* recharts 3 按 JSX 顺序决定层级，Tooltip 放在图例之后才不会被遮挡 */}
-          <Tooltip content={customTooltip} />
-        </PieChart>
-      </ResponsiveContainer>
-    </div>
+    <section className={cn(styles.panel, "sales-pie-chart")} data-cycle={animationCycle % 2}>
+      <h2>{title}</h2>
+      <div className={styles.distribution}>
+        <ResponsiveContainer width="100%" height={158}>
+          <PieChart title={title}>
+            <Pie
+              data={data}
+              outerRadius="98%"
+              innerRadius="72%"
+              stroke="var(--mc-bg)"
+              dataKey="count"
+              // recharts 3 的饼图动画每帧都会重建全部扇区，改用 CSS 入场动画
+              isAnimationActive={false}
+            >
+              {data.map((entry, index) => (
+                <Cell key={entry.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+              ))}
+            </Pie>
+            <Tooltip content={customTooltip} />
+          </PieChart>
+        </ResponsiveContainer>
+        <ul className={styles.legend}>
+          {data.map((entry, index) => (
+            <li key={entry.name}>
+              <button
+                type="button"
+                onClick={() => onToggle(field, entry.name)}
+                aria-pressed={activeValue === entry.name}
+              >
+                <span
+                  className={styles.dot}
+                  style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}
+                />
+                <span className={styles.name}>{entry.name || "—"}</span>
+                <strong>{entry.percentage}%</strong>
+                <small>
+                  {entry.count} {t("unit.count")} · {entry.amount.toFixed(2)} {t("unit.amount")}
+                </small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -313,17 +240,17 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
 
     if (filterDate) {
       data = data.filter(item => {
-        return formatDashboardDayKeyFromDate(item.activated_at, targetMonth) === filterDate;
+        return formatDashboardDayKeyFromDate(item.activated_at) === filterDate;
       });
     }
 
     return data;
-  }, [revenueData, filters, filterDate, targetMonth]);
+  }, [revenueData, filters, filterDate]);
 
   const { totalCount, totalAmount, refundedCount, refundedAmount } = useMemo(() => {
     return filteredData.reduce(
       (acc, cur) => {
-        const buyCount = Number(cur.buy_count) || 0;
+        const buyCount = parseDashboardCount(cur.buy_count);
         const amount = parseDashboardAmount(cur.amount);
 
         acc.totalCount += buyCount;
@@ -367,32 +294,38 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
   }, [filteredData]);
 
   const estimatedRevenue = useMemo(() => {
-    const platformMap: Record<
+    const platformMap = new Map<
       string,
       { amount: number; fee: number; received: number; dividend: number; feeRate: number }
-    > = {};
+    >();
 
     filteredData.forEach(item => {
       if (item.blocked) return;
 
-      const platform = item.platform;
+      const platform = String(item.platform);
       const amount = parseDashboardAmount(item.amount);
-      const feeRate = PLATFORM_FEE_RATES[platform] ?? 0;
+      const feeRate = Object.hasOwn(PLATFORM_FEE_RATES, platform)
+        ? PLATFORM_FEE_RATES[platform]
+        : 0;
+      const d = platformMap.get(platform) ?? {
+        amount: 0,
+        fee: 0,
+        received: 0,
+        dividend: 0,
+        feeRate,
+      };
 
-      if (!platformMap[platform]) {
-        platformMap[platform] = { amount: 0, fee: 0, received: 0, dividend: 0, feeRate };
-      }
-
-      platformMap[platform].amount += amount;
-      platformMap[platform].fee += amount * feeRate;
-      platformMap[platform].received += amount * (1 - feeRate);
-      platformMap[platform].dividend += amount * (1 - feeRate) * 0.5;
+      d.amount += amount;
+      d.fee += amount * feeRate;
+      d.received += amount * (1 - feeRate);
+      d.dividend += amount * (1 - feeRate) * 0.5;
+      platformMap.set(platform, d);
     });
 
-    const platforms = Object.entries(platformMap)
+    const platforms = [...platformMap]
       .map(([name, d]) => ({
         name,
-        label: PLATFORM_LABELS[name] || name,
+        label: Object.hasOwn(PLATFORM_FEE_RATES, name) ? t(`platforms.${name}`) : name,
         amount: parseFloat(d.amount.toFixed(2)),
         fee: parseFloat(d.fee.toFixed(2)),
         received: parseFloat(d.received.toFixed(2)),
@@ -404,18 +337,28 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
     const total = parseFloat(platforms.reduce((sum, d) => sum + d.dividend, 0).toFixed(2));
 
     return { platforms, total };
-  }, [filteredData]);
+  }, [filteredData, t]);
 
-  // CSV export handler，在点击回调中同步触发下载，Safari 才不会拦截
+  // 在点击回调中同步触发下载，Safari 才不会拦截
   const handleExport = () => {
     const filename = `MirrorChyan Sales ${rid} ${date}.csv`;
     const csvContent =
       "\uFEFF" +
       "activated_at,application,plan,user_agent,source,platform,amount,blocked\n" +
       filteredData
-        .map(
-          d =>
-            `${d.activated_at},${d.application},${d.plan},${d.user_agent},${d.source},${d.platform},${d.amount},${d.blocked ? 1 : 0}`
+        .map(d =>
+          [
+            d.activated_at,
+            d.application,
+            d.plan,
+            d.user_agent,
+            d.source,
+            d.platform,
+            d.amount,
+            d.blocked ? 1 : 0,
+          ]
+            .map(csvCell)
+            .join(",")
         )
         .join("\n");
 
@@ -442,16 +385,25 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
     }
   };
 
+  const { platforms } = estimatedRevenue;
+  const locale = useLocale();
+  const month = new Date(Number(date.slice(0, 4)), Number(targetMonth) - 1).toLocaleDateString(
+    locale,
+    { year: "numeric", month: "long" }
+  );
+
   return (
-    // 没有统计数据时只有销售一项，和原来的 Tabs 一样整块隐藏侧栏，内容占满宽度
-    <div className={hasStatData ? styles.dashboard : undefined}>
-      {hasStatData && (
-        <aside className={styles.sidebar}>
-          <div className={styles.sidebarLabel}>DASHBOARD</div>
-          <nav aria-label={t("title")}>
+    <div className={styles.dashboard}>
+      <div className={styles.heading}>
+        <div className="min-w-0">
+          <h1 aria-label={t("dashboardTitle", { rid, date: month })}>{rid}</h1>
+          <time dateTime={`${date.slice(0, 4)}-${targetMonth}`}>{month}</time>
+        </div>
+        {hasStatData && (
+          <nav className={styles.segments} aria-label={t("title")}>
             <button
               type="button"
-              aria-pressed={activeTab === "sales"}
+              aria-pressed={isSalesTab}
               onClick={() => handleTabChange("sales")}
             >
               <ChartBarIcon />
@@ -459,253 +411,200 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
             </button>
             <button
               type="button"
-              aria-pressed={activeTab === "stat"}
+              aria-pressed={!isSalesTab}
               onClick={() => handleTabChange("stat")}
             >
               <ServerStackIcon />
               {t("statChart.title")}
             </button>
           </nav>
-        </aside>
-      )}
-      <div className={styles.dashboardContent}>
-        {/* 标题区 */}
-        <div className={styles.dashboardHeading}>
-          <h1 className="min-w-0">{t("dashboardTitle", { rid, date })}</h1>
-          <div className="flex items-center gap-3">
-            {isSalesTab ? (
-              <Button className={styles.secondary} onClick={handleExport}>
-                {t("export")}
-              </Button>
-            ) : null}
-          </div>
-        </div>
-
-        {isSalesTab && hasFilters && (
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            {(Object.entries(filters) as [FilterField, string][]).map(([field, value]) => (
-              <Chip key={field} variant="flat" color="primary" onClose={() => removeFilter(field)}>
-                {FILTER_FIELD_LABELS[field]}: {value}
-              </Chip>
-            ))}
-            {filterDate && (
-              <Chip
-                variant="flat"
-                color="secondary"
-                onClose={() => {
-                  setSalesAnimationCycle(c => c + 1);
-                  setFilterDate(null);
-                }}
-              >
-                {t("list.date")}: {filterDate}
-              </Chip>
-            )}
-            <Button
-              size="sm"
-              variant="light"
-              color="danger"
-              onClick={() => {
-                setSalesAnimationCycle(c => c + 1);
-                setFilters({});
-                setFilterDate(null);
-              }}
-            >
-              {t("resetFilter")}
-            </Button>
-          </div>
         )}
+        {isSalesTab && (
+          <button type="button" className={styles.export} onClick={handleExport}>
+            <ArrowDownTrayIcon />
+            {t("export")}
+          </button>
+        )}
+      </div>
 
-        {(activeTab === "stat" || statVisited) && (
-          <div
-            className={cn(activeTab !== "stat" && INACTIVE_PANEL_CLASS)}
-            inert={activeTab !== "stat"}
+      {isSalesTab && hasFilters && (
+        <div className={styles.filters}>
+          {(Object.entries(filters) as [FilterField, string][]).map(([field, value]) => (
+            <button type="button" key={field} onClick={() => removeFilter(field)}>
+              {FILTER_FIELD_LABELS[field]}: {value || "—"}
+              <XMarkIcon />
+            </button>
+          ))}
+          {filterDate && (
+            <button type="button" onClick={() => handleDateFilterToggle(filterDate)}>
+              {t("list.date")}: {filterDate}
+              <XMarkIcon />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSalesAnimationCycle(c => c + 1);
+              setFilters({});
+              setFilterDate(null);
+            }}
           >
-            <StatLineChartCard statData={statData} animationCycle={statAnimationCycle} />
+            {t("resetFilter")}
+          </button>
+        </div>
+      )}
+
+      {(!isSalesTab || statVisited) && (
+        <div className={cn(isSalesTab && INACTIVE_PANEL_CLASS)} inert={isSalesTab}>
+          <StatLineChart statData={statData} animationCycle={statAnimationCycle} />
+        </div>
+      )}
+      <div className={cn(!isSalesTab && INACTIVE_PANEL_CLASS)} inert={!isSalesTab}>
+        <div className={styles.summary}>
+          <div>
+            <span>{t(hasFilters ? "count" : "monthlyCount")}</span>
+            <strong>
+              {totalCount}
+              <small>{t("unit.count")}</small>
+            </strong>
+            {refundedCount > 0 && <small>{t("refundedCount", { count: refundedCount })}</small>}
           </div>
-        )}
-        <div
-          className={cn(activeTab !== "sales" && INACTIVE_PANEL_CLASS)}
-          inert={activeTab !== "sales"}
-        >
-          {/* Stats cards */}
-          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Card className={styles.statCard}>
-              <div className="p-4 sm:p-8">
-                <h3 className="text-gray-500">{t("monthlyCount")}</h3>
-                <p className="text-2xl font-bold sm:text-3xl">
-                  {totalCount}
-                  {t("unit.count")}
-                  {refundedCount > 0 ? (
-                    <span className="mt-2 block text-xs font-normal text-gray-500">
-                      {t("refundedCount", { count: refundedCount })}
-                    </span>
-                  ) : null}
-                </p>
-              </div>
-            </Card>
-            <Card className={styles.statCard}>
-              <div className="p-4 sm:p-8">
-                <h3 className="text-gray-500">{t("monthlyAmount")}</h3>
-                <p className="text-2xl font-bold sm:text-3xl">
-                  {totalAmount.toFixed(2)}
-                  {t("unit.amount")}
-                  {refundedAmount > 0 ? (
-                    <span className="mt-2 block text-xs font-normal text-gray-500">
-                      {t("refundedAmount", { amount: refundedAmount.toFixed(2) })}
-                    </span>
-                  ) : null}
-                </p>
-              </div>
-            </Card>
-            <Popover placement="bottom" showArrow>
-              <PopoverTrigger>
-                <Card isPressable className={cn(styles.statCard, "text-left")}>
-                  <div className="p-4 sm:p-8">
-                    <h3 className="!text-gray-500">{t("estimatedRevenue")}</h3>
-                    <p className="!text-foreground text-2xl !font-bold sm:text-3xl">
-                      {estimatedRevenue.total.toFixed(2)}
-                      {t("unit.amount")}
-                      <span className="mt-2 block text-xs font-normal text-gray-500">
-                        {t("clickToViewDetail")}
-                      </span>
-                    </p>
-                  </div>
-                </Card>
-              </PopoverTrigger>
-              <PopoverContent>
-                <div className="p-3">
-                  <table className="text-sm">
+          <div>
+            <span>{t(hasFilters ? "amount" : "monthlyAmount")}</span>
+            <strong>
+              {totalAmount.toFixed(2)}
+              <small>{t("unit.amount")}</small>
+            </strong>
+            {refundedAmount > 0 && (
+              <small>{t("refundedAmount", { amount: refundedAmount.toFixed(2) })}</small>
+            )}
+          </div>
+          <Popover placement="bottom-end">
+            <PopoverTrigger>
+              <button type="button">
+                <span>{t("estimatedRevenue")}</span>
+                <strong>
+                  {estimatedRevenue.total.toFixed(2)}
+                  <small>{t("unit.amount")}</small>
+                </strong>
+                <small>
+                  {t("clickToViewDetail")} <ChevronRightIcon />
+                </small>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className={styles.popover} aria-label={t("estimatedRevenue")}>
+              {platforms.length > 0 && (
+                <div className="w-full overflow-auto">
+                  <table aria-label={t("estimatedRevenue")}>
                     <thead>
-                      <tr className="border-b text-left text-gray-500 dark:text-gray-400">
-                        <th className="pr-4 pb-2">{t("estimatedRevenueDetail.platform")}</th>
-                        <th className="pr-4 pb-2">{t("estimatedRevenueDetail.feeRate")}</th>
-                        <th className="pr-4 pb-2 text-right">
-                          {t("estimatedRevenueDetail.sales")}
-                        </th>
-                        <th className="pr-4 pb-2 text-right">
-                          {t("estimatedRevenueDetail.platformFee")}
-                        </th>
-                        <th className="pr-4 pb-2 text-right">
-                          {t("estimatedRevenueDetail.received")}
-                        </th>
-                        <th className="pr-4 pb-2">{t("estimatedRevenueDetail.shareRate")}</th>
-                        <th className="pb-2 text-right">{t("estimatedRevenueDetail.dividend")}</th>
+                      <tr>
+                        <th scope="col">{t("estimatedRevenueDetail.platform")}</th>
+                        {platforms.map(p => (
+                          <th key={p.name} scope="col">
+                            {p.label}
+                          </th>
+                        ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {estimatedRevenue.platforms.map(p => (
-                        <tr key={p.name} className="border-b border-gray-100 dark:border-gray-700">
-                          <td className="py-2 pr-4 font-medium">{p.label}</td>
-                          <td className="py-2 pr-4 text-gray-500">
-                            {(p.feeRate * 100).toFixed(1)}%
-                          </td>
-                          <td className="py-2 pr-4 text-right">{p.amount.toFixed(2)}</td>
-                          <td className="py-2 pr-4 text-right text-red-500">-{p.fee.toFixed(2)}</td>
-                          <td className="py-2 pr-4 text-right">{p.received.toFixed(2)}</td>
-                          <td className="py-2 pr-4 text-center text-gray-500">50%</td>
-                          <td className="py-2 text-right font-medium text-green-600 dark:text-green-400">
-                            {p.dividend.toFixed(2)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr className="font-bold">
-                        <td className="pt-2" colSpan={6}>
-                          {t("estimatedRevenueDetail.total")}
-                        </td>
-                        <td className="pt-2 text-right text-green-600 dark:text-green-400">
-                          {estimatedRevenue.total.toFixed(2)}
-                          {t("unit.amount")}
-                        </td>
+                      <tr>
+                        <th scope="row">{t("estimatedRevenueDetail.feeRate")}</th>
+                        {platforms.map(p => (
+                          <td key={p.name}>{(p.feeRate * 100).toFixed(1)}%</td>
+                        ))}
                       </tr>
-                    </tfoot>
+                      <tr>
+                        <th scope="row">{t("estimatedRevenueDetail.sales")}</th>
+                        {platforms.map(p => (
+                          <td key={p.name}>{p.amount.toFixed(2)}</td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th scope="row">{t("estimatedRevenueDetail.platformFee")}</th>
+                        {platforms.map(p => (
+                          <td key={p.name}>-{p.fee.toFixed(2)}</td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th scope="row">{t("estimatedRevenueDetail.received")}</th>
+                        {platforms.map(p => (
+                          <td key={p.name}>{p.received.toFixed(2)}</td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th scope="row">{t("estimatedRevenueDetail.shareRate")}</th>
+                        {platforms.map(p => (
+                          <td key={p.name}>50%</td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th scope="row">{t("estimatedRevenueDetail.dividend")}</th>
+                        {platforms.map(p => (
+                          <td key={p.name}>{p.dividend.toFixed(2)}</td>
+                        ))}
+                      </tr>
+                    </tbody>
                   </table>
-                  <p className="mt-3 border-t border-gray-200 pt-2 text-xs text-gray-400 dark:border-gray-700">
-                    {t("estimatedRevenueDetail.disclaimer")}
-                  </p>
                 </div>
-              </PopoverContent>
-            </Popover>
-          </div>
-
-          {/* Charts + Sales list */}
-          <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:col-span-2">
-              <Card className={styles.statCard}>
-                <div className="p-2">
-                  <SalesPieChart
-                    animationCycle={salesAnimationCycle}
-                    data={applicationData}
-                    field="application"
-                    title={t("application")}
-                    activeValue={filters.application}
-                    onToggle={handleFilterToggle}
-                  />
-                </div>
-              </Card>
-              <Card className={styles.statCard}>
-                <div className="p-2">
-                  <SalesPieChart
-                    animationCycle={salesAnimationCycle}
-                    data={planData}
-                    field="plan"
-                    title={t("plan")}
-                    activeValue={filters.plan}
-                    onToggle={handleFilterToggle}
-                  />
-                </div>
-              </Card>
-              <Card className={styles.statCard}>
-                <div className="p-2">
-                  <SalesPieChart
-                    animationCycle={salesAnimationCycle}
-                    data={userAgentData}
-                    field="user_agent"
-                    title={t("userAgent")}
-                    activeValue={filters.user_agent}
-                    onToggle={handleFilterToggle}
-                  />
-                </div>
-              </Card>
-              <Card className={styles.statCard}>
-                <div className="p-2">
-                  <SalesPieChart
-                    animationCycle={salesAnimationCycle}
-                    data={sourceData}
-                    field="source"
-                    title={t("source")}
-                    activeValue={filters.source}
-                    onToggle={handleFilterToggle}
-                  />
-                </div>
-              </Card>
-            </div>
-            <Card className={cn(styles.statCard, "lg:col-span-1")}>
-              <div className="flex h-96 flex-col p-4 lg:h-full">
-                <h3>
-                  {t("list.title")}
-                  {filterDate && (
-                    <span className="text-secondary ml-2 text-sm font-normal">({filterDate})</span>
-                  )}
-                </h3>
-                <div className="custom-scrollbar flex-1 overflow-y-auto">
-                  <SalesList
-                    listData={filteredData}
-                    date={date}
-                    activeDate={filterDate}
-                    onDateClick={handleDateFilterToggle}
-                  />
-                </div>
+              )}
+              <div className="flex w-full flex-wrap justify-between gap-2 pt-2 font-semibold">
+                {t("estimatedRevenueDetail.total")}
+                <span>
+                  {estimatedRevenue.total.toFixed(2)} {t("unit.amount")}
+                </span>
               </div>
-            </Card>
-          </div>
-          <Card className={styles.statCard}>
-            <div className="h-96 w-full p-4 sm:h-80">
-              <SalesLineChart revenueData={filteredData} date={date} />
-            </div>
-          </Card>
+              <p>{t("estimatedRevenueDetail.disclaimer")}</p>
+            </PopoverContent>
+          </Popover>
         </div>
+
+        <div className={styles.overview}>
+          {filteredData.length ? (
+            (
+              [
+                ["application", applicationData],
+                ["plan", planData],
+                ["user_agent", userAgentData],
+                ["source", sourceData],
+              ] as const
+            ).map(([field, data]) => (
+              <SalesPieChart
+                key={field}
+                animationCycle={salesAnimationCycle}
+                data={data}
+                field={field}
+                title={FILTER_FIELD_LABELS[field]}
+                activeValue={filters[field]}
+                onToggle={handleFilterToggle}
+              />
+            ))
+          ) : (
+            <p className={styles.empty}>{t("noSales")}</p>
+          )}
+          <section className={cn(styles.panel, styles.daily)}>
+            <div className={styles.dailyHeading}>
+              <h2>{t("list.title")}</h2>
+              {filterDate && (
+                <button
+                  type="button"
+                  aria-label={t("list.clearDate", { date: filterDate })}
+                  className="inline-flex min-h-11 items-center gap-1 text-sm text-(--mc-accent)"
+                  onClick={() => handleDateFilterToggle(filterDate)}
+                >
+                  {filterDate}
+                  <XMarkIcon />
+                </button>
+              )}
+            </div>
+            <SalesList
+              listData={filteredData}
+              date={date}
+              activeDate={filterDate}
+              onDateClick={handleDateFilterToggle}
+            />
+          </section>
+        </div>
+        <SalesLineChart revenueData={filteredData} date={date} />
       </div>
     </div>
   );

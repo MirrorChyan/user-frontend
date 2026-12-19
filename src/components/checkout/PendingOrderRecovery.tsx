@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { addToast, closeToast } from "@heroui/toast";
+import { addToast, closeToast } from "@/components/AppToast";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
 import { useEffect, useState } from "react";
@@ -148,11 +148,8 @@ export default function PendingOrderRecovery({
       const id = currentReturnId() === returnedOrderId ? returnedOrderId : undefined;
       if (id && !returnSettled) {
         checkingToast = addToast({
+          type: "loading",
           title: t("checkingPaymentStatus"),
-          // 不会完成的 promise 让 toast 保持加载状态，由 closeCheckingToast 关闭。
-          promise: new Promise(() => {}),
-          timeout: 0,
-          hideCloseButton: true,
         });
       }
       stop = startRecovery(id, allowUnstoredReturn, {
@@ -175,7 +172,7 @@ export default function PendingOrderRecovery({
           closeCheckingToast();
           if (!firstSettle || paid || !id) return;
           addToast({
-            color: "warning",
+            type: "warning",
             title: t("paymentNotConfirmed"),
             description: t("paymentNotConfirmedDesc", { orderId: id }),
             timeout: 0,

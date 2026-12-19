@@ -87,18 +87,11 @@ export function findSupportOption(
   );
 }
 
-/**
- * 下载时传给后端的系统和架构：命中选项时用它 @ 前的值，否则沿用所选值。any 转为空字符串
- */
-export function resolveDownloadPlatform(
-  option: SupportOption | undefined,
-  os: string,
-  arch: string
-): SupportSelection {
-  const toQuery = (value: string) => (value === "any" ? "" : value);
+/** 下载使用 @ 前的平台，any 转为空字符串。 */
+export function resolveDownloadPlatform(option: SupportOption): SupportSelection {
   return {
-    os: toQuery(option?.pkgOs ?? os),
-    arch: toQuery(option?.pkgArch ?? arch),
+    os: option.pkgOs === "any" ? "" : option.pkgOs,
+    arch: option.pkgArch === "any" ? "" : option.pkgArch,
   };
 }
 

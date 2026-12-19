@@ -5,9 +5,11 @@ import {
   formatDashboardDayKeyFromDate,
   getDashboardMonth,
   parseDashboardAmount,
+  parseDashboardCount,
 } from "@/app/[locale]/[g]/dashboard/utils";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import styles from "@/components/dashboard/dashboard.module.css";
 import { groupBy } from "lodash";
 
 type PropsType = {
@@ -21,28 +23,6 @@ type DataType = {
   amount: string;
   count: number;
   date: string;
-};
-
-const UpDownIcon = () => {
-  return (
-    <svg
-      className="icon"
-      viewBox="0 0 1024 1024"
-      version="1.1"
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-    >
-      <path
-        d="M158.165333 392.832a42.666667 42.666667 0 0 1-60.330666-60.330667L238.336 192a85.333333 85.333333 0 0 1 120.661333 0l140.501334 140.501333a42.666667 42.666667 0 0 1-60.330667 60.330667L341.333333 294.997333V810.666667a42.666667 42.666667 0 1 1-85.333333 0V294.997333L158.165333 392.832z"
-        fill="#000000"
-      ></path>
-      <path
-        d="M768 213.333333a42.666667 42.666667 0 1 0-85.333333 0v515.669334l-97.834667-97.834667a42.666667 42.666667 0 0 0-60.330667 60.330667l140.501334 140.501333a85.333333 85.333333 0 0 0 120.661333 0l140.501333-140.501333a42.666667 42.666667 0 0 0-60.330666-60.330667L768 729.002667V213.333333z"
-        fill="#9F9F9F"
-      ></path>
-    </svg>
-  );
 };
 
 export default function SalesList({ listData, date, activeDate, onDateClick }: PropsType) {
@@ -62,9 +42,10 @@ export default function SalesList({ listData, date, activeDate, onDateClick }: P
     const currentMonth = now.getMonth() + 1;
 
     const dates: number[] = [];
-    // 只有当年份和月份都匹配当前时间时，才使用当前日期作为最后一天
-    const lastDay =
-      currentYear === targetYear && currentMonth === targetMonth ? now.getDate() : daysInMonth;
+    // 当月只列到今天，未来月份不列出全是 0 的日期
+    const target = targetYear * 12 + targetMonth;
+    const current = currentYear * 12 + currentMonth;
+    const lastDay = target > current ? 0 : target === current ? now.getDate() : daysInMonth;
 
     for (let i = 1; i <= lastDay; i++) {
       dates.push(i);
@@ -77,7 +58,7 @@ export default function SalesList({ listData, date, activeDate, onDateClick }: P
     const groupedData = groupBy(
       listData.map(item => ({
         ...item,
-        activated_at: formatDashboardDayKeyFromDate(item.activated_at, targetMonth),
+        activated_at: formatDashboardDayKeyFromDate(item.activated_at),
       })),
       item => item.activated_at
     );
@@ -93,7 +74,10 @@ export default function SalesList({ listData, date, activeDate, onDateClick }: P
           date: key,
         });
       } else {
-        const count = Number(groupedData[key].reduce((acc, cur) => acc + Number(cur.buy_count), 0));
+        const count = groupedData[key].reduce(
+          (acc, cur) => acc + parseDashboardCount(cur.buy_count),
+          0
+        );
         const amount = groupedData[key]
           .reduce((acc, cur) => acc + parseDashboardAmount(cur.amount), 0)
           .toFixed(2);
@@ -138,49 +122,47 @@ export default function SalesList({ listData, date, activeDate, onDateClick }: P
   ];
 
   return (
-    <>
-      <Table
-        shadow="none"
-        classNames={{ wrapper: "p-0" }}
-        isVirtualized
-        isHeaderSticky
-        aria-label={t("list.title")}
-        onRowAction={onDateClick ? key => onDateClick(String(key)) : undefined}
-        className="scrollbar-hide h-full overflow-y-scroll p-0"
-      >
-        <TableHeader columns={columns} className="relative">
-          {column => (
-            <TableColumn key={column.key} className="relative text-center">
-              {column.label}
-              <button
-                type="button"
-                aria-label={String(column.label)}
-                onClick={() => {
-                  setSortBy(column.key);
-                  setSortOrder(sortOrder === "asc" ? "desc" : "asc");
-                }}
-                className="absolute top-1 right-0 mt-2 mr-2 cursor-pointer transition hover:rotate-180 hover:text-gray-400 hover:shadow-sm"
-              >
-                <UpDownIcon />
-              </button>
-            </TableColumn>
-          )}
-        </TableHeader>
-        <TableBody items={processedData}>
-          {item => (
-            <TableRow
-              key={String(item.date)}
-              className={`${onDateClick ? "cursor-pointer" : ""} transition-colors hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800 ${
-                activeDate === item.date ? "bg-blue-50 dark:bg-blue-900/20" : ""
-              }`}
-            >
-              <TableCell className="text-center">{item.date}</TableCell>
-              <TableCell className="text-center">{item.count}</TableCell>
-              <TableCell className="pr-6 text-right">{item.amount}</TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </>
+    <Table
+      shadow="none"
+      classNames={{
+        base: styles.salesTable,
+        wrapper: styles.salesList,
+        th: styles.column,
+        td: styles.cell,
+        sortIcon: "shrink-0",
+      }}
+      isHeaderSticky
+      aria-label={t("list.title")}
+      onRowAction={onDateClick ? key => onDateClick(String(key)) : undefined}
+      sortDescriptor={{
+        column: sortBy,
+        direction: sortOrder === "asc" ? "ascending" : "descending",
+      }}
+      onSortChange={({ column, direction }) => {
+        setSortBy(String(column));
+        setSortOrder(direction === "ascending" ? "asc" : "desc");
+      }}
+    >
+      <TableHeader columns={columns}>
+        {column => (
+          <TableColumn
+            key={column.key}
+            allowsSorting
+            align={column.key === "date" ? "start" : "end"}
+          >
+            {column.label}
+          </TableColumn>
+        )}
+      </TableHeader>
+      <TableBody items={processedData}>
+        {item => (
+          <TableRow key={item.date} className={styles.row} data-active={activeDate === item.date}>
+            <TableCell>{item.date}</TableCell>
+            <TableCell>{item.count}</TableCell>
+            <TableCell>{item.amount}</TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
   );
 }

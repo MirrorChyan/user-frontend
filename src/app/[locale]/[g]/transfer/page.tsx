@@ -2,9 +2,14 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { ChangeEvent, useRef, useState } from "react";
-import { Button, Input } from "@heroui/react";
-import { ArrowsRightLeftIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
-import styles from "@/components/design-a/flow.module.css";
+import { Button } from "@heroui/react";
+import { addToast } from "@/components/AppToast";
+import {
+  ArrowsRightLeftIcon,
+  ArrowRightIcon,
+  ExclamationCircleIcon,
+} from "@heroicons/react/24/outline";
+import styles from "@/components/layout/flow.module.css";
 
 import { useRouter } from "@/i18n/routing";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
@@ -13,10 +18,71 @@ import { DAY_MS, formatExpiry, isPast } from "@/lib/utils/date";
 // 输入停止后延迟多久校验 CDK
 const CHECK_DELAY = 2000;
 
+// 转移接口的多种错误共用同一个 ec，按 msg 区分并与输入框校验共用文案。
+const transferErrors = new Map([
+  ["from and to is required", "requiredFields"],
+  ["bad to", "toNotFound"],
+  ["cdk not found", "toNotFound"],
+  ["from and to are the same", "sameCdk"],
+  ["Order not found", "fromNotFound"],
+  ["CDK is blocked", "cdkBlocked"],
+  ["Order older than 3 days", "cdkTooOld"],
+  ["Order already transferred", "alreadyTransferred"],
+  ["Reward expired", "rewardExpired"],
+  ["Reward not started", "rewardNotStarted"],
+  ["Reward remaining <= 0", "rewardUsedUp"],
+  ["Order expired", "cdkExpired"],
+  ["Not meeting award requirements", "rewardIneligible"],
+  ["Reward already given", "rewardClaimed"],
+]);
+
 async function queryOrder(cdk: string) {
   const params = new URLSearchParams({ cdk });
   const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${params}`);
   return response.json();
+}
+
+function CdkField({
+  id,
+  label,
+  value,
+  onChange,
+  description,
+  valid,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  description: string;
+  valid: boolean;
+}) {
+  return (
+    <div>
+      <label className={styles.label} htmlFor={id}>
+        {label}
+      </label>
+      <input
+        id={id}
+        className={styles.input}
+        type="text"
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        value={value}
+        onChange={onChange}
+        aria-describedby={id + "-status"}
+        aria-invalid={!!description && !valid}
+      />
+      <p
+        id={id + "-status"}
+        role="status"
+        className={`mt-2 text-sm empty:hidden ${valid ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"}`}
+      >
+        {description}
+      </p>
+    </div>
+  );
 }
 
 export default function Transmission() {
@@ -41,6 +107,12 @@ export default function Transmission() {
   // 输入停止一段时间后再发起校验
   const fromCheckTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const toCheckTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  function cdkError(ec: number) {
+    if (ec === 403) return t("cdkBlocked");
+    if (ec === 400 || ec === 404) return t("cdkInvalid");
+    return t("cdkCheckError");
+  }
 
   async function handleReward(key: string) {
     const params = new URLSearchParams({ reward_key: key });
@@ -87,7 +159,7 @@ export default function Transmission() {
       return;
     }
 
-    const { ec, msg, data } = await queryOrder(cdk);
+    const { ec, data } = await queryOrder(cdk);
     if (cdk !== fromCdkRef.current) return;
     if (ec === 200) {
       const expiredAt = new Date(data.expired_at);
@@ -100,11 +172,11 @@ export default function Transmission() {
         setFromCdkDescription(t("cdkTooOld"));
         return;
       }
-      const relativeTime = format.relativeTime(expiredAt, { unit: "day" });
+      const relativeTime = format.relativeTime(expiredAt, { unit: "day", now: new Date() });
       setFromCdkDescription(`${relativeTime} (${formatExpiry(format, expiredAt)})`);
       setFromCdkValid(true);
     } else {
-      setFromCdkDescription(msg);
+      setFromCdkDescription(cdkError(ec));
       setFromCdkValid(false);
     }
   }
@@ -123,20 +195,20 @@ export default function Transmission() {
       return;
     }
 
-    const { ec, msg, data } = await queryOrder(cdk);
+    const { ec, data } = await queryOrder(cdk);
     if (cdk !== toCdkRef.current) return;
     if (ec === 200) {
       const expiredAt = new Date(data.expired_at);
       if (isPast(expiredAt)) {
         setToCdkDescription(t("cdkExpired"));
       } else {
-        const relativeTime = format.relativeTime(expiredAt, { unit: "day" });
+        const relativeTime = format.relativeTime(expiredAt, { unit: "day", now: new Date() });
         setToCdkDescription(`${relativeTime} (${formatExpiry(format, expiredAt)})`);
       }
       setToCdkValid(true);
       setShowOrderId(data.custom_order_id);
     } else {
-      setToCdkDescription(msg);
+      setToCdkDescription(cdkError(ec));
       setToCdkValid(false);
     }
   }
@@ -219,10 +291,10 @@ export default function Transmission() {
       if (ec === 200) {
         router.replace(`/projects?order_id=${encodeURIComponent(showOrderId)}`);
       } else {
-        alert(msg);
+        addToast({ type: "danger", title: t(transferErrors.get(msg) ?? "transferFailed") });
       }
     } catch {
-      alert(t("networkError"));
+      addToast({ type: "danger", title: t("networkError") });
     } finally {
       setTransfering(false);
     }
@@ -231,57 +303,48 @@ export default function Transmission() {
   return (
     <div className={styles.center}>
       <section className={styles.transferCard}>
-        <div className={styles.transferBody}>
-          <div className={styles.formIcon}>
-            <ArrowsRightLeftIcon />
+        <div className={styles.formIcon}>
+          <ArrowsRightLeftIcon />
+        </div>
+        <h1 className={styles.title}>{t("title")}</h1>
+        <p className={styles.description}>{t("description")}</p>
+        <div className={styles.transferGrid}>
+          <CdkField
+            id="from-cdk"
+            label={t("fromCdk")}
+            value={fromCdk}
+            onChange={handleFromCdkChange}
+            description={fromCdkDescription}
+            valid={fromCdkValid}
+          />
+          <div className={styles.transferArrow}>
+            <span>{t("transferTo")}</span>
+            <ArrowRightIcon />
           </div>
-          <h1 className={styles.title}>{t("title")}</h1>
-          <p className={styles.description}>{t("description")}</p>
-          <div className={styles.transferGrid}>
-            <div className={styles.transferField}>
-              <div className={styles.label}>
-                <span className={styles.step}>1</span>
-                {t("fromCdk")}
-              </div>
-              <Input
-                aria-label={t("fromCdk")}
-                variant="bordered"
-                value={fromCdk}
-                onChange={handleFromCdkChange}
-                description={fromCdkDescription}
-                color={fromCdkValid ? "success" : "default"}
-              />
-            </div>
-            <div className={styles.transferArrow}>
-              <span>{t("transferTo")}</span>
-              <ArrowRightIcon />
-            </div>
-            <div className={styles.transferField}>
-              <div className={styles.label}>
-                <span className={styles.step}>2</span>
-                {t("toCdk")}
-              </div>
-              <Input
-                aria-label={t("toCdk")}
-                variant="bordered"
-                value={toCdk}
-                onChange={handleToCdkChange}
-                description={toCdkDescription}
-                color={toCdkValid ? "success" : "default"}
-              />
-            </div>
-          </div>
+          <CdkField
+            id="to-cdk"
+            label={t("toCdk")}
+            value={toCdk}
+            onChange={handleToCdkChange}
+            description={toCdkDescription}
+            valid={toCdkValid}
+          />
+        </div>
+        <div className={styles.transferAction}>
+          <p id="transfer-tip" className="flex items-start gap-2 text-sm text-(--mc-muted)">
+            <ExclamationCircleIcon className="size-5 shrink-0" />
+            {t("transferTip")}
+          </p>
           <Button
-            onClick={handleTransfer}
+            onPress={handleTransfer}
             isLoading={transfering}
             isDisabled={!fromCdkValid || !toCdkValid}
+            aria-describedby="transfer-tip"
             className={styles.primary}
-            startContent={!transfering && <ArrowsRightLeftIcon />}
           >
             {t("transfer")}
           </Button>
         </div>
-        <div className={styles.note}>{t("transferTip")}</div>
       </section>
     </div>
   );

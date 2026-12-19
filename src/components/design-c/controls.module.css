@@ -1,0 +1,259 @@
+.field {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.filter {
+  width: 9.5rem;
+}
+
+.trigger,
+.fixed,
+.input {
+  z-index: auto;
+  height: auto;
+  min-height: 56px;
+  padding: 6px 40px 6px 13px;
+  border: 1px solid color-mix(in srgb, var(--mc-accent) 20%, var(--mc-border));
+  border-radius: 12px;
+  background: var(--mc-bg);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 7%);
+}
+
+.trigger {
+  cursor: pointer;
+}
+
+.fixed {
+  composes: field;
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--mc-tint) 35%, var(--mc-soft));
+  border-color: var(--mc-border);
+  box-shadow: none;
+}
+
+.fixed select {
+  width: 100%;
+  min-width: 0;
+  appearance: none;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+
+.filter .trigger {
+  min-height: 48px;
+  border-radius: 16px;
+}
+
+.trigger[data-hover] {
+  background: var(--mc-tint);
+}
+
+.trigger[data-hover],
+.input[data-hover] {
+  border-color: var(--mc-accent);
+}
+
+.trigger[data-open],
+.input:focus-within {
+  background: var(--mc-bg);
+  border-color: var(--mc-accent);
+  box-shadow: 0 0 0 3px var(--mc-tint);
+}
+
+.label,
+.input label {
+  position: absolute;
+  top: 7px;
+  left: 14px;
+  padding: 0;
+  pointer-events: none;
+  color: var(--mc-muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.inner {
+  width: 100%;
+  padding: 0;
+}
+
+.field .inner,
+.fixed select {
+  padding-top: 1.125rem;
+}
+
+.value {
+  color: var(--mc-ink);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+
+.field:not([data-has-value]) .trigger .value {
+  color: var(--mc-muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.chevron,
+.confirmed {
+  position: absolute;
+  inset-inline-end: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+/* 上下箭头是对称的，展开时不翻转（覆盖 HeroUI 默认的 rotate-180） */
+.chevron {
+  inset-inline-end: 12px;
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  color: var(--mc-muted);
+  rotate: none;
+}
+
+.trigger:is([data-hover], [data-open]) .chevron {
+  color: var(--mc-ink);
+}
+
+.confirmed {
+  padding: 3px;
+  color: var(--mc-muted);
+  background: color-mix(in srgb, var(--mc-muted) 12%, transparent);
+}
+
+.input {
+  padding-right: 13px;
+  cursor: text;
+}
+
+.input:has(button) {
+  padding-right: 0;
+}
+
+.input label {
+  top: 6px;
+  left: 13px;
+  scale: none;
+  translate: none;
+}
+
+.input [data-slot="inner-wrapper"] {
+  height: 2.625rem;
+  padding: 0;
+}
+
+.input input {
+  min-width: 0;
+  color: var(--mc-ink);
+  caret-color: var(--mc-accent);
+}
+
+.input input::placeholder {
+  color: var(--mc-muted);
+}
+
+.input button {
+  align-self: center;
+  margin: 0;
+  color: var(--mc-muted);
+}
+
+.input button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.input button:hover {
+  color: var(--mc-ink);
+}
+
+.menu {
+  composes: theme from "../layout/theme.module.css";
+  padding: 5px;
+  border-radius: 16px;
+  border: 1px solid var(--mc-border);
+  background: color-mix(in srgb, var(--mc-bg) 94%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 14%),
+    0 2px 6px rgb(0 0 0 / 6%);
+}
+
+.list {
+  padding: 0;
+}
+
+.option {
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--mc-ink);
+}
+
+.title {
+  font-size: 0.9375rem;
+  font-weight: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.option:is([data-hover], [data-focus]) {
+  background: var(--mc-soft);
+}
+
+.option[data-selected] {
+  background: var(--mc-tint);
+  color: var(--mc-accent);
+  font-weight: 600;
+}
+
+.option[data-focus-visible] {
+  outline: 2px solid var(--mc-accent);
+  outline-offset: -2px;
+}
+
+.check {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 500px) {
+  .filter {
+    width: 8.75rem;
+  }
+  .filter:where(:lang(zh)) {
+    width: 7.5rem;
+  }
+  .filter .trigger {
+    padding-inline: 10px 36px;
+  }
+  .option {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+}
+
+@container projects (width < 17rem) {
+  .filter {
+    width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .option {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .menu {
+    background: var(--mc-bg);
+    backdrop-filter: none;
+  }
+}

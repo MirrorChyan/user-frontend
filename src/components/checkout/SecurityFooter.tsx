@@ -4,15 +4,16 @@ import { useTranslations } from "next-intl";
 export default function SecurityFooter() {
   const t = useTranslations("Checkout");
   return (
-    <div className="mt-6">
-      <div className="mb-4 flex items-center justify-center text-sm text-gray-500 dark:text-gray-400">
-        <ShieldCheck className="mr-2 h-4 w-4 text-emerald-500" />
-        <span>{t("securePayment")}</span>
-      </div>
+    <div className="mt-5 text-center text-sm text-(--mc-muted)">
+      <p className="flex items-center justify-center gap-1.5">
+        <ShieldCheck className="size-4" />
+        {t("securePayment")}
+      </p>
       <a
         href="/disclaimer.html"
         target="_blank"
-        className="block text-center text-xs text-gray-500 dark:text-gray-400"
+        rel="noreferrer"
+        className="inline-flex min-h-11 items-center text-[0.8125rem] text-balance underline-offset-2 hover:underline pointer-coarse:underline"
       >
         {t("privacyNotice")}
       </a>

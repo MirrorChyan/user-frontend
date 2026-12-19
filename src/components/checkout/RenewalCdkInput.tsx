@@ -1,20 +1,11 @@
 "use client";
 
-import styles from "@/components/design-a/flow.module.css";
+import styles from "@/components/layout/flow.module.css";
 
-import {
-  Accordion,
-  AccordionItem,
-  Button,
-  Input,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-} from "@heroui/react";
+import AppDialog from "@/components/AppDialog";
+import { Accordion, AccordionItem, Button, Input } from "@heroui/react";
 import { useTranslations } from "next-intl";
-import { HelpCircle } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 
@@ -47,7 +38,8 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
       }
 
       try {
-        const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?cdk=${cdk}`);
+        const query = new URLSearchParams({ cdk });
+        const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${query}`);
         const { ec } = await response.json();
 
         if (ec === 200) {
@@ -84,8 +76,11 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
 
         const result = await performValidation(value);
 
-        lastValidatedValueRef.current = value;
-        lastValidationResultRef.current = result;
+        // 网络错误不缓存，下次支付时重新校验
+        if (result.ec !== 0) {
+          lastValidatedValueRef.current = value;
+          lastValidationResultRef.current = result;
+        }
 
         if (result.isValid) {
           return true;
@@ -114,58 +109,48 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
     }, []);
 
     return (
-      <div className="px-6 py-4">
+      <div className={styles.renewal}>
         <Accordion className="px-0">
           <AccordionItem
             key="renewal"
             aria-label={t("renewalTitle")}
             title={
-              <div className="flex items-center text-sm text-gray-600 dark:text-gray-400">
-                <HelpCircle className="mr-2 h-4 w-4" />
-                <span>{t("renewalTitle")}</span>
-              </div>
+              <span className="flex items-center gap-2 text-(--mc-accent)">
+                <RefreshCw className="size-4 shrink-0" />
+                {t("renewalTitle")}
+              </span>
             }
             classNames={{
-              title: "text-sm font-normal",
-              trigger: "py-2",
-              content: "pt-2 pb-4",
+              title: "text-base",
+              trigger: "min-h-11 py-2",
+              content: "pt-2 pb-1",
             }}
           >
             <Input
+              aria-label={t("oldCdkPlaceholder")}
               placeholder={t("oldCdkPlaceholder")}
               value={value}
+              autoCapitalize="none"
+              autoComplete="off"
+              spellCheck="false"
               onChange={e => handleChange(e.target.value.trim())}
-              color="default"
-              classNames={{
-                input: "font-mono",
-              }}
+              classNames={{ input: "text-base", inputWrapper: styles.inputWrapper }}
             />
           </AccordionItem>
         </Accordion>
 
-        {errorModalOpen && (
-          <Modal
-            isOpen={errorModalOpen}
-            onClose={handleCloseErrorModal}
-            classNames={{
-              base: styles.dialog,
-              header: styles.dialogHeader,
-              body: styles.dialogBody,
-            }}
-          >
-            <ModalContent>
-              <ModalHeader className="flex flex-col gap-1">{t("cdkValidationError")}</ModalHeader>
-              <ModalBody>
-                <p>{errorMessage}</p>
-              </ModalBody>
-              <ModalFooter>
-                <Button color="primary" onPress={handleCloseErrorModal}>
-                  {t("confirmButton")}
-                </Button>
-              </ModalFooter>
-            </ModalContent>
-          </Modal>
-        )}
+        <AppDialog
+          size="md"
+          open={errorModalOpen}
+          title={t("cdkValidationError")}
+          onClose={handleCloseErrorModal}
+          dismissable
+        >
+          <p>{errorMessage}</p>
+          <Button className={`${styles.primary} mt-3`} onPress={handleCloseErrorModal}>
+            {t("confirmButton")}
+          </Button>
+        </AppDialog>
       </div>
     );
   }

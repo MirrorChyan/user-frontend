@@ -1,5 +1,6 @@
-import styles from "@/components/design-a/flow.module.css";
-import { ShieldCheck } from "lucide-react";
+import styles from "@/components/layout/flow.module.css";
+import PlanTitle from "@/components/PlanTitle";
+import { ReceiptText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
 
@@ -26,60 +27,43 @@ export default function OrderSummaryCard({
   const { finalPrice, originPrice, currentPrice, hasDiscount } = priceInfo;
 
   return (
-    <div className={`${styles.section} border-b border-gray-100 dark:border-gray-700`}>
-      <h3 className={styles.sectionTitle}>
-        <ShieldCheck className="mr-2 h-5 w-5 text-indigo-600" />
+    <>
+      <h2 className={styles.sectionTitle}>
+        <ReceiptText className="size-5" />
         {t("orderSummary")}
-      </h3>
-
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-gray-600 dark:text-gray-400">{t("productName")}</span>
-          <span className="font-medium text-gray-900 dark:text-white">
-            {gT.has?.(`planTitle.${planInfo.title}`)
-              ? gT(`planTitle.${planInfo.title}`)
-              : planInfo.title}
-          </span>
+      </h2>
+      <dl className={styles.summary}>
+        <div>
+          <dt>{t("productName")}</dt>
+          <dd>
+            <PlanTitle title={planInfo.title} />
+          </dd>
         </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-gray-600 dark:text-gray-400">
-            {t(hasDiscount ? "originalPrice" : "Price")}
-          </span>
-          <span
-            className={
-              hasDiscount
-                ? "text-gray-500 line-through dark:text-gray-400"
-                : "font-medium text-gray-900 dark:text-white"
-            }
-          >
-            {`${gT("priceSymbol")} ${originPrice}`}
-          </span>
+        <div>
+          <dt>{t(hasDiscount ? "originalPrice" : "Price")}</dt>
+          <dd className={hasDiscount ? "text-(--mc-muted) line-through" : undefined}>
+            {gT("priceSymbol")} {originPrice}
+          </dd>
         </div>
-
         {hasDiscount && (
-          <div className="flex items-center justify-between">
-            <span className="text-gray-600 dark:text-gray-400">{t("discountPrice")}</span>
-            <span className="font-medium text-emerald-600 dark:text-emerald-400">
-              {`${gT("priceSymbol")} ${currentPrice}`}
-            </span>
+          <div>
+            <dt>{t("discountPrice")}</dt>
+            <dd className="text-emerald-700 dark:text-emerald-400">
+              {gT("priceSymbol")} {currentPrice}
+            </dd>
           </div>
         )}
-
-        <div className="flex items-center justify-between">
-          <span className="text-gray-600 dark:text-gray-400">{t("paymentMethod")}</span>
-          <span className="font-medium text-gray-900 dark:text-white">{t(paymentMethod)}</span>
+        <div className={styles.summaryPayment}>
+          <dt>{t("paymentMethod")}</dt>
+          <dd>{t(paymentMethod)}</dd>
         </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-lg font-semibold text-gray-900 dark:text-white">
-            {t("totalAmount")}
-          </span>
-          <span className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+        <div className={styles.total}>
+          <dt>{t("totalAmount")}</dt>
+          <dd>
             {gT("priceSymbol")} {finalPrice}
-          </span>
+          </dd>
         </div>
-      </div>
-    </div>
+      </dl>
+    </>
   );
 }

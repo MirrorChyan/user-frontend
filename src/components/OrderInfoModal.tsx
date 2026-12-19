@@ -3,6 +3,8 @@
 import { useTranslations, useFormatter } from "next-intl";
 import AppDialog from "@/components/AppDialog";
 import { useEffect, useMemo, useState } from "react";
+import styles from "@/components/layout/flow.module.css";
+import Spinner from "@/components/checkout/Spinner";
 import CdkDisplay from "@/components/checkout/CdkDisplay";
 import { AlertCircle, CheckCircle } from "lucide-react";
 import QQGroupLink from "@/components/QQGroupLink";
@@ -48,7 +50,7 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
   const loading = !current;
   const orderInfo = current?.orderInfo ?? null;
   const isExpired = current?.isExpired ?? false;
-  const error = current?.error ?? null;
+  const errorKey = current?.error ? `msg.${current.error}` : "orderNotFound";
 
   // 依赖需与 React Compiler 推断的一致，否则整个组件会被跳过优化
   const expiredAt = orderInfo?.expired_at;
@@ -84,45 +86,23 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
   return (
     <AppDialog open title={t("orderInfo")} onClose={onClose} dismissable>
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-12">
-          <svg
-            className="mb-4 h-12 w-12 animate-spin text-indigo-600"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="4"
-            ></circle>
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            ></path>
-          </svg>
-          <p className="text-gray-500 dark:text-gray-400">{t("loading")}</p>
+        <div
+          role="status"
+          className="flex flex-col items-center justify-center gap-4 py-12 text-(--mc-muted)"
+        >
+          <Spinner className="text-(--mc-accent)" />
+          {t("loading")}
         </div>
       ) : orderInfo && orderInfo.cdk ? (
         <div className="text-center">
-          <div className="mb-6 flex justify-center">
-            <div
-              className={`rounded-full p-3 ${isExpired ? "bg-amber-100 dark:bg-amber-900/30" : "bg-green-100 dark:bg-green-900/30"}`}
-            >
-              {isExpired ? (
-                <AlertCircle className="h-12 w-12 text-amber-600" />
-              ) : (
-                <CheckCircle className="h-12 w-12 text-green-600" />
-              )}
-            </div>
-          </div>
-          <h4 className="mb-4 text-xl font-semibold text-gray-900 dark:text-white">
+          {isExpired ? (
+            <AlertCircle className="mx-auto mb-4 size-12 text-amber-700 dark:text-amber-400" />
+          ) : (
+            <CheckCircle className="mx-auto mb-4 size-12 text-emerald-700 dark:text-emerald-400" />
+          )}
+          <h2 className="mb-5 text-xl font-semibold">
             {isExpired ? t("orderExpired") : t("thanksForBuying")}
-          </h4>
+          </h2>
           <CdkDisplay
             cdk={orderInfo.cdk}
             customOrderId={
@@ -132,35 +112,27 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
             }
           />
           {orderInfo.expired_at && formattedTime && (
-            <p className="mb-4 text-gray-600 dark:text-gray-300">
+            <p className="text-sm text-(--mc-muted)">
               <span>{t("expireAt", { time: formattedTime })}</span>
               {!isExpired && relativeTime && <span>{t("timeLeft", { relativeTime })}</span>}
             </p>
           )}
-          <p className="mt-6 text-center text-sm">
-            <QQGroupLink text={t("haveQuestion")} />
-          </p>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-12">
-          <div className="mb-4 rounded-full bg-red-100 p-3 dark:bg-red-900/30">
-            <AlertCircle className="h-12 w-12 text-red-600 dark:text-red-400" />
-          </div>
-          <h4 className="mb-4 text-xl font-semibold text-gray-900 dark:text-white">
-            {error ? t(`msg.${error}`) : t("orderNotFound")}
-          </h4>
-          <Link href="/get-key">
-            <button
-              type="button"
-              className="mt-4 flex justify-center rounded-md bg-indigo-500 px-6 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-            >
-              {t("goBack")}
-            </button>
+        <div className="text-center">
+          <AlertCircle className="mx-auto mb-4 size-12 text-red-700 dark:text-red-400" />
+          <h2 className="mb-6 text-xl font-semibold">
+            {t.has(errorKey) ? t(errorKey) : t("queryFailed")}
+          </h2>
+          <Link href="/get-key" className={styles.primary}>
+            {t("goBack")}
           </Link>
-          <p className="mt-6 text-center text-sm">
-            <QQGroupLink text={t("haveQuestion")} />
-          </p>
         </div>
+      )}
+      {!loading && (
+        <p className="text-center text-sm">
+          <QQGroupLink text={t("haveQuestion")} />
+        </p>
       )}
     </AppDialog>
   );

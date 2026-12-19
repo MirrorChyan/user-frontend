@@ -1,16 +1,12 @@
 "use client";
 
-import ProjectCard, { ProjectCardAppearance, ProjectCardProps } from "@/components/ProjectCard";
+import ProjectCard, { ProjectCardComponents, ProjectCardProps } from "@/components/ProjectCard";
 import { useSearchParams } from "next/navigation";
 
 export default function ProjectCardView({
   projects,
-  appearance,
-}: {
-  projects: Array<ProjectCardProps>;
-  /** 不传时使用原版卡片外观 */
-  appearance?: ProjectCardAppearance;
-}) {
+  ...components
+}: { projects: ProjectCardProps[] } & ProjectCardComponents) {
   const searchParams = useSearchParams();
   const rid = searchParams.get("rid");
 
@@ -24,7 +20,7 @@ export default function ProjectCardView({
           archParam={searchParams.get("arch")}
           channelParam={searchParams.get("channel")}
           {...project}
-          appearance={appearance}
+          {...components}
         />
       ))}
     </>

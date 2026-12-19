@@ -375,6 +375,8 @@
     "choosePlan": "Choose your plan",
     "planAction": "Subscribe",
     "popular": "Popular",
+    "annualBadge": "Long-term",
+    "monthlyPrice": "≈ {price} / mo",
     "morePlans": "More plans",
     "allProjects": "All",
     "applicationProjects": "Apps",

@@ -65,9 +65,9 @@ var _hmt = _hmt || [];
       </head>
       <body>
         <PageviewTracker />
-        <Providers>
-          <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
-        </Providers>
+        <NextIntlClientProvider messages={messages}>
+          <Providers>{children}</Providers>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,7 +1,7 @@
 import { Copy } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { addToast } from "@heroui/toast";
+import { addToast } from "@/components/AppToast";
 import { copyText } from "@/lib/utils/clipboard";
 import { forgetPendingOrder } from "@/lib/utils/pendingOrders";
 import styles from "@/components/layout/flow.module.css";
@@ -43,8 +43,8 @@ export default function CdkDisplay({
   const copy = async () => {
     const copied = await copyText(cdk);
     addToast({
-      color: copied ? "success" : "danger",
-      description: copied ? t("copySuccess") : t("copyFailed"),
+      type: copied ? "success" : "danger",
+      title: copied ? t("copySuccess") : t("copyFailed"),
     });
   };
 

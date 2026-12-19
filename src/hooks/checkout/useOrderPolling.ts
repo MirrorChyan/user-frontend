@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { addToast } from "@heroui/toast";
+import { addToast } from "@/components/AppToast";
 import { queryPaidOrder, type PaidOrder } from "@/app/requests/order";
 import type { PendingOrder } from "@/lib/utils/pendingOrders";
 
@@ -37,8 +37,8 @@ export function useOrderPolling(order: PendingOrder | undefined) {
       } catch {
         if (controller.signal.aborted) return;
         addToast({
-          color: "warning",
-          description: t("errorWithPollingOrder"),
+          type: "warning",
+          title: t("errorWithPollingOrder"),
         });
       }
       pollTimer = setTimeout(poll, POLL_INTERVAL);

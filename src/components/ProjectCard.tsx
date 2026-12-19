@@ -15,7 +15,7 @@ import {
   useDisclosure,
 } from "@heroui/react";
 import { useLocale, useTranslations } from "next-intl";
-import { addToast } from "@heroui/toast";
+import { addToast } from "@/components/AppToast";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { ArrowTopRightOnSquareIcon, EyeIcon, EyeSlashIcon } from "@heroicons/react/16/solid";
 import { detectPlatform, isInAppBrowser } from "@/lib/utils/browserDetection";
@@ -333,29 +333,29 @@ export default function ProjectCard({
   const queryUrl = async (type: "Share" | "Download") => {
     if (!selectedChannel) {
       addToast({
-        description: t("noChannel"),
-        color: "warning",
+        title: t("noChannel"),
+        type: "warning",
       });
       return;
     }
     if (!selectedOs) {
       addToast({
-        description: t("noOs"),
-        color: "warning",
+        title: t("noOs"),
+        type: "warning",
       });
       return;
     }
     if (!selectedArch) {
       addToast({
-        description: t("noArch"),
-        color: "warning",
+        title: t("noArch"),
+        type: "warning",
       });
       return;
     }
     if (!cdk.trim()) {
       addToast({
-        description: t("noCDKey"),
-        color: "warning",
+        title: t("noCDKey"),
+        type: "warning",
       });
       return;
     }
@@ -386,19 +386,19 @@ export default function ProjectCard({
     setLoading({ loading: false, type });
 
     if (!result) {
-      addToast({ description: common("networkError"), color: "danger" });
+      addToast({ title: common("networkError"), type: "danger" });
       return;
     }
     if (result.status === "error") {
       // code 为 1 时直接展示后端返回的信息，其余错误码使用本地化文案
       addToast({
-        description: result.code === 1 ? result.msg : t(result.code.toString()),
-        color: "warning",
+        title: result.code === 1 ? result.msg : t(result.code.toString()),
+        type: "warning",
       });
       return;
     }
     if (result.status === "noUrl") {
-      addToast({ description: result.msg, color: "danger" });
+      addToast({ title: result.msg, type: "danger" });
       return;
     }
 
@@ -421,8 +421,8 @@ export default function ProjectCard({
     if (await copyText(link)) {
       setShareUrl("");
       addToast({
-        description: t("shared"),
-        color: "primary",
+        title: t("shared"),
+        type: "success",
       });
     } else {
       setShareUrl(link);
@@ -459,13 +459,7 @@ export default function ProjectCard({
   const openModal = () => {
     if (!download) {
       addToast({
-        variant: "solid",
-        description: p
-          .rich("onlyInternalUpdate", {
-            name,
-          })
-          ?.toString(),
-        color: "secondary",
+        title: p("onlyInternalUpdate", { name }),
       });
       return;
     }
@@ -650,7 +644,11 @@ export default function ProjectCard({
                     <Input
                       label={t("shareLink")}
                       description={t("copyShareLinkManually")}
-                      classNames={{ inputWrapper: styles.inputWrapper }}
+                      classNames={{
+                        inputWrapper: downloadClassNames?.cdk ?? styles.inputWrapper,
+                        input: "text-base",
+                        description: "text-sm text-(--mc-muted)",
+                      }}
                       value={shareUrl}
                       isReadOnly
                       autoFocus
@@ -660,11 +658,11 @@ export default function ProjectCard({
                       }}
                       endContent={
                         <Button
-                          className="min-h-11"
-                          variant="flat"
+                          className="min-h-11 rounded-full bg-transparent text-sm font-medium text-(--mc-accent)"
+                          variant="light"
                           onPress={async () => {
                             if (await copyText(shareUrl)) {
-                              addToast({ description: t("shared"), color: "primary" });
+                              addToast({ title: t("shared"), type: "success" });
                             }
                           }}
                         >

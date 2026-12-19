@@ -182,7 +182,7 @@ export default function StatLineChart({ statData, animationCycle }: Props) {
 
   const dates = useMemo(() => {
     const dateSet = new Set<string>();
-    rids.forEach(rid => Object.keys(statData[rid]).forEach(d => dateSet.add(d)));
+    rids.forEach(rid => Object.keys(statData[rid] ?? {}).forEach(d => dateSet.add(d)));
     return [...dateSet].sort();
   }, [statData, rids]);
 

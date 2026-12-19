@@ -157,7 +157,8 @@ export default function Checkout(params: CheckoutProps) {
 
     const orderInfo = result.data;
     startOrder(orderInfo.custom_order_id);
-    setPayOnNewPage(result.payOnNewPage ?? false);
+    // 只返回表单时按表单支付展示，等待弹窗没有可跳转的链接
+    setPayOnNewPage(Boolean(result.payOnNewPage && orderInfo.pay_url));
 
     // 如果是移动端H5支付且有支付链接，自动打开
     // 此时已经过了多次 await，Safari 等可能拦截弹窗，等待弹窗里提供手动打开的按钮

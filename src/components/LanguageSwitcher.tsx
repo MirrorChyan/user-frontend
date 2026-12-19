@@ -16,8 +16,10 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
   const otherLocale = isZh ? "en" : "zh";
 
   const toggleLocale = () => {
+    // usePathname 不含查询参数和锚点
+    const { search, hash } = window.location;
     startTransition(() => {
-      router.replace(pathname, { locale: otherLocale });
+      router.replace(`${pathname}${search}${hash}`, { locale: otherLocale });
     });
   };
 

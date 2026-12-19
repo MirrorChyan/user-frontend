@@ -310,7 +310,14 @@
       "401": "Authentication failed. Check your RID and secret key.",
       "404": "Turn on “Query by check-in source” and try again.",
       "network": "Unable to reach the dashboard. Check your connection and try again.",
+      "invalidToken": "The secret key can only contain letters, numbers and symbols. Check for extra characters.",
       "default": "Unable to load the dashboard. Try again later."
+    },
+    "platforms": {
+      "yimapay": "Yimapay",
+      "afdian": "Afdian",
+      "weixin": "WeChat Pay",
+      "alipay": "Alipay"
     },
     "dashboardTitle": "MirrorChyan x {rid} {date} Data Dashboard",
     "export": "Export CSV file",

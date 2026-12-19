@@ -37,7 +37,7 @@ export default function ProjectsCatalogB({ projects }: { projects: ProjectCardPr
     document.getElementById("catalog-heading")?.scrollIntoView({ block: "start" });
   };
   return (
-    <section className={styles.catalog}>
+    <section>
       <div className={styles.categories} role="group" aria-label={p("categories")}>
         {categories.map(item => (
           <button

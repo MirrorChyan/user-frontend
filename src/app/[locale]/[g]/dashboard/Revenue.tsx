@@ -22,6 +22,7 @@ import {
   formatDashboardDayKeyFromDate,
   getDashboardMonth,
   parseDashboardAmount,
+  parseDashboardCount,
 } from "@/app/[locale]/[g]/dashboard/utils";
 
 type RevenueProps = {
@@ -59,37 +60,28 @@ const PLATFORM_FEE_RATES: Record<string, number> = {
   alipay: 0.006,
 };
 
-const PLATFORM_LABELS: Record<string, string> = {
-  yimapay: "易码付",
-  afdian: "爱发电",
-  weixin: "微信",
-  alipay: "支付宝",
-};
-
-function csvCell(value: string | number | Date) {
-  const text = String(value);
+function csvCell(value: string | number | boolean | Date | null | undefined) {
+  let text = value == null ? "" : String(value);
+  // 防止 source 等外部字段被表格软件当公式执行，合法数字保持原样
+  if (/^[=+\-@\t\r]/.test(text) && !Number.isFinite(Number(text))) {
+    text = "'" + text;
+  }
   return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
 }
 
 // Function to prepare chart data by grouping
 function prepareChartData(data: RevenueType[], key: keyof RevenueType): ChartDataItem[] {
-  const grouped: Record<string, { amount: number; count: number }> = data.reduce(
-    (acc, item) => {
-      const keyValue = String(item[key]);
-      const amount = parseDashboardAmount(item.amount);
-      const count = Number(item.buy_count);
+  // 分组值来自客户端，用 Map 避免命中 "constructor" 等原型属性
+  const grouped = new Map<string, { amount: number; count: number }>();
+  data.forEach(item => {
+    const keyValue = String(item[key]);
+    const group = grouped.get(keyValue) ?? { amount: 0, count: 0 };
+    group.amount += parseDashboardAmount(item.amount);
+    group.count += parseDashboardCount(item.buy_count);
+    grouped.set(keyValue, group);
+  });
 
-      if (!acc[keyValue]) {
-        acc[keyValue] = { amount: 0, count: 0 };
-      }
-      acc[keyValue].amount += amount;
-      acc[keyValue].count += count;
-      return acc;
-    },
-    {} as Record<string, { amount: number; count: number }>
-  );
-
-  return Object.entries(grouped).map(([name, { amount, count }]) => ({
+  return [...grouped].map(([name, { amount, count }]) => ({
     name,
     amount: parseFloat(amount.toFixed(2)),
     count,
@@ -248,17 +240,17 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
 
     if (filterDate) {
       data = data.filter(item => {
-        return formatDashboardDayKeyFromDate(item.activated_at, targetMonth) === filterDate;
+        return formatDashboardDayKeyFromDate(item.activated_at) === filterDate;
       });
     }
 
     return data;
-  }, [revenueData, filters, filterDate, targetMonth]);
+  }, [revenueData, filters, filterDate]);
 
   const { totalCount, totalAmount, refundedCount, refundedAmount } = useMemo(() => {
     return filteredData.reduce(
       (acc, cur) => {
-        const buyCount = Number(cur.buy_count) || 0;
+        const buyCount = parseDashboardCount(cur.buy_count);
         const amount = parseDashboardAmount(cur.amount);
 
         acc.totalCount += buyCount;
@@ -302,32 +294,38 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
   }, [filteredData]);
 
   const estimatedRevenue = useMemo(() => {
-    const platformMap: Record<
+    const platformMap = new Map<
       string,
       { amount: number; fee: number; received: number; dividend: number; feeRate: number }
-    > = {};
+    >();
 
     filteredData.forEach(item => {
       if (item.blocked) return;
 
-      const platform = item.platform;
+      const platform = String(item.platform);
       const amount = parseDashboardAmount(item.amount);
-      const feeRate = PLATFORM_FEE_RATES[platform] ?? 0;
+      const feeRate = Object.hasOwn(PLATFORM_FEE_RATES, platform)
+        ? PLATFORM_FEE_RATES[platform]
+        : 0;
+      const d = platformMap.get(platform) ?? {
+        amount: 0,
+        fee: 0,
+        received: 0,
+        dividend: 0,
+        feeRate,
+      };
 
-      if (!platformMap[platform]) {
-        platformMap[platform] = { amount: 0, fee: 0, received: 0, dividend: 0, feeRate };
-      }
-
-      platformMap[platform].amount += amount;
-      platformMap[platform].fee += amount * feeRate;
-      platformMap[platform].received += amount * (1 - feeRate);
-      platformMap[platform].dividend += amount * (1 - feeRate) * 0.5;
+      d.amount += amount;
+      d.fee += amount * feeRate;
+      d.received += amount * (1 - feeRate);
+      d.dividend += amount * (1 - feeRate) * 0.5;
+      platformMap.set(platform, d);
     });
 
-    const platforms = Object.entries(platformMap)
+    const platforms = [...platformMap]
       .map(([name, d]) => ({
         name,
-        label: PLATFORM_LABELS[name] || name,
+        label: Object.hasOwn(PLATFORM_FEE_RATES, name) ? t(`platforms.${name}`) : name,
         amount: parseFloat(d.amount.toFixed(2)),
         fee: parseFloat(d.fee.toFixed(2)),
         received: parseFloat(d.received.toFixed(2)),
@@ -339,7 +337,7 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
     const total = parseFloat(platforms.reduce((sum, d) => sum + d.dividend, 0).toFixed(2));
 
     return { platforms, total };
-  }, [filteredData]);
+  }, [filteredData, t]);
 
   // 在点击回调中同步触发下载，Safari 才不会拦截
   const handleExport = () => {

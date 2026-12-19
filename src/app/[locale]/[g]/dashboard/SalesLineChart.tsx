@@ -21,6 +21,7 @@ import {
   startOfMonth,
 } from "date-fns";
 import { RevenueType } from "@/app/[locale]/[g]/dashboard/page";
+import { parseDashboardAmount, parseDashboardCount } from "@/app/[locale]/[g]/dashboard/utils";
 import styles from "@/components/dashboard/dashboard.module.css";
 import { useTranslations } from "next-intl";
 
@@ -112,6 +113,7 @@ export default function SalesLineChart({ revenueData, date }: PropsType) {
 
     revenueData.forEach(item => {
       const date = parseISO(String(item.activated_at));
+      if (Number.isNaN(date.getTime())) return;
       let key: Date;
 
       switch (timeRange) {
@@ -135,8 +137,8 @@ export default function SalesLineChart({ revenueData, date }: PropsType) {
         };
       }
 
-      groupedData[isoKey].sumAmount += parseFloat(item.amount);
-      groupedData[isoKey].sumCount += item.buy_count;
+      groupedData[isoKey].sumAmount += parseDashboardAmount(item.amount);
+      groupedData[isoKey].sumCount += parseDashboardCount(item.buy_count);
     });
     const result = Object.values(groupedData)
       .sort((a, b) => a.time.getTime() - b.time.getTime())

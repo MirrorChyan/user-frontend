@@ -2,7 +2,7 @@
 
 import styles from "@/components/layout/flow.module.css";
 
-import { useMemo, useRef, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import {
   Button,
   Input,
@@ -304,24 +304,6 @@ export default function ProjectCard({
     window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
   };
 
-  const handleChannelChange = (value: string) => {
-    setChannel(value);
-    setOs("");
-    setArch("");
-    updateUrlParams(value, "", "");
-  };
-
-  const handleOSChange = (value: string) => {
-    setOs(value);
-    setArch("");
-    updateUrlParams(selectedChannel, value, "");
-  };
-
-  const handleArchChange = (value: string) => {
-    setArch(value);
-    updateUrlParams(selectedChannel, selectedOs, value);
-  };
-
   // 互斥的状态
   const [loading, setLoading] = useState<{
     loading: boolean;
@@ -329,6 +311,37 @@ export default function ProjectCard({
   }>({
     loading: false,
   });
+
+  // 关闭弹窗或修改选项后作废在途请求
+  const queryId = useRef(0);
+  const cancelPendingQuery = () => {
+    if (!loading.loading) return;
+    queryId.current += 1;
+    setLoading({ loading: false });
+  };
+  const loadingTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(loadingTimer.current), []);
+
+  const handleChannelChange = (value: string) => {
+    cancelPendingQuery();
+    setChannel(value);
+    setOs("");
+    setArch("");
+    updateUrlParams(value, "", "");
+  };
+
+  const handleOSChange = (value: string) => {
+    cancelPendingQuery();
+    setOs(value);
+    setArch("");
+    updateUrlParams(selectedChannel, value, "");
+  };
+
+  const handleArchChange = (value: string) => {
+    cancelPendingQuery();
+    setArch(value);
+    updateUrlParams(selectedChannel, selectedOs, value);
+  };
 
   const queryUrl = async (type: "Share" | "Download") => {
     if (!selectedChannel) {
@@ -378,11 +391,13 @@ export default function ProjectCard({
       user_agent: "mirrorchyan_web",
     });
 
+    const id = ++queryId.current;
     setLoading({ loading: true, type });
     const result = await fetchLatestDownload(targetResource, query).catch((error: unknown) => {
       console.error(error);
       return null;
     });
+    if (id !== queryId.current) return;
     setLoading({ loading: false, type });
 
     if (!result) {
@@ -453,7 +468,8 @@ export default function ProjectCard({
     setIsLoadingAnimation(true);
 
     // 糊点安慰剂)
-    setTimeout(() => {
+    clearTimeout(loadingTimer.current);
+    loadingTimer.current = setTimeout(() => {
       setIsLoadingAnimation(false);
     }, 1000);
   };
@@ -471,8 +487,11 @@ export default function ProjectCard({
 
   const onModalClose = () => {
     onClose();
+    queryId.current += 1;
+    setLoading({ loading: false });
+    clearTimeout(loadingTimer.current);
     const s = new URLSearchParams(window.location.search);
-    s.delete("rid");
+    for (const key of ["rid", "channel", "os", "arch"]) s.delete(key);
     // URLSearchParams.size 在 Chrome 113 / Safari 17 以下不存在
     if (s.toString() === "") {
       window.history.replaceState(null, "", window.location.pathname);
@@ -608,7 +627,10 @@ export default function ProjectCard({
                         placeholder={t("noCDKey")}
                         value={cdk}
                         type={isPasswordVisible ? "text" : "password"}
-                        onChange={e => setCdk(e.target.value)}
+                        onChange={e => {
+                          cancelPendingQuery();
+                          setCdk(e.target.value);
+                        }}
                         className="w-full"
                         // 字号小于 16px 时 iOS Safari 聚焦会自动放大页面，弹窗随之缩小
                         classNames={{
@@ -632,8 +654,9 @@ export default function ProjectCard({
                       />
                     </div>
                     <Link
-                      href="/"
+                      href={`/${locale}/get-start`}
                       target="_blank"
+                      rel="noopener"
                       size="sm"
                       underline="hover"
                       className="min-h-11 self-end text-(--mc-accent) sm:self-center"
@@ -706,6 +729,8 @@ export default function ProjectCard({
                   className={`${styles.primary} w-full`}
                   onPress={() => {
                     dialogBody.current?.focus();
+                    clearTimeout(loadingTimer.current);
+                    setIsLoadingAnimation(false);
                     setDownloadStarted(false);
                   }}
                 >
@@ -723,6 +748,7 @@ export default function ProjectCard({
                   <Button
                     className={styles.secondary}
                     onPress={handleShare}
+                    isDisabled={loading.loading}
                     isLoading={loading.loading && loading.type === "Share"}
                   >
                     {t("shareLink")}
@@ -730,6 +756,7 @@ export default function ProjectCard({
                   <Button
                     className={styles.primary}
                     onPress={handleDownload}
+                    isDisabled={loading.loading}
                     isLoading={loading.loading && loading.type === "Download"}
                   >
                     {t("download")}

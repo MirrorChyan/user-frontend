@@ -51,13 +51,14 @@ export default function CdkDisplay({
   return (
     <>
       <p className="mb-2 text-sm text-(--mc-muted)">{t("yourKey")}</p>
-      <button type="button" className={styles.keyBox} onClick={copy}>
+      {/* 按钮内文字在 Safari 和 Firefox 中无法选中，复制失败时需要手动复制 CDK */}
+      <div className={styles.keyBox}>
         <span className="font-mono select-all">{cdk}</span>
-        <span className="flex items-center gap-1.5 text-sm font-medium text-(--mc-accent)">
+        <button type="button" className={styles.keyCopy} onClick={copy}>
           <Copy className="size-4" />
           {t("copy")}
-        </span>
-      </button>
+        </button>
+      </div>
     </>
   );
 }

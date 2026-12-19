@@ -19,18 +19,35 @@ type LoginFormProps = {
 
 type StatResponse = { ec: number; data?: StatData };
 
+// 请求头含非 Latin-1 字符时 fetch 直接抛错
+const TOKEN_PATTERN = /^[\x21-\x7e]+$/;
+
+// 网关错误页不是 JSON，返回 null 以区别于断网
+async function readJson<T>(res: Response) {
+  const data: unknown = await res.json().catch(() => null);
+  return data !== null && typeof data === "object" ? (data as Partial<T>) : null;
+}
+
+function normalizeRid(value: string) {
+  const rids = value
+    .split(/[,，]/)
+    .map(rid => rid.trim())
+    .filter(Boolean);
+  return [...new Set(rids)].join(",");
+}
+
 async function fetchDashboardData(rid: string, token: string, month: string, isUa: boolean) {
   const headers = { Authorization: token };
   const revenueQuery = new URLSearchParams({ rid, date: month, is_ua: String(+isUa) });
   const statQuery = new URLSearchParams({ rid });
   const [revenueRes, statRes] = await Promise.all([
-    fetch(`${CLIENT_BACKEND}/api/billing/revenue?${revenueQuery}`, { headers }).then(
-      res => res.json() as Promise<RevenueResponse>
+    fetch(`${CLIENT_BACKEND}/api/billing/revenue?${revenueQuery}`, { headers }).then(res =>
+      readJson<RevenueResponse>(res)
     ),
     // 统计数据是可选的，失败时不影响收益数据展示
     fetch(`${CLIENT_BACKEND}/api/billing/stat/resources?${statQuery}`, { headers })
-      .then(res => res.json() as Promise<StatResponse>)
-      .catch((): StatResponse => ({ ec: -1 })),
+      .then(res => readJson<StatResponse>(res))
+      .catch(() => null),
   ]);
   return { revenueRes, statRes };
 }
@@ -46,10 +63,11 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    if (isLoading) return;
     const formData = new FormData(e.currentTarget);
-    const month = `${formData.get("year")}${formData.get("month")}`;
-    const rid = (formData.get("rid") as string)?.trim();
-    const token = (formData.get("token") as string)?.trim();
+    const month = `${formData.get("year") ?? ""}${formData.get("month") ?? ""}`;
+    const rid = normalizeRid(String(formData.get("rid") ?? ""));
+    const token = String(formData.get("token") ?? "").trim();
 
     if (!rid || !token) {
       closeAll();
@@ -57,6 +75,17 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
         title: t("requiredFields"),
         type: "warning",
       });
+      return;
+    }
+    if (!TOKEN_PATTERN.test(token)) {
+      closeAll();
+      addToast({ title: t("errors.invalidToken"), type: "warning" });
+      return;
+    }
+    // 水合前年月选择器还没有值
+    if (!/^\d{6}$/.test(month)) {
+      closeAll();
+      addToast({ title: t("errors.400"), type: "warning" });
       return;
     }
 
@@ -67,8 +96,13 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
     });
     setIsLoading(false);
 
-    if (!result || result.revenueRes.ec !== 200) {
-      const errorKey = result ? `errors.${result.revenueRes.ec}` : "errors.network";
+    const revenueRes = result?.revenueRes;
+    if (!revenueRes || revenueRes.ec !== 200) {
+      const errorKey = !result
+        ? "errors.network"
+        : revenueRes
+          ? `errors.${revenueRes.ec}`
+          : "errors.default";
       closeAll();
       addToast({
         title: t.has(errorKey) ? t(errorKey) : t("errors.default"),
@@ -77,9 +111,10 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
       return;
     }
 
-    const { revenueRes, statRes } = result;
-    const statData: StatData = statRes.ec === 200 ? (statRes.data ?? {}) : {};
-    onLoginSuccess(revenueRes.data, rid, month, statData);
+    const statRes = result.statRes;
+    const statData: StatData = statRes?.ec === 200 ? (statRes.data ?? {}) : {};
+    const revenueData = Array.isArray(revenueRes.data) ? revenueRes.data : [];
+    onLoginSuccess(revenueData, rid, month, statData);
   };
 
   return (

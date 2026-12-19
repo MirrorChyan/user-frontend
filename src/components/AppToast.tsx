@@ -30,14 +30,27 @@ type ToastOptions = {
   timeout?: number;
 };
 
+// 自然退场期间 isToastClosing 仍为 false，只复用 HeroUI 默认 6 秒内还不会退场的提示
+const DEFAULT_TIMEOUT = 6000;
+const REUSE_WINDOW = DEFAULT_TIMEOUT - 1000;
+const shortToastCreatedAt = new Map<string, number>();
+
 export function addToast({ type = "info", ...options }: ToastOptions) {
   const queue = getToastQueue();
   const loading = type === "loading";
   const timeout = loading ? 0 : options.timeout;
   // 连续点击或轮询失败时只显示一次相同的短提示。常驻消息按各自的订单独立关闭。
   if (timeout === undefined) {
+    const now = Date.now();
+    for (const [key, createdAt] of shortToastCreatedAt) {
+      if (now - createdAt >= REUSE_WINDOW) shortToastCreatedAt.delete(key);
+    }
     const existing = queue.visibleToasts.find(
-      toast => toast.content.title === options.title && !isToastClosing(toast.key)
+      toast =>
+        shortToastCreatedAt.has(toast.key) &&
+        toast.content.title === options.title &&
+        toast.content.description === options.description &&
+        !isToastClosing(toast.key)
     );
     if (existing) return existing.key;
   }
@@ -57,6 +70,7 @@ export function addToast({ type = "info", ...options }: ToastOptions) {
       exit: { opacity: 0, transition: { duration: 0.15 } },
     },
   });
+  if (timeout === undefined) shortToastCreatedAt.set(key, Date.now());
   return key;
 }
 

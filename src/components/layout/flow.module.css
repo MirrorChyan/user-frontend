@@ -470,10 +470,23 @@
   border-radius: 12px;
   background: var(--mc-soft);
   overflow-wrap: anywhere;
+}
+
+.keyCopy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -12px -8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--mc-accent);
+  font-size: 0.875rem;
+  font-weight: 500;
   cursor: pointer;
 }
 
-.keyBox:hover {
+.keyCopy:hover {
   background: var(--mc-tint);
 }
 

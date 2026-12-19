@@ -5,6 +5,7 @@ import {
   formatDashboardDayKeyFromDate,
   getDashboardMonth,
   parseDashboardAmount,
+  parseDashboardCount,
 } from "@/app/[locale]/[g]/dashboard/utils";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -41,9 +42,10 @@ export default function SalesList({ listData, date, activeDate, onDateClick }: P
     const currentMonth = now.getMonth() + 1;
 
     const dates: number[] = [];
-    // 只有当年份和月份都匹配当前时间时，才使用当前日期作为最后一天
-    const lastDay =
-      currentYear === targetYear && currentMonth === targetMonth ? now.getDate() : daysInMonth;
+    // 当月只列到今天，未来月份不列出全是 0 的日期
+    const target = targetYear * 12 + targetMonth;
+    const current = currentYear * 12 + currentMonth;
+    const lastDay = target > current ? 0 : target === current ? now.getDate() : daysInMonth;
 
     for (let i = 1; i <= lastDay; i++) {
       dates.push(i);
@@ -56,7 +58,7 @@ export default function SalesList({ listData, date, activeDate, onDateClick }: P
     const groupedData = groupBy(
       listData.map(item => ({
         ...item,
-        activated_at: formatDashboardDayKeyFromDate(item.activated_at, targetMonth),
+        activated_at: formatDashboardDayKeyFromDate(item.activated_at),
       })),
       item => item.activated_at
     );
@@ -72,7 +74,10 @@ export default function SalesList({ listData, date, activeDate, onDateClick }: P
           date: key,
         });
       } else {
-        const count = Number(groupedData[key].reduce((acc, cur) => acc + Number(cur.buy_count), 0));
+        const count = groupedData[key].reduce(
+          (acc, cur) => acc + parseDashboardCount(cur.buy_count),
+          0
+        );
         const amount = groupedData[key]
           .reduce((acc, cur) => acc + parseDashboardAmount(cur.amount), 0)
           .toFixed(2);

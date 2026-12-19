@@ -304,7 +304,14 @@
       "401": "验证失败，请核对 RID 和密钥",
       "404": "请开启「通过签到源查询」后重试",
       "network": "无法连接到看板，请检查网络后重试",
+      "invalidToken": "密钥只能包含英文字母、数字和符号，请检查是否粘贴了多余的字符",
       "default": "暂时无法加载看板，请稍后重试"
+    },
+    "platforms": {
+      "yimapay": "易码付",
+      "afdian": "爱发电",
+      "weixin": "微信",
+      "alipay": "支付宝"
     },
     "dashboardTitle": "Mirror酱 x {rid} {date} 数据看板",
     "export": "导出 CSV 文件",

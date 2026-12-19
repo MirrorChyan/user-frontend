@@ -19,17 +19,23 @@ export function formatDashboardDayKey(month: string | number, day: string | numb
   return `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-export function formatDashboardDayKeyFromDate(value: Date | string, month: string | number) {
+// 与趋势图一致取本地时间的月和日，不套用查询月份，避免跨时区时拼出错误日期
+export function formatDashboardDayKeyFromDate(value: Date | string) {
   const parsedDate = new Date(value);
 
   if (Number.isNaN(parsedDate.getTime())) {
     return "";
   }
 
-  return formatDashboardDayKey(month, parsedDate.getDate());
+  return formatDashboardDayKey(parsedDate.getMonth() + 1, parsedDate.getDate());
 }
 
 export function parseDashboardAmount(value: unknown) {
   const amount = Number(value);
   return Number.isFinite(amount) ? amount : 0;
+}
+
+export function parseDashboardCount(value: unknown) {
+  const count = Number(value);
+  return Number.isFinite(count) ? count : 0;
 }

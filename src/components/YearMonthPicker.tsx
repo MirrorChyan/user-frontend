@@ -22,7 +22,7 @@ export default function YearMonthPicker() {
   const today = useSyncExternalStore(subscribe, currentMonth, () => "");
   const [year, setYear] = useState<string>();
   const [month, setMonth] = useState<string>();
-  const currentYear = Number(today.slice(0, 4)) || startYear;
+  const currentYear = Math.max(Number(today.slice(0, 4)) || startYear, startYear);
   const years = Array.from({ length: currentYear - startYear + 1 }, (_, i) =>
     String(startYear + i)
   );

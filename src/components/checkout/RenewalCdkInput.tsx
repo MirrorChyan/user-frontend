@@ -38,7 +38,8 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
       }
 
       try {
-        const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?cdk=${cdk}`);
+        const query = new URLSearchParams({ cdk });
+        const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${query}`);
         const { ec } = await response.json();
 
         if (ec === 200) {
@@ -75,8 +76,11 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
 
         const result = await performValidation(value);
 
-        lastValidatedValueRef.current = value;
-        lastValidationResultRef.current = result;
+        // 网络错误不缓存，下次支付时重新校验
+        if (result.ec !== 0) {
+          lastValidatedValueRef.current = value;
+          lastValidationResultRef.current = result;
+        }
 
         if (result.isValid) {
           return true;

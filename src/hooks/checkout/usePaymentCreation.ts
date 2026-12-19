@@ -97,7 +97,14 @@ export function usePaymentCreation({
     );
     setLoading(false);
 
-    if (!result || result.response.code !== 0 || !result.response.data?.custom_order_id) {
+    const data = result?.response.data;
+    // 没有支付链接和表单时无从付款
+    if (
+      !result ||
+      result.response.code !== 0 ||
+      !data?.custom_order_id ||
+      (!data.pay_url && !data.html)
+    ) {
       addToast({
         type: "danger",
         title: t("createOrderError"),

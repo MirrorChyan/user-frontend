@@ -1,10 +1,10 @@
 "use client";
 
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useState } from "react";
+import { ChevronRightIcon, MegaphoneIcon } from "@heroicons/react/24/outline";
 import { useDisclosure } from "@heroui/react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { addToast, closeAll } from "@/components/AppToast";
 
 // 公告弹窗只有点击通知后才需要，按需加载
 const AnnouncementModal = dynamic(() => import("@/components/home/AnnouncementModal"));
@@ -17,34 +17,29 @@ type PropsType = {
 
 export default function Announcement({ content, summary }: PropsType) {
   const t = useTranslations("Component.Announcement");
-  // model state
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const { isOpen, onOpen, onClose } = useDisclosure();
   // 首次打开后保持挂载，保留关闭动画
   const [modalLoaded, setModalLoaded] = useState(false);
 
-  useEffect(() => {
-    const openModal = () => {
-      setModalLoaded(true);
-      onOpen();
-    };
-
-    closeAll();
-    addToast({
-      title: (
-        <button type="button" onClick={openModal} className="min-h-11 cursor-pointer text-left">
-          {t("newAnnouncement")} - {summary}
-        </button>
-      ),
-      timeout: 60 * 1000,
-    });
-  }, [summary, t, onOpen]);
-
-  return modalLoaded ? (
-    <AnnouncementModal
-      summary={summary}
-      content={content}
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-    />
-  ) : null;
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className="mx-auto mt-4 flex min-h-11 max-w-full cursor-pointer items-center gap-2 text-sm font-medium text-(--mc-accent) hover:underline"
+        onClick={() => {
+          setModalLoaded(true);
+          onOpen();
+        }}
+      >
+        <MegaphoneIcon aria-hidden="true" />
+        <span className="sr-only">{t("newAnnouncement")}</span>
+        <span className="text-pretty wrap-anywhere">{summary}</span>
+        <ChevronRightIcon aria-hidden="true" className="size-4" />
+      </button>
+      {modalLoaded && (
+        <AnnouncementModal summary={summary} content={content} isOpen={isOpen} onClose={onClose} />
+      )}
+    </>
+  );
 }

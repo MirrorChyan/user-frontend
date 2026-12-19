@@ -68,9 +68,10 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
     setIsLoading(false);
 
     if (!result || result.revenueRes.ec !== 200) {
+      const errorKey = result ? `errors.${result.revenueRes.ec}` : "errors.network";
       closeAll();
       addToast({
-        title: t("error"),
+        title: t.has(errorKey) ? t(errorKey) : t("errors.default"),
         type: "danger",
       });
       return;
@@ -100,7 +101,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
               spellCheck="false"
               classNames={{ base: "min-w-0", input: "text-base", inputWrapper: controls.input }}
             />
-            <Tooltip content={t("tooltip")}>
+            <Tooltip content={t("tooltip")} placement="right" className={styles.sourceTooltip}>
               <button
                 type="button"
                 aria-label={t("tooltip")}

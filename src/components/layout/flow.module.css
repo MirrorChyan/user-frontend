@@ -116,6 +116,20 @@
   color: white;
 }
 
+.sourceTooltip {
+  composes: theme from "./theme.module.css";
+  max-width: min(18rem, calc(100vw - 32px));
+  padding: 8px 12px;
+  border: 1px solid var(--mc-border);
+  border-radius: 12px;
+  color: var(--mc-ink);
+  background: var(--mc-bg);
+  box-shadow: var(--mc-shadow);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
 .inputWrapper input::placeholder {
   color: var(--mc-muted);
 }

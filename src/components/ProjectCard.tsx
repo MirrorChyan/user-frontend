@@ -390,15 +390,17 @@ export default function ProjectCard({
       return;
     }
     if (result.status === "error") {
-      // code 为 1 时直接展示后端返回的信息，其余错误码使用本地化文案
+      const code = String(result.code);
+      // 只有 code 为 1 时使用服务端文案，未知错误码使用通用提示。
+      const messageKey = t.has(code) ? code : "downloadFailed";
       addToast({
-        title: result.code === 1 ? result.msg : t(result.code.toString()),
+        title: result.code === 1 && result.msg ? result.msg : t(messageKey),
         type: "warning",
       });
       return;
     }
     if (result.status === "noUrl") {
-      addToast({ title: result.msg, type: "danger" });
+      addToast({ title: result.msg || t("downloadFailed"), type: "danger" });
       return;
     }
 

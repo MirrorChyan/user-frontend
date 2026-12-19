@@ -18,6 +18,24 @@ import { DAY_MS, formatExpiry, isPast } from "@/lib/utils/date";
 // 输入停止后延迟多久校验 CDK
 const CHECK_DELAY = 2000;
 
+// 转移接口的多种错误共用同一个 ec，按 msg 区分并与输入框校验共用文案。
+const transferErrors = new Map([
+  ["from and to is required", "requiredFields"],
+  ["bad to", "toNotFound"],
+  ["cdk not found", "toNotFound"],
+  ["from and to are the same", "sameCdk"],
+  ["Order not found", "fromNotFound"],
+  ["CDK is blocked", "cdkBlocked"],
+  ["Order older than 3 days", "cdkTooOld"],
+  ["Order already transferred", "alreadyTransferred"],
+  ["Reward expired", "rewardExpired"],
+  ["Reward not started", "rewardNotStarted"],
+  ["Reward remaining <= 0", "rewardUsedUp"],
+  ["Order expired", "cdkExpired"],
+  ["Not meeting award requirements", "rewardIneligible"],
+  ["Reward already given", "rewardClaimed"],
+]);
+
 async function queryOrder(cdk: string) {
   const params = new URLSearchParams({ cdk });
   const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${params}`);
@@ -90,6 +108,12 @@ export default function Transmission() {
   const fromCheckTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const toCheckTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  function cdkError(ec: number) {
+    if (ec === 403) return t("cdkBlocked");
+    if (ec === 400 || ec === 404) return t("cdkInvalid");
+    return t("cdkCheckError");
+  }
+
   async function handleReward(key: string) {
     const params = new URLSearchParams({ reward_key: key });
     const response = await fetch(`${CLIENT_BACKEND}/api/billing/reward?${params}`);
@@ -135,7 +159,7 @@ export default function Transmission() {
       return;
     }
 
-    const { ec, msg, data } = await queryOrder(cdk);
+    const { ec, data } = await queryOrder(cdk);
     if (cdk !== fromCdkRef.current) return;
     if (ec === 200) {
       const expiredAt = new Date(data.expired_at);
@@ -152,7 +176,7 @@ export default function Transmission() {
       setFromCdkDescription(`${relativeTime} (${formatExpiry(format, expiredAt)})`);
       setFromCdkValid(true);
     } else {
-      setFromCdkDescription(msg);
+      setFromCdkDescription(cdkError(ec));
       setFromCdkValid(false);
     }
   }
@@ -171,7 +195,7 @@ export default function Transmission() {
       return;
     }
 
-    const { ec, msg, data } = await queryOrder(cdk);
+    const { ec, data } = await queryOrder(cdk);
     if (cdk !== toCdkRef.current) return;
     if (ec === 200) {
       const expiredAt = new Date(data.expired_at);
@@ -184,7 +208,7 @@ export default function Transmission() {
       setToCdkValid(true);
       setShowOrderId(data.custom_order_id);
     } else {
-      setToCdkDescription(msg);
+      setToCdkDescription(cdkError(ec));
       setToCdkValid(false);
     }
   }
@@ -267,7 +291,7 @@ export default function Transmission() {
       if (ec === 200) {
         router.replace(`/projects?order_id=${encodeURIComponent(showOrderId)}`);
       } else {
-        addToast({ type: "danger", title: msg || t("networkError") });
+        addToast({ type: "danger", title: t(transferErrors.get(msg) ?? "transferFailed") });
       }
     } catch {
       addToast({ type: "danger", title: t("networkError") });

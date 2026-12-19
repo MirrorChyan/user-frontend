@@ -50,7 +50,7 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
   const loading = !current;
   const orderInfo = current?.orderInfo ?? null;
   const isExpired = current?.isExpired ?? false;
-  const error = current?.error ?? null;
+  const errorKey = current?.error ? `msg.${current.error}` : "orderNotFound";
 
   // 依赖需与 React Compiler 推断的一致，否则整个组件会被跳过优化
   const expiredAt = orderInfo?.expired_at;
@@ -122,7 +122,7 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
         <div className="text-center">
           <AlertCircle className="mx-auto mb-4 size-12 text-red-700 dark:text-red-400" />
           <h2 className="mb-6 text-xl font-semibold">
-            {error ? t(`msg.${error}`) : t("orderNotFound")}
+            {t.has(errorKey) ? t(errorKey) : t("queryFailed")}
           </h2>
           <Link href="/get-key" className={styles.primary}>
             {t("goBack")}

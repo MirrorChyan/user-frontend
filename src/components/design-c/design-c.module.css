@@ -213,15 +213,17 @@
   filter: drop-shadow(0 2px 2px #04598c30);
 }
 
+/* 不少图标带透明区域，不垫底色，阴影跟着图片轮廓走 */
 .artwork img {
-  background: #fff;
+  --icon-shadow: rgb(23 46 84 / 26%);
   rotate: var(--tilt);
   width: 13%;
   object-fit: cover;
-  filter: saturate(0.85) contrast(0.95) brightness(1.02);
-  box-shadow:
-    0 10px 22px #172e541a,
-    0 2px 4px #172e540d;
+  filter: saturate(0.85) contrast(0.95) brightness(1.02) drop-shadow(0 8px 14px var(--icon-shadow));
+}
+
+:global(.dark) .artwork img {
+  --icon-shadow: rgb(0 0 0 / 60%);
 }
 
 /* 沿图标各自的倾角轻浮，按环上的位置错开相位。 */

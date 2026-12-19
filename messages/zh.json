@@ -369,6 +369,8 @@
     "choosePlan": "选择订阅方案",
     "planAction": "订阅",
     "popular": "推荐",
+    "annualBadge": "适合长期更新",
+    "monthlyPrice": "约 {price} / 月",
     "morePlans": "更多方案",
     "allProjects": "全部",
     "applicationProjects": "应用",

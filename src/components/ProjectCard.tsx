@@ -31,6 +31,7 @@ import { copyText } from "@/lib/utils/clipboard";
 import { cn } from "@/lib/utils/css";
 import { DownloadStatus } from "@/components/DownloadModalWrapper";
 import { track } from "@/lib/analytics";
+import StyledSelect from "@/components/StyledSelect";
 
 export interface ProjectCardProps {
   type_id: string;
@@ -79,7 +80,18 @@ function showPlatformSelect(options: string[]) {
   return options.length > 1 || (options.length === 1 && options[0] !== "any");
 }
 
-function NativeDownloadSelect({
+const downloadSelectClassNames = {
+  base: styles.selectField,
+  trigger: styles.selectTrigger,
+  label: styles.selectLabel,
+  value: styles.selectValue,
+  chevron: styles.selectChevron,
+  menu: styles.selectMenu,
+  option: styles.selectOption,
+  check: styles.selectCheck,
+};
+
+function DefaultDownloadSelect({
   label,
   placeholder,
   options,
@@ -87,24 +99,29 @@ function NativeDownloadSelect({
   value,
   onChange,
 }: ProjectSelectProps) {
-  return (
-    <label className={styles.downloadSelect}>
-      <span>{label}</span>
-      <select
-        value={value}
-        disabled={options.length < 2}
-        onChange={event => onChange(event.target.value)}
-      >
-        <option value="" disabled>
-          {placeholder}
-        </option>
-        {options.map(option => (
-          <option key={option} value={option}>
-            {formatLabel ? formatLabel(option) : option}
+  // 只有一个选项时沿用原生禁用态，键盘可以直接跳过。
+  if (options.length < 2) {
+    return (
+      <label className={styles.downloadSelect}>
+        <span>{label}</span>
+        <select value={value} disabled>
+          <option value={value}>
+            {value ? (formatLabel ? formatLabel(value) : value) : placeholder}
           </option>
-        ))}
-      </select>
-    </label>
+        </select>
+      </label>
+    );
+  }
+  return (
+    <StyledSelect
+      label={label}
+      placeholder={placeholder}
+      options={options}
+      formatLabel={formatLabel}
+      value={value}
+      onChange={onChange}
+      classNames={downloadSelectClassNames}
+    />
   );
 }
 
@@ -237,7 +254,7 @@ function keepCdkVisible(field: HTMLDivElement | null) {
 
 export default function ProjectCard({
   appearance: Card,
-  downloadSelect: DownloadSelect = NativeDownloadSelect,
+  downloadSelect: DownloadSelect = DefaultDownloadSelect,
   downloadClassNames,
   ...props
 }: ProjectCardProps & ProjectCardComponents) {

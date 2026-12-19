@@ -1,7 +1,7 @@
 "use client";
 
 import { Select, SelectItem } from "@heroui/react";
-import { ChevronDownIcon } from "@heroicons/react/20/solid";
+import { ChevronUpDownIcon } from "@heroicons/react/20/solid";
 import { useId } from "react";
 
 import styles from "./controls.module.css";
@@ -41,7 +41,7 @@ export default function SelectC({
         // 再次点选当前项只收起菜单，保留原值。
         if (target.value && target.value !== value) onChange(target.value);
       }}
-      selectorIcon={<ChevronDownIcon />}
+      selectorIcon={<ChevronUpDownIcon />}
       classNames={{
         base: filter ? styles.filter : styles.field,
         trigger: styles.trigger,

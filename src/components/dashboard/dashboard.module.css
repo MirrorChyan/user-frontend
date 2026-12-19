@@ -312,7 +312,6 @@
   padding: 0;
   background: transparent;
   border-radius: 10px;
-  scrollbar-width: thin;
 }
 
 .column,
@@ -351,7 +350,6 @@
 .legend {
   max-height: 10.75rem;
   overflow-y: auto;
-  scrollbar-width: thin;
   padding: 6px;
 }
 

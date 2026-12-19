@@ -14,8 +14,19 @@ import ProjectPagination from "@/components/ProjectPagination";
 import { PROJECT_SYSTEMS, useProjectCatalog } from "@/hooks/useProjectCatalog";
 import { DEPENDENCIES_TYPE_ID } from "@/lib/utils/project";
 import { systemLabel } from "@/lib/utils/projectPlatform";
+import StyledSelect from "@/components/StyledSelect";
 import ProjectCardB from "./ProjectCardB";
 import styles from "./design-b.module.css";
+
+const filterSelectClassNames = {
+  base: styles.filterField,
+  trigger: styles.filterTrigger,
+  value: styles.filterValue,
+  chevron: styles.filterChevron,
+  menu: styles.filterMenu,
+  option: styles.filterOption,
+  check: styles.filterCheck,
+};
 
 export default function ProjectsCatalogB({ projects }: { projects: ProjectCardProps[] }) {
   const b = useTranslations("LayoutB");
@@ -75,21 +86,20 @@ export default function ProjectsCatalogB({ projects }: { projects: ProjectCardPr
             />
           </label>
         </form>
-        <label className={styles.systemFilter}>
-          <span>{d("os")}</span>
-          <select
+        <div className={styles.systemFilter}>
+          <span aria-hidden="true">{d("os")}</span>
+          <StyledSelect
+            label={p("filterSystem")}
+            hideLabel
+            options={["all", ...PROJECT_SYSTEMS]}
+            formatLabel={value =>
+              value === "all" ? p("allSystems") : systemLabel(value, p("genericResource"))
+            }
             value={system}
-            aria-label={p("filterSystem")}
-            onChange={event => updateFilters({ system: event.target.value })}
-          >
-            <option value="all">{p("allSystems")}</option>
-            {PROJECT_SYSTEMS.map(value => (
-              <option key={value} value={value}>
-                {systemLabel(value, p("genericResource"))}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={value => updateFilters({ system: value })}
+            classNames={filterSelectClassNames}
+          />
+        </div>
       </div>
       <div className={styles.catalogHeading}>
         <h2 id="catalog-heading">

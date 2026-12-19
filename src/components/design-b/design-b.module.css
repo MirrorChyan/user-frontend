@@ -1,4 +1,4 @@
-.page {
+.tokens {
   --mc-bg: #fff;
   --mc-soft: #f8f9fc;
   --mc-ink: #30364a;
@@ -6,8 +6,11 @@
   --mc-border: #e5e8f0;
   --mc-accent: #584bd9;
   --mc-tint: #f2efff;
-  min-height: 100vh;
   font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.page {
+  composes: tokens;
+  min-height: 100vh;
   background: var(--mc-bg);
   color: var(--mc-ink);
   padding-bottom: 20px;
@@ -528,14 +531,69 @@
   color: var(--mc-muted);
   font-size: 11px;
 }
-.systemFilter select {
-  color: var(--mc-ink);
-  background: var(--mc-bg);
+.filterField {
+  width: auto;
+  min-width: 135px;
+}
+.filterTrigger {
+  z-index: auto;
+  height: auto;
+  min-height: 0;
+  padding: 11px 28px 11px 12px;
   border: 1px solid var(--mc-border);
   border-radius: 7px;
-  padding: 11px 25px 11px 12px;
-  min-width: 135px;
+  background: var(--mc-bg);
+  box-shadow: none;
+  cursor: pointer;
+}
+.filterTrigger[data-hover],
+.filterTrigger[data-open] {
+  border-color: var(--mc-accent);
+  background: var(--mc-bg);
+}
+.filterValue {
+  color: var(--mc-ink);
   font-size: 11px;
+  line-height: 16px;
+}
+.filterChevron {
+  position: absolute;
+  inset-inline-end: 9px;
+  width: 14px;
+  height: 14px;
+  color: var(--mc-muted);
+}
+/* 菜单挂在 body 上，拿不到 .page 上的配色变量，要自己带上 */
+.filterMenu {
+  composes: tokens;
+  padding: 4px;
+  border: 1px solid var(--mc-border);
+  border-radius: 9px;
+  background: var(--mc-bg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+.filterOption {
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--mc-ink);
+  font-size: 12px;
+}
+.filterOption:is([data-hover], [data-focus]) {
+  background: var(--mc-soft);
+}
+.filterOption[data-selected] {
+  background: var(--mc-tint);
+  color: var(--mc-accent);
+  font-weight: 600;
+}
+.filterOption[data-focus-visible] {
+  outline: 2px solid #9d8ee9;
+  outline-offset: -2px;
+}
+.filterCheck {
+  width: 14px;
+  height: 14px;
 }
 .catalogHeading {
   display: flex;
@@ -873,7 +931,7 @@
 .integration + .shortcuts {
   margin-top: 22px;
 }
-:global(.dark) .page {
+:global(.dark) .tokens {
   --mc-bg: #111624;
   --mc-soft: #191f30;
   --mc-ink: #e1e3ed;
@@ -1239,9 +1297,13 @@
     justify-content: space-between;
     font-size: 10px;
   }
-  .systemFilter select {
+  .filterField {
     min-width: 125px;
-    padding: 8px 25px 8px 10px;
+  }
+  .filterTrigger {
+    padding: 8px 26px 8px 10px;
+  }
+  .filterValue {
     font-size: 10px;
   }
   .catalogHeading {

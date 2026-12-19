@@ -107,10 +107,18 @@
   border-radius: 50%;
 }
 
+/* 上下箭头是对称的，展开时不翻转（覆盖 HeroUI 默认的 rotate-180） */
 .chevron {
-  padding: 2px;
-  color: white;
-  background: var(--mc-button);
+  inset-inline-end: 12px;
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  color: var(--mc-muted);
+  rotate: none;
+}
+
+.trigger:is([data-hover], [data-open]) .chevron {
+  color: var(--mc-ink);
 }
 
 .confirmed {
@@ -153,20 +161,16 @@
 .input button {
   align-self: center;
   margin: 0;
-  color: var(--mc-accent);
+  color: var(--mc-muted);
 }
 
 .input button svg {
-  width: 28px;
-  height: 28px;
-  padding: 4px;
-  border-radius: 50%;
-  background: var(--mc-tint);
+  width: 20px;
+  height: 20px;
 }
 
-.input button:hover svg {
-  color: white;
-  background: var(--mc-button);
+.input button:hover {
+  color: var(--mc-ink);
 }
 
 .menu {

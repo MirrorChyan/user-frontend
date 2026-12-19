@@ -406,7 +406,9 @@
   padding: 8px 18px;
   background: var(--mc-tint);
   border-radius: 100px;
-  transition: background 0.18s ease;
+  transition:
+    background 0.18s ease,
+    scale 0.1s ease-out;
 }
 
 .popularPlan .planAction {
@@ -424,11 +426,21 @@
   transform: rotate(180deg);
 }
 
-.planAction:active,
 .browse:active,
 .artwork:active,
 .morePlans:active {
   opacity: 0.8;
+}
+
+.planAction:active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planAction:active {
+    scale: none;
+    opacity: 0.8;
+  }
 }
 
 .shortcuts {

@@ -30,6 +30,7 @@ import {
 import { copyText } from "@/lib/utils/clipboard";
 import { cn } from "@/lib/utils/css";
 import { DownloadStatus } from "@/components/DownloadModalWrapper";
+import { track } from "@/lib/analytics";
 
 export interface ProjectCardProps {
   type_id: string;
@@ -111,6 +112,17 @@ type LatestDownloadResult =
   | { status: "ok"; url: string; version: string }
   | { status: "error"; code: number; msg: string }
   | { status: "noUrl"; msg: string };
+
+const CDK_ERROR_CODES = new Set([7001, 7002, 7004, 7005, 8009]);
+const OPTION_ERROR_CODES = new Set([1001, 8001, 8002, 8003, 8004]);
+
+// 下载失败原因的大类，用于统计
+function downloadErrorKind(code: number): string {
+  if (CDK_ERROR_CODES.has(code)) return "cdk";
+  if (code === 7003) return "limit";
+  if (OPTION_ERROR_CODES.has(code)) return "opt";
+  return "other";
+}
 
 async function fetchLatestDownload(
   resource: string,
@@ -343,33 +355,38 @@ export default function ProjectCard({
     updateUrlParams(selectedChannel, selectedOs, value);
   };
 
+  // 下载结果统计，只报错误码，不报 CDK
+  const reportDownload = (
+    type: "Share" | "Download",
+    event: "dl_ok" | "dl_err",
+    data: Record<string, string | boolean> = {}
+  ) => {
+    track(event, {
+      rid: resource,
+      act: type === "Download" ? "dl" : "share",
+      ch: selectedChannel,
+      os: selectedOs,
+      arch: selectedArch,
+      ...data,
+    });
+  };
+
   const queryUrl = async (type: "Share" | "Download") => {
-    if (!selectedChannel) {
+    const missing = !selectedChannel
+      ? "noChannel"
+      : !selectedOs
+        ? "noOs"
+        : !selectedArch
+          ? "noArch"
+          : !cdk.trim()
+            ? "noCDKey"
+            : undefined;
+    if (missing) {
       addToast({
-        title: t("noChannel"),
+        title: t(missing),
         type: "warning",
       });
-      return;
-    }
-    if (!selectedOs) {
-      addToast({
-        title: t("noOs"),
-        type: "warning",
-      });
-      return;
-    }
-    if (!selectedArch) {
-      addToast({
-        title: t("noArch"),
-        type: "warning",
-      });
-      return;
-    }
-    if (!cdk.trim()) {
-      addToast({
-        title: t("noCDKey"),
-        type: "warning",
-      });
+      reportDownload(type, "dl_err", { why: missing === "noCDKey" ? "no_cdk" : "opt" });
       return;
     }
     // 根据当前选择的 channel、os、arch 找到对应的 supportOption，获取其 rid 和下载用的系统、架构
@@ -379,7 +396,10 @@ export default function ProjectCard({
       selectedOs,
       selectedArch
     );
-    if (!currentOption) return;
+    if (!currentOption) {
+      reportDownload(type, "dl_err", { why: "opt" });
+      return;
+    }
     const targetResource = currentOption.rid || resource;
     const target = resolveDownloadPlatform(currentOption);
 
@@ -402,6 +422,7 @@ export default function ProjectCard({
 
     if (!result) {
       addToast({ title: common("networkError"), type: "danger" });
+      reportDownload(type, "dl_err", { why: "net" });
       return;
     }
     if (result.status === "error") {
@@ -412,10 +433,12 @@ export default function ProjectCard({
         title: result.code === 1 && result.msg ? result.msg : t(messageKey),
         type: "warning",
       });
+      reportDownload(type, "dl_err", { why: downloadErrorKind(result.code), code });
       return;
     }
     if (result.status === "noUrl") {
       addToast({ title: result.msg || t("downloadFailed"), type: "danger" });
+      reportDownload(type, "dl_err", { why: "other", code: "no_url" });
       return;
     }
 
@@ -428,6 +451,7 @@ export default function ProjectCard({
     if (!url) {
       return;
     }
+    reportDownload("Share", "dl_ok");
     const downloadKey = url.substring(url.lastIndexOf("/") + 1);
     const link = `${window.location.origin}/${locale}/projects/?${new URLSearchParams({
       source: `dlshare-${resource}`,
@@ -455,6 +479,7 @@ export default function ProjectCard({
     // App 内置浏览器会拦截下载；其他浏览器在 await 之后打开新窗口也可能被拦截
     const inApp = isInAppBrowser();
     const opened = !inApp && window.open(url, "_blank") !== null;
+    reportDownload("Download", "dl_ok", { open: opened });
 
     setDownloadUrl(new URL(url, window.location.href).href);
     setInAppBrowser(inApp);
@@ -660,6 +685,7 @@ export default function ProjectCard({
                       size="sm"
                       underline="hover"
                       className="min-h-11 self-end text-(--mc-accent) sm:self-center"
+                      onPress={() => track("dl_buy", { rid: resource, has_cdk: cdk.trim() !== "" })}
                     >
                       {t("buyCDKey")}
                     </Link>

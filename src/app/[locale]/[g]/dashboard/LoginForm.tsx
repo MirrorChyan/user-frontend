@@ -8,7 +8,7 @@ import styles from "@/components/layout/flow.module.css";
 import { useTranslations } from "next-intl";
 import { Button, Input, Tooltip } from "@heroui/react";
 import { Waypoints } from "lucide-react";
-import { addToast, closeAll } from "@heroui/toast";
+import { addToast, closeAll } from "@/components/AppToast";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import YearMonthPicker from "@/components/YearMonthPicker";
 import { RevenueResponse, RevenueType, StatData } from "@/app/[locale]/[g]/dashboard/page";
@@ -54,8 +54,8 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
     if (!rid || !token) {
       closeAll();
       addToast({
-        description: t("requiredFields"),
-        color: "warning",
+        title: t("requiredFields"),
+        type: "warning",
       });
       return;
     }
@@ -70,8 +70,8 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
     if (!result || result.revenueRes.ec !== 200) {
       closeAll();
       addToast({
-        description: t("error"),
-        color: "warning",
+        title: t("error"),
+        type: "danger",
       });
       return;
     }

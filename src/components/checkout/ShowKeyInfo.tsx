@@ -3,7 +3,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { CheckCircle, Gift, Layers, MessageCircle, TrendingUp } from "lucide-react";
 import type { PaidOrder } from "@/app/requests/order";
 import CdkDisplay from "./CdkDisplay";
-import { addToast } from "@heroui/toast";
+import { addToast } from "@/components/AppToast";
 import { getGroupUrl } from "@/lib/utils/constant";
 import { useState } from "react";
 import { DAY_MS, formatExpiry } from "@/lib/utils/date";
@@ -86,8 +86,8 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
     setShowConfetti(true);
 
     addToast({
-      color: "success",
-      description: t.rich("confettiText", { randomDays })?.toString() ?? "",
+      type: "success",
+      title: t("confettiText", { randomDays }),
     });
 
     fireConfetti().catch(error => console.error(error));

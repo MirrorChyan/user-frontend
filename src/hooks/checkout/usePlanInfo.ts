@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
 import { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
-import { addToast } from "@heroui/toast";
 
 interface UsePlanInfoProps {
   planId: string;
@@ -34,7 +32,6 @@ async function fetchPlanInfo(planId: string, signal: AbortSignal): Promise<PlanI
 }
 
 export function usePlanInfo({ planId }: UsePlanInfoProps): UsePlanInfoResult {
-  const t = useTranslations("Checkout");
   // 按 planId 记录结果，planId 变化后旧结果自动失效，加载状态由此推导
   const [result, setResult] = useState<PlanInfoResult & { planId: string }>();
 
@@ -51,19 +48,13 @@ export function usePlanInfo({ planId }: UsePlanInfoProps): UsePlanInfoResult {
       })
       .then(planResult => {
         if (abortController.signal.aborted) return;
-        if (planResult.hasError) {
-          addToast({
-            color: "warning",
-            description: t("errorWithPollingOrder"),
-          });
-        }
         setResult({ ...planResult, planId });
       });
 
     return () => {
       abortController.abort();
     };
-  }, [planId, t]);
+  }, [planId]);
 
   const current = result?.planId === planId ? result : undefined;
   return {

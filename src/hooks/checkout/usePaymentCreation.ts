@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
-import { addToast } from "@heroui/toast";
+import { addToast } from "@/components/AppToast";
 import { getSource } from "@/components/SourceTracker";
 import { ApiPaymentMethod, buildPaymentParams } from "@/lib/utils/payment";
 
@@ -99,8 +99,8 @@ export function usePaymentCreation({
 
     if (!result || result.response.code !== 0 || !result.response.data?.custom_order_id) {
       addToast({
-        color: "warning",
-        description: t("createOrderError"),
+        type: "danger",
+        title: t("createOrderError"),
       });
       return { success: false };
     }

@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { ChangeEvent, useRef, useState } from "react";
 import { Button } from "@heroui/react";
+import { addToast } from "@/components/AppToast";
 import {
   ArrowsRightLeftIcon,
   ArrowRightIcon,
@@ -266,10 +267,10 @@ export default function Transmission() {
       if (ec === 200) {
         router.replace(`/projects?order_id=${encodeURIComponent(showOrderId)}`);
       } else {
-        alert(msg);
+        addToast({ type: "danger", title: msg || t("networkError") });
       }
     } catch {
-      alert(t("networkError"));
+      addToast({ type: "danger", title: t("networkError") });
     } finally {
       setTransfering(false);
     }

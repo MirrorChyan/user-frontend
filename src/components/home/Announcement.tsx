@@ -4,7 +4,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { useDisclosure } from "@heroui/react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { addToast, closeAll } from "@heroui/toast";
+import { addToast, closeAll } from "@/components/AppToast";
 
 // 公告弹窗只有点击通知后才需要，按需加载
 const AnnouncementModal = dynamic(() => import("@/components/home/AnnouncementModal"));
@@ -31,14 +31,11 @@ export default function Announcement({ content, summary }: PropsType) {
     closeAll();
     addToast({
       title: (
-        <div onClick={openModal} className={"h-full w-full cursor-pointer"}>
+        <button type="button" onClick={openModal} className="min-h-11 cursor-pointer text-left">
           {t("newAnnouncement")} - {summary}
-        </div>
+        </button>
       ),
       timeout: 60 * 1000,
-      classNames: {
-        base: "border-1 before:bg-primary border-primary-200 dark:border-primary-100 hover:bg-primary-100 dark:hover:bg-primary-200 transition-all duration-300",
-      },
     });
   }, [summary, t, onOpen]);
 

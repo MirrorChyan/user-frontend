@@ -25,7 +25,12 @@ import { usePlanInfo } from "@/hooks/checkout/usePlanInfo";
 import { usePriceCalculation } from "@/hooks/checkout/usePriceCalculation";
 import { useOrderPolling } from "@/hooks/checkout/useOrderPolling";
 import { usePaymentCreation } from "@/hooks/checkout/usePaymentCreation";
-import { ApiPaymentMethod, getDefaultPaymentMethod, PaymentMethod } from "@/lib/utils/payment";
+import {
+  ApiPaymentMethod,
+  extractAlipayQRCode,
+  getDefaultPaymentMethod,
+  PaymentMethod,
+} from "@/lib/utils/payment";
 import { track } from "@/lib/analytics";
 import { rememberPendingOrder, type PendingOrder } from "@/lib/utils/pendingOrders";
 
@@ -167,8 +172,10 @@ export default function Checkout(params: CheckoutProps) {
     }
 
     // 设置支付URL或HTML，同时清掉另一项，避免残留上一次的支付信息
-    setPaymentUrl(orderInfo.pay_url || "");
-    setPaymentHtml(orderInfo.pay_url ? "" : orderInfo.html || "");
+    // 支付宝 PC 收银台页面能取到二维码链接时直接生成二维码，取不到再退回渲染整个页面
+    const payUrl = orderInfo.pay_url || extractAlipayQRCode(orderInfo.html);
+    setPaymentUrl(payUrl);
+    setPaymentHtml(payUrl ? "" : orderInfo.html || "");
 
     setShowModal(paymentMethod);
   };

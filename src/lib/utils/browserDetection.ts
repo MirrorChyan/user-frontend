@@ -43,15 +43,14 @@ export function isInAppBrowser(): boolean {
   );
 }
 
-/** 是否为手机或平板 */
+/**
+ * 是否为手机或平板，只看 UA 字符串
+ * 不用 userAgentData.mobile：App 把 Android WebView 的 UA 改成桌面版后它仍为 true，
+ * 按移动端走支付宝 H5 会因 WebView 处理不了 window.open 和 alipays:// 而卡住
+ */
 export function isMobileDevice(): boolean {
   if (typeof window === "undefined") {
     return false;
-  }
-
-  const data = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
-  if (data?.mobile) {
-    return true;
   }
 
   const userAgent = getUserAgent();

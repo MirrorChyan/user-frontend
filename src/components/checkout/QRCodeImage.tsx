@@ -26,14 +26,16 @@ async function createQRCodeDataURL(value: string, size: number) {
 
 export default function QRCodeImage({ value, size = 256, logo }: QRCodeImageProps) {
   const t = useTranslations("Checkout");
-  const [imageUrl, setImageUrl] = useState("");
+  const [image, setImage] = useState<{ value: string; url: string }>();
+  // 只显示按当前内容生成的图片，换成新订单时不会在生成完成前露出上一单的二维码
+  const imageUrl = image?.value === value ? image.url : "";
 
   useEffect(() => {
     let cancelled = false;
     createQRCodeDataURL(value, size)
       .then(url => {
         if (!cancelled) {
-          setImageUrl(url);
+          setImage({ value, url });
         }
       })
       .catch((err: Error) => {

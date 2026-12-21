@@ -16,6 +16,19 @@ export interface PaymentParams {
   payOnNewPage: boolean;
 }
 
+/**
+ * 取出支付宝 PC 收银台页面中的二维码链接，取不到时返回空字符串
+ * 页面上的二维码就是这个链接，直接用它生成二维码，不必在 iframe 中运行整个页面再截图。
+ * 部分 WebView 浏览器（如 Via 电脑模式）会拦截 iframe 加载 blob 地址，截图方式会一直卡在加载中
+ */
+export function extractAlipayQRCode(html: string | undefined): string {
+  if (!html || typeof DOMParser === "undefined") return "";
+  // DOMParser 解析出的文档不会执行脚本，也不会加载资源
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const value = doc.querySelector<HTMLInputElement>("#J_qrCode")?.value ?? "";
+  return value.startsWith("https://qr.alipay.com/") ? value : "";
+}
+
 export function getDefaultPaymentMethod(planInfo: PlanInfoDetail): PaymentMethod {
   return planInfo.alipay_id ? "alipay" : "wechatPay";
 }

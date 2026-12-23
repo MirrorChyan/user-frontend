@@ -262,6 +262,7 @@
     "allSystems": "全部系统",
     "genericResource": "通用资源",
     "internalUpdate": "应用内更新",
+    "latestStable": "最新稳定版 {version} · {date}更新",
     "defaultOrder": "保持应用默认顺序",
     "resultsCount": "找到 {count} 款应用",
     "loadFailed": "暂时无法加载应用一览，请稍后刷新页面。",

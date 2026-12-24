@@ -12,8 +12,8 @@ const PAGE_SIZE = 30;
 const initialFilters = { query: "", category: "all", system: "all" };
 export const PROJECT_SYSTEMS = ["windows", "macos", "linux", "android"];
 
-export function useProjectCatalog(projects: ProjectCardProps[], layout: "LayoutB" | "LayoutC") {
-  const t = useTranslations(layout);
+export function useProjectCatalog(projects: ProjectCardProps[]) {
+  const t = useTranslations("LayoutC");
   const p = useTranslations("Projects");
   const rid = useSearchParams().get("rid");
   const [filters, setFilters] = useState(initialFilters);

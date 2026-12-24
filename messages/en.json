@@ -11,16 +11,9 @@
   "GetStart": {
     "title": "Update Your Application with MirrorChyan",
     "description": "MirrorChyan is a third-party application distribution platform<br></br>that makes updating open-source applications easier.<br></br>Users pay for access, and the revenue is shared with developers.<br></br>Plus, MirrorChyan itself is open source.",
-    "getKey": "Find CDK",
-    "subscribeCdk": "Subscribe",
     "discussion": "Feedback",
     "disclaimer": "User Agreement",
     "apiDoc": "Integration",
-    "openSource": "MirrorChyan Open Source",
-    "subscribeNow": "Subscribe Now",
-    "buyNow": "Buy Now",
-    "transfer": "Time Transfer",
-    "LimitTimeOffer": "Ends in ",
     "planTitle": {
       "Mirror酱月卡": "Monthly Plan",
       "Mirror酱季卡": "Quarterly Plan",
@@ -28,10 +21,8 @@
     },
     "priceSymbol": "$ ",
     "priceFixed": "2",
-    "more": "More",
     "hide": "Hide",
-    "noPlans": "Plans are unavailable. Refresh the page to try again.",
-    "viewProjects": "🎉 Connected to {appCount}+ Apps"
+    "noPlans": "Plans are unavailable. Refresh the page to try again."
   },
   "Checkout": {
     "checkoutTitle": "Checkout",
@@ -186,12 +177,6 @@
     "CopyButton": {
       "copy": "Click to copy",
       "copied": "Copied"
-    },
-    "Announcement": {
-      "newAnnouncement": "Announcement",
-      "readMore": "Read more",
-      "doNotShow": "Do not show",
-      "close": "Close"
     }
   },
   "BrowserSupport": {
@@ -223,7 +208,6 @@
     "8004": "Invalid version. Select a different version.",
     "8009": "Test CDKs cannot download files. Use a regular CDK.",
     "resourceName": "Resource Name",
-    "os": "os",
     "system": "System",
     "arch": "Architecture",
     "channel": "Version",
@@ -283,10 +267,6 @@
     "ok": "OK",
     "cancel": "Cancel",
     "close": "Close",
-    "durationDays": "days",
-    "durationHours": "hours",
-    "durationMinutes": "minutes",
-    "durationSeconds": "seconds",
     "networkError": "Network error, please try again later",
     "showCdk": "Show CDK",
     "hideCdk": "Hide CDK"
@@ -383,19 +363,12 @@
     "noSales": "No sales yet"
   },
   "Layout": {
-    "home": "Home",
     "projects": "Apps",
     "navigation": "Main navigation",
     "subscribe": "Plans",
     "lookup": "Find CDK",
     "transfer": "Transfer time",
     "source": "Source code"
-  },
-  "LayoutB": {
-    "allProjects": "All",
-    "applicationProjects": "Apps",
-    "search": "Search app names or descriptions",
-    "contactUs": "Integrate MirrorChyan into your app"
   },
   "LayoutC": {
     "browse": "Browse all apps",

@@ -449,7 +449,7 @@
     "confirm": "Confirm support ({count, plural, one {# CDK} other {# CDKs}})",
     "checking": "Checking for updates…",
     "confirming": "Confirming revenue share…",
-    "unconfirmed": "{count} still unconfirmed. You can check again.",
+    "unconfirmed": "{count} still unconfirmed. Retry with the same RID. The first confirmed assignment is final.",
     "unavailableProject": "This project can’t receive revenue shares. Choose another project.",
     "checkFailed": "The check was interrupted. Looking up confirmed revenue shares."
   }

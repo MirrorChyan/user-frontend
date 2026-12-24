@@ -38,14 +38,14 @@ export default function BulkResult({ order }: { order: BulkOrder }) {
   const format = useFormatter();
   const [batch, setBatch] = useState(order);
   const [pollFailed, setPollFailed] = useState(false);
-  const [checksLeft, setChecksLeft] = useState<number | null>(null);
+  const [checked, setChecked] = useState(order.checking);
   const { items, buy_count: total, custom_order_id: id, plan } = batch;
   const ready = items.length >= total;
   const issuing = !ready && !isPast(batch.expired_at);
   const available = items.filter(item => !unavailable(item));
   const codes = available.map(item => item.cdk).join("\n");
   const remaining = available.filter(item => !item.application).length;
-  const confirming = checksLeft !== null && checksLeft > 0 && remaining > 0;
+  const confirming = batch.checking && remaining > 0;
   useForgetPendingOrder(ready ? id : undefined);
 
   // 每次最多自动查两分钟，仍未发齐时可手动继续。
@@ -55,7 +55,7 @@ export default function BulkResult({ order }: { order: BulkOrder }) {
     return () => clearTimeout(timer);
   }, [pollFailed, issuing]);
 
-  // 检查更新后只短暂等待异步上报，以查单返回的分成归属为准。
+  // 分成等待 auth 异步上报，刷新或换标签页后仍从订单恢复进度。
   useEffect(() => {
     if (pollFailed || (!issuing && !confirming)) return;
     const controller = new AbortController();
@@ -63,7 +63,6 @@ export default function BulkResult({ order }: { order: BulkOrder }) {
       try {
         const next = await queryBulkOrder(batch.custom_order_id, controller.signal);
         setBatch(next);
-        if (confirming) setChecksLeft(checksLeft - 1);
       } catch {
         if (!controller.signal.aborted) setPollFailed(true);
       }
@@ -74,7 +73,7 @@ export default function BulkResult({ order }: { order: BulkOrder }) {
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [batch, issuing, confirming, checksLeft, pollFailed]);
+  }, [batch, issuing, confirming, pollFailed]);
 
   async function copy(text: string) {
     const copied = await copyText(text);
@@ -130,7 +129,7 @@ export default function BulkResult({ order }: { order: BulkOrder }) {
           </button>
         </div>
       )}
-      {ready && (
+      {!issuing && items.length > 0 && (
         <>
           <div className="flex flex-wrap gap-2">
             <button
@@ -153,21 +152,24 @@ export default function BulkResult({ order }: { order: BulkOrder }) {
             </button>
           </div>
           {available.length < total && <p className="text-sm text-(--mc-muted)">{t("skipped")}</p>}
-          {remaining > 0 && (
+          {ready && remaining > 0 && (
             <SupportProject
               order={batch}
               remaining={remaining}
               confirming={confirming}
               onChecked={data => {
-                if (data) setBatch(data);
-                setChecksLeft(data ? 5 : 1);
+                setBatch(data ?? { ...batch, checking: true });
+                setChecked(true);
               }}
             />
           )}
           <p role="status" className="text-sm text-(--mc-muted)">
             {t("attributed", { count: items.filter(item => item.application).length, total })}
             {confirming && !pollFailed && ` · ${t("confirming")}`}
-            {checksLeft === 0 && remaining > 0 && ` · ${t("unconfirmed", { count: remaining })}`}
+            {checked &&
+              !confirming &&
+              remaining > 0 &&
+              ` · ${t("unconfirmed", { count: remaining })}`}
           </p>
           <ol className="max-h-[40dvh] divide-y divide-(--mc-border) overflow-y-auto overscroll-contain">
             {items.map((item, index) => {
@@ -233,6 +235,7 @@ function SupportProject({
     try {
       const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/batch/check_in`, {
         method: "POST",
+        signal: AbortSignal.timeout(30_000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           custom_order_id: order.custom_order_id,
@@ -241,6 +244,10 @@ function SupportProject({
         }),
       });
       const { ec, data, msg } = await response.json();
+      if (msg === "Check-in in progress") {
+        onChecked();
+        return;
+      }
       if (msg === "Project unavailable") {
         addToast({ type: "danger", title: t("unavailableProject") });
         return;

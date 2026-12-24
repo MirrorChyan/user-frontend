@@ -155,6 +155,8 @@ export default function PendingOrderRecovery({
       stop = startRecovery(id, allowUnstoredReturn, {
         onPaid: result => {
           if (!showDialog) {
+            // 批量订单发齐后才清除待找回记录，期间反复跳转会打断用户购买其他套餐。
+            if (result.bulk && result.bulk.items.length < result.bulk.buy_count) return;
             stop?.();
             router.push("/projects");
             return;

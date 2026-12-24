@@ -58,7 +58,11 @@ async function createOrder(
   platform: string,
   params: URLSearchParams
 ): Promise<{ code: number; data?: CreateOrderType }> {
-  const resp = await fetch(`${CLIENT_BACKEND}/api/billing/order/${platform}/create?${params}`);
+  const options = params.has("buy_count") ? { signal: AbortSignal.timeout(35_000) } : undefined;
+  const resp = await fetch(
+    `${CLIENT_BACKEND}/api/billing/order/${platform}/create?${params}`,
+    options
+  );
   return await resp.json();
 }
 

@@ -4,6 +4,7 @@ import type { PendingOrder } from "@/lib/utils/pendingOrders";
 export interface BulkOrder {
   custom_order_id: string;
   buy_count: number;
+  checking: boolean;
   expired_at: string;
   plan: { title: string; group: string };
   items: {

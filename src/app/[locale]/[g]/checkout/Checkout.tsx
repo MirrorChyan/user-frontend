@@ -129,6 +129,8 @@ export default function Checkout(params: CheckoutProps) {
     buyCount,
   });
 
+  const bulkLocked = !!bulkPlans && (validatingPayment || paymentLoading || !!pendingOrder);
+
   const startOrder = (customOrderId: string) => {
     const order = { customOrderId, isRenewal: renewCdk.length > 0 };
     rememberPendingOrder(order);
@@ -254,7 +256,7 @@ export default function Checkout(params: CheckoutProps) {
               }}
               quantity={quantity}
               onQuantityChange={setQuantity}
-              disabled={paymentLoading}
+              disabled={bulkLocked}
               priceInfo={planInfo ? priceInfo : undefined}
             />
           </section>
@@ -276,12 +278,12 @@ export default function Checkout(params: CheckoutProps) {
               planInfo={planInfo}
               value={paymentMethod}
               onChange={setPaymentMethod}
-              disabled={!!bulkPlans && paymentLoading}
+              disabled={bulkLocked}
             />
             <PaymentButton
               onClick={handlePayment}
               loading={validatingPayment || paymentLoading}
-              disabled={!validQuantity}
+              disabled={!validQuantity || bulkLocked}
             />
             <SecurityFooter />
           </section>

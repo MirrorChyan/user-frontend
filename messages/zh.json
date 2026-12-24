@@ -443,7 +443,7 @@
     "confirm": "确认支持（{count} 个 CDK）",
     "checking": "正在检查更新…",
     "confirming": "正在确认分成归属…",
-    "unconfirmed": "还有 {count} 个未确认，可重新检查",
+    "unconfirmed": "还有 {count} 个未确认。可用原 RID 重试，归属以首次上报为准。",
     "unavailableProject": "该项目暂不支持分成，请选择其他项目。",
     "checkFailed": "检查未完成，正在重新查询已确认的分成归属。"
   }

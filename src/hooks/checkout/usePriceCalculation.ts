@@ -4,6 +4,7 @@ import { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
 interface UsePriceCalculationProps {
   planInfo: PlanInfoDetail | undefined;
   rate: number;
+  buyCount: number;
 }
 
 interface PriceCalculationResult {
@@ -18,6 +19,7 @@ interface PriceCalculationResult {
 export function usePriceCalculation({
   planInfo,
   rate,
+  buyCount,
 }: UsePriceCalculationProps): PriceCalculationResult {
   return useMemo(() => {
     if (!planInfo) {
@@ -31,7 +33,7 @@ export function usePriceCalculation({
     }
 
     const hasDiscount = planInfo.checkout_price !== planInfo.price;
-    const finalPriceCny = +((hasDiscount ? planInfo.price : planInfo.checkout_price) ?? 0);
+    const finalPriceCny = Number(planInfo.price ?? 0) * buyCount;
     const finalPrice = (finalPriceCny * rate).toFixed(2);
     const originPrice = (+(planInfo.checkout_price ?? 0) * rate).toFixed(2);
     const currentPrice = (+(planInfo.price ?? 0) * rate).toFixed(2);
@@ -43,5 +45,5 @@ export function usePriceCalculation({
       currentPrice,
       hasDiscount,
     };
-  }, [planInfo, rate]);
+  }, [planInfo, rate, buyCount]);
 }

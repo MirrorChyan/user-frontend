@@ -2,6 +2,7 @@ import styles from "@/components/layout/flow.module.css";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { CheckCircle, Gift, Layers, MessageCircle, TrendingUp } from "lucide-react";
 import type { PaidOrder } from "@/app/requests/order";
+import BulkResult from "./BulkResult";
 import CdkDisplay from "./CdkDisplay";
 import { addToast } from "@/components/AppToast";
 import { getGroupUrl } from "@/lib/utils/constant";
@@ -61,6 +62,11 @@ async function fireConfetti() {
 }
 
 export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
+  if (info.bulk) return <BulkResult key={info.customOrderId} order={info.bulk} />;
+  return <SingleKeyInfo info={info} />;
+}
+
+function SingleKeyInfo({ info }: { info: Extract<PaidOrder, { cdk: string }> }) {
   const t = useTranslations("ShowKey");
   const layout = useTranslations("Layout");
   const locale = useLocale();
@@ -97,7 +103,7 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
     <div className="text-center">
       <CheckCircle className="mx-auto mb-4 size-12 text-emerald-700 dark:text-emerald-400" />
       <h2 className="mb-5 text-xl font-semibold">
-        {info.is_renewal ? t("renewalSuccess") : t("thanksForBuying")}
+        {info.isRenewal ? t("renewalSuccess") : t("thanksForBuying")}
       </h2>
       <CdkDisplay cdk={info.cdk} customOrderId={info.customOrderId} />
       {info.expired_at && (

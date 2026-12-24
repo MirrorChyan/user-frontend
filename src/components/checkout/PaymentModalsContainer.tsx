@@ -4,6 +4,7 @@ import WaitForPayModal from "./WaitForPayModal";
 import HtmlFormPayPage from "./HtmlFormPayPage";
 import QRCodeImage from "./QRCodeImage";
 import PaymentIcon from "./PaymentIcon";
+import PlanTitle from "@/components/PlanTitle";
 import { PlanInfoDetail } from "@/app/[locale]/[g]/checkout/Checkout";
 import type { PaidOrder } from "@/app/requests/order";
 
@@ -14,7 +15,8 @@ interface PaymentModalsContainerProps {
   paymentUrl: string;
   paymentHtml: string;
   planInfo: PlanInfoDetail | undefined;
-  rate: number;
+  finalPrice: string;
+  buyCount: number;
   orderInfo: PaidOrder | undefined;
   isPolling: boolean;
   payOnNewPage: boolean;
@@ -26,14 +28,30 @@ export default function PaymentModalsContainer({
   paymentUrl,
   paymentHtml,
   planInfo,
-  rate,
+  finalPrice,
+  buyCount,
   orderInfo,
   isPolling,
   payOnNewPage,
   onClose,
 }: PaymentModalsContainerProps) {
   const t = useTranslations("Checkout");
+  const gT = useTranslations("GetStart");
   if (!planInfo) return null;
+
+  const paymentSummary = (
+    <>
+      <p className="text-sm text-(--mc-muted)">
+        {t("productTitle")}: <PlanTitle title={planInfo.title} />
+        {buyCount > 1 && ` × ${buyCount}`}
+      </p>
+      <p className="mt-2 text-3xl font-semibold tracking-tight text-(--mc-ink) tabular-nums">
+        <span className="sr-only">{t("amountToPay")}</span>
+        {gT("priceSymbol")} {finalPrice}
+      </p>
+    </>
+  );
+  const paymentNote = buyCount > 1 ? t("bulkPaymentNote", { count: buyCount }) : t("paymentNote");
 
   return (
     <>
@@ -42,8 +60,8 @@ export default function PaymentModalsContainer({
           <QRCodePayModal
             open={paymentHtml !== ""}
             paymentType={t("alipay")}
-            planInfo={planInfo}
-            rate={rate}
+            paymentSummary={paymentSummary}
+            paymentNote={paymentNote}
             orderInfo={orderInfo}
             isPolling={isPolling}
             onClose={onClose}
@@ -53,8 +71,8 @@ export default function PaymentModalsContainer({
           <QRCodePayModal
             open={(showModal === "alipay" || showModal === "wechatPay") && paymentUrl !== ""}
             paymentType={showModal === "wechatPay" ? t("wechatPay") : t("alipay")}
-            planInfo={planInfo}
-            rate={rate}
+            paymentSummary={paymentSummary}
+            paymentNote={paymentNote}
             orderInfo={orderInfo}
             isPolling={isPolling}
             onClose={onClose}
@@ -77,6 +95,8 @@ export default function PaymentModalsContainer({
           <WaitForPayModal
             open={showModal === "wechatPay"}
             paymentType={t("wechatPay")}
+            paymentSummary={buyCount > 1 && paymentSummary}
+            paymentNote={paymentNote}
             paymentUrl={paymentUrl}
             isLoading={isPolling}
             orderInfo={orderInfo}
@@ -85,6 +105,8 @@ export default function PaymentModalsContainer({
           <WaitForPayModal
             open={showModal === "alipay"}
             paymentType={t("alipay")}
+            paymentSummary={buyCount > 1 && paymentSummary}
+            paymentNote={paymentNote}
             paymentUrl={paymentUrl}
             isLoading={isPolling}
             orderInfo={orderInfo}
@@ -96,6 +118,7 @@ export default function PaymentModalsContainer({
         <WaitForPayModal
           open={showModal === "afdian"}
           paymentType={t("afdianPayment")}
+          paymentNote={paymentNote}
           paymentUrl={paymentUrl}
           isLoading={isPolling}
           orderInfo={orderInfo}

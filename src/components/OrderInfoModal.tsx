@@ -5,6 +5,8 @@ import AppDialog from "@/components/AppDialog";
 import { useEffect, useMemo, useState } from "react";
 import styles from "@/components/layout/flow.module.css";
 import Spinner from "@/components/checkout/Spinner";
+import type { BulkOrder } from "@/app/requests/order";
+import BulkResult from "@/components/checkout/BulkResult";
 import CdkDisplay from "@/components/checkout/CdkDisplay";
 import { AlertCircle, CheckCircle } from "lucide-react";
 import QQGroupLink from "@/components/QQGroupLink";
@@ -18,12 +20,15 @@ interface OrderInfoModalProps {
 }
 
 type OrderQueryResult = {
-  orderInfo: {
-    cdk?: string;
-    expired_at?: string;
-    order_id?: string;
-    custom_order_id?: string;
-  } | null;
+  orderInfo:
+    | BulkOrder
+    | {
+        cdk?: string;
+        expired_at?: string;
+        order_id?: string;
+        custom_order_id?: string;
+      }
+    | null;
   isExpired: boolean;
   error: string | null;
 };
@@ -93,6 +98,8 @@ export default function OrderInfoModal({ orderId, onClose }: OrderInfoModalProps
           <Spinner className="text-(--mc-accent)" />
           {t("loading")}
         </div>
+      ) : orderInfo && "items" in orderInfo ? (
+        <BulkResult key={orderInfo.custom_order_id} order={orderInfo} />
       ) : orderInfo && orderInfo.cdk ? (
         <div className="text-center">
           {isExpired ? (

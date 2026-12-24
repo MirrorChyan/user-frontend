@@ -11,6 +11,8 @@ import QQGroupLink from "@/components/QQGroupLink";
 interface WaitForPayModalProps {
   open: boolean;
   paymentType: string;
+  paymentSummary?: React.ReactNode;
+  paymentNote: string;
   // 支付页面地址，自动打开的新窗口被拦截时供用户手动打开
   paymentUrl?: string;
   isLoading?: boolean;
@@ -21,6 +23,8 @@ interface WaitForPayModalProps {
 export default function WaitForPayModal({
   open,
   paymentType,
+  paymentSummary,
+  paymentNote,
   paymentUrl,
   isLoading = true,
   onClose,
@@ -33,6 +37,7 @@ export default function WaitForPayModal({
     <AppDialog open={open} title={paymentType} onClose={onClose}>
       {isLoading || !orderInfo ? (
         <div className="text-center text-sm text-(--mc-muted)">
+          {paymentSummary}
           <div
             role="status"
             className="flex flex-col items-center justify-center gap-4 py-8 text-base"
@@ -54,7 +59,7 @@ export default function WaitForPayModal({
             </>
           )}
           <div className="mt-6 border-t border-(--mc-border) pt-5">
-            <p>{t("paymentNote")}</p>
+            <p>{paymentNote}</p>
             <QQGroupLink text={t("paymentIssue")} />
           </div>
         </div>

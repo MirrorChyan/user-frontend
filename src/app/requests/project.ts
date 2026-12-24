@@ -5,9 +5,9 @@ import { SERVER_BACKEND } from "@/app/requests/misc";
 const REQUEST_TIMEOUT = 10_000;
 
 /** 获取项目列表，用 null 区分请求失败和正常空列表 */
-export async function getProjects(): Promise<ProjectCardProps[] | null> {
+export async function getProjects(backend = SERVER_BACKEND): Promise<ProjectCardProps[] | null> {
   try {
-    const res = await fetch(`${SERVER_BACKEND}/api/misc/project`, {
+    const res = await fetch(`${backend}/api/misc/project`, {
       // 首页和项目页共用，缓存 60 秒
       next: { revalidate: 60 },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT),

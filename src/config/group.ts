@@ -8,9 +8,9 @@ export enum ExposureScope {
 }
 
 // 取值是单个小写字母，第一个是默认组
-// 首页和 Projects 共用 page_group，分组值与 design-b、design-c 目录后缀一致。
+// 首页和 Projects 共用 page_group，分组值与 design-* 目录后缀一致。
 export const SLOTS = [
-  { name: Slot.PageGroup, values: ["b", "c"], exposure: ExposureScope.Page },
+  { name: Slot.PageGroup, values: ["c"], exposure: ExposureScope.Page },
 ] as const;
 
 // 以下与上报服务端约定，改动需同步

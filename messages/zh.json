@@ -11,22 +11,13 @@
   "GetStart": {
     "title": "使用Mirror酱更新你的App",
     "description": "Mirror酱是一个第三方应用分发平台，让开源应用的更新更简单。<br></br>用户付费使用，收益与开发者共享。此外，Mirror酱本身也是开源的。",
-    "getKey": "查询 CDK",
-    "subscribeCdk": "订阅 CDK",
     "discussion": "交流反馈",
     "disclaimer": "用户协议",
     "apiDoc": "集成文档",
-    "openSource": "Mirror酱源码",
-    "subscribeNow": "前往赞助",
-    "buyNow": "立即购买",
-    "transfer": "时长转换",
-    "LimitTimeOffer": "剩余：",
     "priceSymbol": "¥ ",
     "priceFixed": "1",
-    "more": "更多",
     "hide": "收起",
-    "noPlans": "暂时无法加载订阅方案，请稍后刷新页面。",
-    "viewProjects": "🎉 已接入 {appCount}+ 款应用"
+    "noPlans": "暂时无法加载订阅方案，请稍后刷新页面。"
   },
   "Checkout": {
     "checkoutTitle": "收银台",
@@ -181,12 +172,6 @@
     "CopyButton": {
       "copy": "点击复制",
       "copied": "已复制"
-    },
-    "Announcement": {
-      "newAnnouncement": "新公告",
-      "readMore": "查看详情",
-      "doNotShow": "不再显示",
-      "close": "关闭"
     }
   },
   "BrowserSupport": {
@@ -218,7 +203,6 @@
     "8004": "版本无效，请重新选择版本",
     "8009": "测试 CDK 无法下载，请使用正式 CDK",
     "resourceName": "资源名称",
-    "os": "系统",
     "system": "系统",
     "arch": "架构",
     "channel": "版本",
@@ -277,10 +261,6 @@
     "ok": "确定",
     "cancel": "取消",
     "close": "关闭",
-    "durationDays": "天",
-    "durationHours": "小时",
-    "durationMinutes": "分钟",
-    "durationSeconds": "秒",
     "networkError": "网络错误，请稍后重试",
     "showCdk": "显示 CDK",
     "hideCdk": "隐藏 CDK"
@@ -377,19 +357,12 @@
     "noSales": "暂无销售记录"
   },
   "Layout": {
-    "home": "首页",
     "projects": "应用一览",
     "navigation": "主导航",
     "subscribe": "订阅 CDK",
     "lookup": "查询 CDK",
     "transfer": "时长转移",
     "source": "Mirror 酱源码"
-  },
-  "LayoutB": {
-    "allProjects": "全部",
-    "applicationProjects": "应用",
-    "search": "搜索应用名称或简介",
-    "contactUs": "将 Mirror 酱集成到您的应用"
   },
   "LayoutC": {
     "browse": "浏览全部应用",

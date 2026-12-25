@@ -31,7 +31,6 @@ import { copyText } from "@/lib/utils/clipboard";
 import { cn } from "@/lib/utils/css";
 import { DownloadStatus } from "@/components/DownloadModalWrapper";
 import { track } from "@/lib/analytics";
-import StyledSelect from "@/components/StyledSelect";
 
 export interface ProjectCardProps {
   type_id: string;
@@ -65,8 +64,8 @@ export interface ProjectCardComponents {
     avatarText: string;
     onOpen: () => void;
   }>;
-  downloadSelect?: ComponentType<ProjectSelectProps>;
-  downloadClassNames?: { intro: string; cdk: string; disclaimer: string };
+  downloadSelect: ComponentType<ProjectSelectProps>;
+  downloadClassNames: { intro: string; cdk: string; disclaimer: string };
 }
 
 // 唯一选项自动锁定。旧链接里的失效值和未选中一样，不能绕过下拉框校验。
@@ -78,51 +77,6 @@ function selectedValue(options: string[], value: string) {
 
 function showPlatformSelect(options: string[]) {
   return options.length > 1 || (options.length === 1 && options[0] !== "any");
-}
-
-const downloadSelectClassNames = {
-  base: styles.selectField,
-  trigger: styles.selectTrigger,
-  label: styles.selectLabel,
-  value: styles.selectValue,
-  chevron: styles.selectChevron,
-  menu: styles.selectMenu,
-  option: styles.selectOption,
-  check: styles.selectCheck,
-};
-
-function DefaultDownloadSelect({
-  label,
-  placeholder,
-  options,
-  formatLabel,
-  value,
-  onChange,
-}: ProjectSelectProps) {
-  // 只有一个选项时沿用原生禁用态，键盘可以直接跳过。
-  if (options.length < 2) {
-    return (
-      <label className={styles.downloadSelect}>
-        <span>{label}</span>
-        <select value={value} disabled>
-          <option value={value}>
-            {value ? (formatLabel ? formatLabel(value) : value) : placeholder}
-          </option>
-        </select>
-      </label>
-    );
-  }
-  return (
-    <StyledSelect
-      label={label}
-      placeholder={placeholder}
-      options={options}
-      formatLabel={formatLabel}
-      value={value}
-      onChange={onChange}
-      classNames={downloadSelectClassNames}
-    />
-  );
 }
 
 type LatestDownloadResult =
@@ -254,7 +208,7 @@ function keepCdkVisible(field: HTMLDivElement | null) {
 
 export default function ProjectCard({
   appearance: Card,
-  downloadSelect: DownloadSelect = DefaultDownloadSelect,
+  downloadSelect: DownloadSelect,
   downloadClassNames,
   ...props
 }: ProjectCardProps & ProjectCardComponents) {
@@ -597,7 +551,7 @@ export default function ProjectCard({
                 />
               ) : (
                 <div className="space-y-4">
-                  <div className={cn("flex items-start gap-3", downloadClassNames?.intro)}>
+                  <div className={cn("flex items-start gap-3", downloadClassNames.intro)}>
                     {image ? (
                       <img
                         src={image}
@@ -677,7 +631,7 @@ export default function ProjectCard({
                         // 字号小于 16px 时 iOS Safari 聚焦会自动放大页面，弹窗随之缩小
                         classNames={{
                           input: "text-base",
-                          inputWrapper: downloadClassNames?.cdk ?? styles.inputWrapper,
+                          inputWrapper: downloadClassNames.cdk,
                         }}
                         endContent={
                           <button
@@ -713,7 +667,7 @@ export default function ProjectCard({
                       label={t("shareLink")}
                       description={t("copyShareLinkManually")}
                       classNames={{
-                        inputWrapper: downloadClassNames?.cdk ?? styles.inputWrapper,
+                        inputWrapper: downloadClassNames.cdk,
                         input: "text-base",
                         description: "text-sm text-(--mc-muted)",
                       }}
@@ -745,7 +699,7 @@ export default function ProjectCard({
                 <div
                   className={cn(
                     "mt-2 text-sm leading-relaxed text-(--mc-muted)",
-                    downloadClassNames?.disclaimer
+                    downloadClassNames.disclaimer
                   )}
                 >
                   {t.rich("disclaimer", {

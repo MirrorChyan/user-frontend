@@ -88,6 +88,7 @@ function CdkField({
 export default function Transmission() {
   const format = useFormatter();
   const t = useTranslations("Transmission");
+  const bulk = useTranslations("BulkResult");
   const router = useRouter();
 
   const [fromCdk, setFromCdk] = useState("");
@@ -198,6 +199,11 @@ export default function Transmission() {
     const { ec, data } = await queryOrder(cdk);
     if (cdk !== toCdkRef.current) return;
     if (ec === 200) {
+      if (data.transferred < 0) {
+        setToCdkDescription(bulk("transferred"));
+        setToCdkValid(false);
+        return;
+      }
       const expiredAt = new Date(data.expired_at);
       if (isPast(expiredAt)) {
         setToCdkDescription(t("cdkExpired"));

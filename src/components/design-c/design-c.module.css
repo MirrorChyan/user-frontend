@@ -616,6 +616,20 @@
   }
 }
 
+@container home (width < 30rem) {
+  .shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shortcuts a {
+    justify-content: center;
+  }
+  /* 窄屏让时长转移和批量购买并排在第二行。 */
+  .shortcuts a:last-child {
+    grid-area: 1 / 2;
+  }
+}
+
 @container home (width < 20rem) {
   .hero p br {
     display: none;

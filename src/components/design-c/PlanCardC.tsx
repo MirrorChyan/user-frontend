@@ -12,17 +12,24 @@ export default function PlanCardC({ plan, C2URate }: { plan: Plan; C2URate: numb
   const t = useTranslations("GetStart");
   const c = useTranslations("LayoutC");
   const { price, originalPrice } = usePlanDisplay(plan, C2URate);
+  const isAnnual = plan.plan_id === "gametools_annual";
+  const months = isAnnual ? 12 : plan.plan_id === "gametools_quarterly" ? 3 : null;
   return (
     <article className={`${styles.planCard} ${plan.popular ? styles.popularPlan : ""}`}>
       <div className={styles.planHeading}>
         <h3 id={plan.plan_id}>
           <PlanTitle title={plan.title} />
         </h3>
-        {!!plan.popular && <span>{c("popular")}</span>}
+        {!!plan.popular && <span>{c(isAnnual ? "annualBadge" : "popular")}</span>}
       </div>
       <p className={styles.planPrice}>
         <span>{t("priceSymbol")}</span>
         <strong>{price}</strong>
+        {months && (
+          <small>
+            {c("monthlyPrice", { price: t("priceSymbol").trim() + (price / months).toFixed(2) })}
+          </small>
+        )}
         {originalPrice !== null && (
           <del>
             {t("priceSymbol")}

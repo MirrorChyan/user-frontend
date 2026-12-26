@@ -387,10 +387,30 @@
   letter-spacing: -0.04em;
 }
 
+.planPrice small,
 .planPrice del {
   font-size: 1rem;
   color: var(--mc-muted);
   margin-left: 6px;
+  white-space: nowrap;
+}
+
+.planPrice:has(.comparison) small {
+  font-size: 0.8125rem;
+}
+
+.planPrice .comparison {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+}
+
+@container home (width >= 68rem) {
+  .planPrice:lang(zh) .comparison {
+    flex-basis: auto;
+    margin: 0 0 0 6px;
+    padding-left: 8px;
+    border-left: 1px solid var(--mc-border);
+  }
 }
 
 .planAction,
@@ -517,15 +537,27 @@
   }
 }
 
-@media (max-width: 56rem) {
+@container home (width < 55rem) {
   .planGrid {
     gap: 12px;
   }
   .planCard {
-    padding: 20px;
+    padding: 20px 14px;
   }
   .planHeading h3 {
     font-size: 1.0625rem;
+  }
+  .planHeading span {
+    font-size: 0.75rem;
+    padding: 2px 6px;
+  }
+  .planPrice strong {
+    font-size: 2rem;
+  }
+  .planPrice small,
+  .planPrice del {
+    font-size: 0.8125rem;
+    margin-left: 2px;
   }
 }
 
@@ -586,10 +618,6 @@
   }
   .planHeading {
     justify-content: flex-start;
-  }
-  .planHeading span {
-    font-size: 0.75rem;
-    padding: 2px 6px;
   }
   .planPrice {
     margin: 4px 0 0;

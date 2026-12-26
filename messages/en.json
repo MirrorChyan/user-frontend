@@ -9,6 +9,20 @@
     "dashboard": "Dashboard - MirrorChyan"
   },
   "GetStart": {
+    "slogan": {
+      "a": {
+        "title": "Less time waiting for updates",
+        "description": "From MAA to March 7th Assistant, MirrorChyan speeds up downloads so you can try the latest version sooner."
+      },
+      "b": {
+        "title": "Skip the hunt for installers",
+        "description": "With a MirrorChyan subscription, you can download updates faster right inside supported apps."
+      },
+      "c": {
+        "title": "Give open source a boost",
+        "description": "Get faster downloads with MirrorChyan. Part of your subscription goes to the developers behind the apps."
+      }
+    },
     "title": "Update Your Application with MirrorChyan",
     "description": "MirrorChyan is a third-party application distribution platform<br></br>that makes updating open-source applications easier.<br></br>Users pay for access, and the revenue is shared with developers.<br></br>Plus, MirrorChyan itself is open source.",
     "discussion": "Feedback",
@@ -378,6 +392,12 @@
     "choosePlan": "Choose your plan",
     "planAction": "Subscribe",
     "popular": "Popular",
+    "annualBadge": {
+      "a": "Long-term",
+      "b": "Lowest monthly rate"
+    },
+    "monthlyPrice": "≈ {price} / mo",
+    "monthlyComparison": "{months} monthly plans · {price}",
     "morePlans": "More plans",
     "allProjects": "All",
     "applicationProjects": "Apps",

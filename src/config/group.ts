@@ -14,7 +14,7 @@ export enum ExposureScope {
 // 首页和 Projects 共用 page_group，分组值与 design-* 目录后缀一致。
 export const SLOTS = [
   { name: Slot.PageGroup, values: ["c"], exposure: ExposureScope.Page },
-  // 首页文案：少等、免找安装包、支持开发者、原版
+  // 首页文案：品牌、应用内更新、支持开发者、原版
   { name: Slot.Slogan, values: ["a", "b", "c", "o"], exposure: ExposureScope.Page },
   // 订阅卡：原版、折合月价、对比月卡、收银台划线价
   { name: Slot.PlanCard, values: ["o", "a", "b", "c"], exposure: ExposureScope.Page },

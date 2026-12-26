@@ -11,16 +11,16 @@
   "GetStart": {
     "slogan": {
       "a": {
-        "title": "Less time waiting for updates",
-        "description": "From MAA to March 7th Assistant, MirrorChyan speeds up downloads so you can try the latest version sooner."
+        "title": "Leave updates to MirrorChyan",
+        "description": "One subscription speeds up downloads across your favorite open-source apps and supports their developers."
       },
       "b": {
-        "title": "Skip the hunt for installers",
-        "description": "With a MirrorChyan subscription, you can download updates faster right inside supported apps."
+        "title": "New version, same familiar place",
+        "description": "Skip the search for the right installer. With MirrorChyan, get faster updates right inside supported apps."
       },
       "c": {
-        "title": "Give open source a boost",
-        "description": "Get faster downloads with MirrorChyan. Part of your subscription goes to the developers behind the apps."
+        "title": "Here’s to the next release",
+        "description": "MirrorChyan speeds up today’s download. Your subscription helps support the developers working on the next release."
       }
     },
     "title": "Update Your Application with MirrorChyan",

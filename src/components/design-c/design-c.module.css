@@ -71,6 +71,10 @@
   letter-spacing: -0.02em;
 }
 
+.slogan:lang(zh) {
+  word-break: keep-all;
+}
+
 .hero h1:lang(en) {
   font-size: clamp(2rem, 4.2cqw, 3rem);
 }

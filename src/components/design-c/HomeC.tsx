@@ -50,7 +50,7 @@ export default async function HomeC({
           </details>
         )}
         <div className={styles.hero}>
-          <h1>{t("title")}</h1>
+          <h1 className={slogan === "o" ? undefined : styles.slogan}>{t("title")}</h1>
           <p>{t.rich("description", { br: () => (locale === "zh" ? <br /> : " ") })}</p>
           <Link href="/projects" className={styles.browse}>
             {browseLabel}

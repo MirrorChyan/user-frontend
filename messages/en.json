@@ -11,16 +11,20 @@
   "GetStart": {
     "slogan": {
       "a": {
-        "title": "Leave updates to MirrorChyan",
-        "description": "One subscription speeds up downloads across your favorite open-source apps and supports their developers."
+        "title": "Download and update with MirrorChyan",
+        "description": "One subscription gives you faster downloads across multiple open-source apps and supports their developers."
       },
       "b": {
-        "title": "New version, same familiar place",
-        "description": "Skip the search for the right installer. With MirrorChyan, get faster updates right inside supported apps."
+        "title": "Try it sooner",
+        "description": "Found an app you want to try? Been waiting for a new release? MirrorChyan speeds up the download."
       },
       "c": {
         "title": "Here’s to the next release",
-        "description": "MirrorChyan speeds up today’s download. Your subscription helps support the developers working on the next release."
+        "description": "MirrorChyan speeds up this download. Your subscription helps support the people building the next release."
+      },
+      "d": {
+        "title": "Faster downloads that give back",
+        "description": "MirrorChyan speeds up app downloads and updates. Part of your subscription goes to the developers behind the open-source apps you love."
       }
     },
     "title": "Update Your Application with MirrorChyan",

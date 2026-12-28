@@ -34,7 +34,7 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
     total,
     setPage,
     pagination,
-  } = useProjectCatalog(projects, "LayoutC");
+  } = useProjectCatalog(projects);
 
   const clearFilters = (event: MouseEvent<HTMLButtonElement>) => {
     reset();

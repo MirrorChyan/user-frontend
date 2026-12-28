@@ -9,6 +9,24 @@
     "dashboard": "仪表盘 - Mirror酱"
   },
   "GetStart": {
+    "slogan": {
+      "a": {
+        "title": "下载和更新，交给 Mirror 酱",
+        "description": "一份订阅，多款应用都能加速下载。<br></br>给自己省点心，也支持喜欢的开发者。"
+      },
+      "b": {
+        "title": "好应用，早点用上",
+        "description": "刚发现的新应用，盼了好久的新版本，<br></br>用 Mirror 酱加速下载，少等一会儿。"
+      },
+      "c": {
+        "title": "愿你喜欢的应用，一直有更新",
+        "description": "这一次下载，Mirror 酱帮你加速。<br></br>下一次更新，也有你的一份支持。"
+      },
+      "d": {
+        "title": "让下载更轻松，让热爱有回响",
+        "description": "Mirror 酱帮你更快下载和更新应用。<br></br>你的订阅，也在支持开源应用的作者。"
+      }
+    },
     "title": "使用Mirror酱更新你的App",
     "description": "Mirror酱是一个第三方应用分发平台，让开源应用的更新更简单。<br></br>用户付费使用，收益与开发者共享。此外，Mirror酱本身也是开源的。",
     "discussion": "交流反馈",
@@ -372,6 +390,12 @@
     "choosePlan": "选择订阅方案",
     "planAction": "订阅",
     "popular": "推荐",
+    "annualBadge": {
+      "a": "适合长期更新",
+      "b": "月均价最低"
+    },
+    "monthlyPrice": "约 {price} / 月",
+    "monthlyComparison": "{months} 张月卡 {price}",
     "morePlans": "更多方案",
     "allProjects": "全部",
     "applicationProjects": "应用",

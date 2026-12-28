@@ -5,6 +5,8 @@ import ReactMarkdown from "react-markdown";
 
 import type { Plan } from "@/app/requests/plan";
 import type { ProjectCardProps } from "@/components/ProjectCard";
+import type { Slot } from "@/config/group";
+import type { SlotValue } from "@/lib/group";
 import { displayAppCount, GAME_TOOLS_TYPE_ID } from "@/lib/utils/project";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { Link } from "@/i18n/routing";
@@ -16,12 +18,14 @@ import PlansC from "./PlansC";
 import styles from "./design-c.module.css";
 
 export default async function HomeC({
+  slogan,
   homePlans,
   morePlans,
   C2URate,
   projects,
   announcement,
 }: {
+  slogan: SlotValue<Slot.Slogan>;
   homePlans: Plan[];
   morePlans: Plan[];
   C2URate: number;
@@ -29,7 +33,7 @@ export default async function HomeC({
   announcement?: { summary: string; details: string };
 }) {
   const locale = await getLocale();
-  const t = await getTranslations("GetStart");
+  const t = await getTranslations(slogan === "o" ? "GetStart" : `GetStart.slogan.${slogan}`);
   const c = await getTranslations("LayoutC");
   const apps = projects.filter(project => project.type_id === GAME_TOOLS_TYPE_ID);
   const appCount = displayAppCount(apps.length);
@@ -46,7 +50,7 @@ export default async function HomeC({
           </details>
         )}
         <div className={styles.hero}>
-          <h1>{t("title")}</h1>
+          <h1 className={slogan === "o" ? undefined : styles.slogan}>{t("title")}</h1>
           <p>{t.rich("description", { br: () => (locale === "zh" ? <br /> : " ") })}</p>
           <Link href="/projects" className={styles.browse}>
             {browseLabel}

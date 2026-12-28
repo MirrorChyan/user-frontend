@@ -20,7 +20,7 @@ interface UsePaymentCreationProps {
   paymentMethod: ApiPaymentMethod;
   canTryH5: boolean;
   renewCdk: string;
-  buyCount: number;
+  buyCount?: number;
 }
 
 interface UsePaymentCreationResult {
@@ -36,8 +36,7 @@ interface UsePaymentCreationResult {
 function buildURLParams(
   planId: string,
   payType: string | null | undefined,
-  renewCdk: string,
-  buyCount: number
+  renewCdk: string
 ): URLSearchParams {
   const params = new URLSearchParams();
   params.append("plan_id", planId);
@@ -45,9 +44,7 @@ function buildURLParams(
     params.append("pay", payType);
   }
   params.append("source", getSource());
-  if (buyCount > 1) {
-    params.append("buy_count", String(buyCount));
-  } else if (renewCdk) {
+  if (renewCdk && renewCdk.length > 0) {
     params.append("renew", renewCdk);
   }
   return params;
@@ -58,11 +55,7 @@ async function createOrder(
   platform: string,
   params: URLSearchParams
 ): Promise<{ code: number; data?: CreateOrderType }> {
-  const options = params.has("buy_count") ? { signal: AbortSignal.timeout(35_000) } : undefined;
-  const resp = await fetch(
-    `${CLIENT_BACKEND}/api/billing/order/${platform}/create?${params}`,
-    options
-  );
+  const resp = await fetch(`${CLIENT_BACKEND}/api/billing/order/${platform}/create?${params}`);
   return await resp.json();
 }
 
@@ -71,7 +64,7 @@ async function requestPayment(
   paymentMethod: ApiPaymentMethod,
   canTryH5: boolean,
   renewCdk: string,
-  buyCount: number
+  buyCount?: number
 ) {
   // 构建主要支付参数
   const { platform, planId, payType, payOnNewPage } = buildPaymentParams(
@@ -79,7 +72,8 @@ async function requestPayment(
     planInfo,
     canTryH5
   );
-  const params = buildURLParams(planId, payType, renewCdk, buyCount);
+  const params = buildURLParams(planId, payType, renewCdk);
+  if (buyCount !== undefined) params.set("buy_count", String(buyCount));
   const response = await createOrder(platform, params);
   return { response, payOnNewPage };
 }
@@ -127,9 +121,9 @@ export function usePaymentCreation({
       return { success: false };
     }
 
-    // 展示价格和支付订单来自不同服务。打开支付链接前先核对批量订单的数量和总价（分）。
+    // 打开支付页前，核对 billing 的批量数量和总价（分）。
     if (
-      buyCount > 1 &&
+      buyCount !== undefined &&
       (data.buy_count !== buyCount ||
         data.amount !== Math.round(Number(planInfo.price) * 100) * buyCount)
     ) {

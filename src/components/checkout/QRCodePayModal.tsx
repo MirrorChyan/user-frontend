@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import AppDialog from "@/components/AppDialog";
+import PlanTitle from "@/components/PlanTitle";
 import ShowKeyInfo from "@/components/checkout/ShowKeyInfo";
 import Spinner from "./Spinner";
 import QQGroupLink from "@/components/QQGroupLink";
@@ -11,8 +12,12 @@ export interface QRCodePayModalProps {
   open: boolean;
   paymentType: string;
   orderInfo?: PaidOrder;
-  paymentSummary: React.ReactNode;
-  paymentNote: string;
+  planInfo: {
+    title: string;
+    price: string;
+  };
+  rate: number;
+  bulk?: { count: number; total: string };
   isPolling: boolean;
   onClose: () => void;
   children: React.ReactNode;
@@ -22,13 +27,16 @@ export default function QRCodePayModal({
   open,
   paymentType,
   orderInfo,
-  paymentSummary,
-  paymentNote,
+  planInfo,
   isPolling,
+  rate,
+  bulk,
   onClose,
   children,
 }: QRCodePayModalProps) {
+  const gT = useTranslations("GetStart");
   const t = useTranslations("Checkout");
+  const currentPrice = (+(planInfo.price ?? 0) * rate).toFixed(2);
 
   return (
     <AppDialog open={open} title={orderInfo ? t("paymentSuccess") : paymentType} onClose={onClose}>
@@ -36,7 +44,14 @@ export default function QRCodePayModal({
         <ShowKeyInfo info={orderInfo} />
       ) : (
         <div className="text-center">
-          {paymentSummary}
+          <p className="text-sm text-(--mc-muted)">
+            {t("productTitle")}: <PlanTitle title={planInfo.title} />
+            {bulk && ` × ${bulk.count}`}
+          </p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+            <span className="sr-only">{t("amountToPay")}</span>
+            {gT("priceSymbol")} {bulk?.total ?? currentPrice}
+          </p>
           <div className="mx-auto my-5 w-fit max-w-full rounded-2xl border border-(--mc-border) bg-white p-2">
             {children}
           </div>
@@ -51,7 +66,7 @@ export default function QRCodePayModal({
             </div>
           )}
           <div className="mt-6 border-t border-(--mc-border) pt-5 text-sm text-(--mc-muted)">
-            <p>{paymentNote}</p>
+            <p>{bulk ? t("bulkPaymentNote", { count: bulk.count }) : t("paymentNote")}</p>
             <QQGroupLink text={t("paymentIssue")} />
           </div>
         </div>

@@ -392,10 +392,7 @@
     "copyId": "复制订单号",
     "privateOrder": "凭此订单号可查看整批 CDK，请妥善保管，只向中奖者发送单个 CDK。",
     "issuing": "已付款，正在生成 CDK（{count}/{total}）",
-    "progress": "CDK 生成进度",
-    "paused": "查询已暂停，请重试或稍后凭订单号查询。无需重复付款。",
-    "incompleteExpired": "订单已过期，CDK 尚未发齐。请凭订单号联系客服。",
-    "retry": "重试",
+    "paused": "进度查询已暂停。请保留订单号，稍后查单或联系客服，无需重复付款。",
     "copyAll": "复制全部（{count} 个）",
     "copyOne": "复制第 {number} 个 CDK",
     "export": "导出 TXT",
@@ -416,8 +413,7 @@
     "confirm": "确认支持（{count} 个 CDK）",
     "checking": "正在检查更新…",
     "confirming": "正在确认分成归属…",
-    "unconfirmed": "还有 {count} 个未确认。可用原 RID 重试，归属以首次上报为准。",
     "unavailableProject": "该项目暂不支持分成，请选择其他项目。",
-    "checkFailed": "检查未完成，正在重新查询已确认的分成归属。"
+    "checkFailed": "检查未完成，请稍后凭订单号查询分成归属。"
   }
 }

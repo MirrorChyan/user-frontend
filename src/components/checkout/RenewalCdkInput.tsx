@@ -19,8 +19,9 @@ export interface RenewalCdkInputRef {
 }
 
 interface CdkValidationResult {
+  isValid: boolean;
   ec: number;
-  transferred?: boolean;
+  error?: string;
 }
 
 const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
@@ -34,14 +35,25 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
     const lastValidationResultRef = useRef<CdkValidationResult | null>(null);
 
     const performValidation = async (cdk: string): Promise<CdkValidationResult> => {
+      if (!cdk || cdk.length === 0) {
+        return { isValid: false, ec: 0 };
+      }
+
       try {
         const query = new URLSearchParams({ cdk });
         const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${query}`);
         const { ec, data } = await response.json();
-        return { ec, transferred: data?.transferred < 0 };
+        // 已转出的奖码不能再续期。
+        if (data?.transferred < 0) return { isValid: false, ec, error: bulk("transferred") };
+
+        if (ec === 200) {
+          return { isValid: true, ec };
+        }
+
+        return { isValid: false, ec };
       } catch (error) {
         console.error("CDK validation error:", error);
-        return { ec: 0 };
+        return { isValid: false, ec: 0 };
       }
     };
 
@@ -52,10 +64,21 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
           return true; // 空值视为有效（可选字段）
         }
 
-        const result =
-          lastValidatedValueRef.current === value && lastValidationResultRef.current
-            ? lastValidationResultRef.current
-            : await performValidation(value);
+        if (lastValidatedValueRef.current === value && lastValidationResultRef.current) {
+          const result = lastValidationResultRef.current;
+
+          if (result.isValid) {
+            return true;
+          }
+
+          // 显示错误 Modal
+          const errorMsg = result.ec === 404 ? t("cdkInvalid") : t("cdkCheckError");
+          setErrorMessage(result.error ?? errorMsg);
+          setErrorModalOpen(true);
+          return false;
+        }
+
+        const result = await performValidation(value);
 
         // 网络错误不缓存，下次支付时重新校验
         if (result.ec !== 0) {
@@ -63,17 +86,13 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
           lastValidationResultRef.current = result;
         }
 
-        if (result.ec === 200 && !result.transferred) {
+        if (result.isValid) {
           return true;
         }
 
         // 显示错误 Modal
-        const errorMsg = result.transferred
-          ? bulk("transferred")
-          : result.ec === 404
-            ? t("cdkInvalid")
-            : t("cdkCheckError");
-        setErrorMessage(errorMsg);
+        const errorMsg = result.ec === 404 ? t("cdkInvalid") : t("cdkCheckError");
+        setErrorMessage(result.error ?? errorMsg);
         setErrorModalOpen(true);
         return false;
       },

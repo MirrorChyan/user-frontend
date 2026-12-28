@@ -398,10 +398,7 @@
     "copyId": "Copy order number",
     "privateOrder": "This order number reveals every CDK. Keep it private and send each winner only their own CDK.",
     "issuing": "Payment received. Generating CDKs ({count}/{total})",
-    "progress": "CDK generation progress",
-    "paused": "Updates paused. Retry or look up your order later. You don’t need to pay again.",
-    "incompleteExpired": "This order expired before all CDKs were issued. Contact support with your order number.",
-    "retry": "Retry",
+    "paused": "Updates paused. Save your order number to check later or contact support. You don’t need to pay again.",
     "copyAll": "Copy all ({count})",
     "copyOne": "Copy CDK {number}",
     "export": "Export TXT",
@@ -422,8 +419,7 @@
     "confirm": "Confirm support ({count, plural, one {# CDK} other {# CDKs}})",
     "checking": "Checking for updates…",
     "confirming": "Confirming revenue share…",
-    "unconfirmed": "{count} still unconfirmed. Retry with the same RID. The first confirmed assignment is final.",
     "unavailableProject": "This project can’t receive revenue shares. Choose another project.",
-    "checkFailed": "The check was interrupted. Looking up confirmed revenue shares."
+    "checkFailed": "Check incomplete. Use the order number to check revenue shares later."
   }
 }

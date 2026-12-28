@@ -13,7 +13,7 @@ import {
 } from "@/lib/utils/browserDetection";
 import NoOrder from "@/app/[locale]/[g]/checkout/NoOrder";
 import type { Plan } from "@/app/requests/plan";
-import BulkOrderSummary, { isValidBulkQuantity } from "@/components/checkout/BulkOrderSummary";
+import BulkOrderSummary, { bulkLimits } from "@/components/checkout/BulkOrderSummary";
 import RenewalCdkInput, { RenewalCdkInputRef } from "@/components/checkout/RenewalCdkInput";
 import OrderSummaryCard from "@/components/checkout/OrderSummaryCard";
 import PaymentMethodSelector from "@/components/checkout/PaymentMethodSelector";
@@ -63,11 +63,14 @@ export default function Checkout(params: CheckoutProps) {
   const router = useRouter();
 
   const { bulkPlans } = params;
-  const [bulkPlanId, setBulkPlanId] = useState<string>();
-  const planId = bulkPlanId ?? bulkPlans?.[0]?.plan_id ?? params.planId?.[0] ?? "";
+  const [bulkPlanId, setBulkPlanId] = useState(bulkPlans?.[0]?.plan_id);
+  const planId = params.planId?.[0] ?? bulkPlanId ?? "";
   const [quantity, setQuantity] = useState("10");
-  const validQuantity = !bulkPlans || isValidBulkQuantity(quantity);
-  const buyCount = bulkPlans ? Number(quantity) : 1;
+  const buyCount = bulkPlans ? Number(quantity) : undefined;
+  const invalidCount =
+    buyCount !== undefined &&
+    (!/^\d+$/.test(quantity) || buyCount < bulkLimits.min || buyCount > bulkLimits.max);
+
   // 用户手动选择的支付方式，未选择时使用套餐的默认支付方式
   const [selectedPaymentMethod, setPaymentMethod] = useState<PaymentMethod>();
   const [showModal, setShowModal] = useState<ShowedType>("none");
@@ -98,26 +101,12 @@ export default function Checkout(params: CheckoutProps) {
       plan_id: planId,
       amount: Number(priceInfo.finalPriceCny),
       pay: paymentMethod,
-      renew: orderInfo.isRenewal,
-      ...(bulkPlans && { buy_count: buyCount }),
+      renew: !!orderInfo.is_renewal,
     });
-  }, [
-    orderInfo,
-    customOrderId,
-    planId,
-    priceInfo.finalPriceCny,
-    paymentMethod,
-    bulkPlans,
-    buyCount,
-  ]);
+  }, [orderInfo, customOrderId, planId, priceInfo.finalPriceCny, paymentMethod]);
 
   const reportOrderCreate = () => {
-    track("order_create", {
-      plan_id: planId,
-      pay: paymentMethod,
-      renew: renewCdk.length > 0,
-      ...(bulkPlans && { buy_count: buyCount, amount: Number(priceInfo.finalPriceCny) }),
-    });
+    track("order_create", { plan_id: planId, pay: paymentMethod, renew: renewCdk.length > 0 });
   };
 
   // afdian 支付在 handlePurchase 中单独处理，不会调用 createPayment
@@ -218,13 +207,12 @@ export default function Checkout(params: CheckoutProps) {
     setPaymentMethod("wechatPay");
   };
 
-  const invalidOrder = !bulkPlans && (params.planId?.length !== 1 || hasError);
-  const unavailable = bulkPlans ? !bulkPlans.length : !planInfoLoading && !planInfo;
-  if (invalidOrder || unavailable) {
+  const invalidOrder = (bulkPlans ? !planId : params.planId?.length !== 1) || hasError;
+  if (invalidOrder || (!planInfoLoading && !planInfo)) {
     return (
       <>
         <NoOrder unavailable={!invalidOrder} />
-        <PendingOrderRecovery />
+        <PendingOrderRecovery showDialog={!!bulkPlans} />
       </>
     );
   }
@@ -238,30 +226,33 @@ export default function Checkout(params: CheckoutProps) {
           className="flex min-h-11 cursor-pointer items-center gap-1.5 text-(--mc-accent) hover:underline"
         >
           <ArrowLeft className="size-4" />
-          {t(bulkPlans ? "backToHome" : "backToPlans")}
+          {t("backToPlans")}
         </button>
       </div>
       <p className={styles.description}>{t(bulkPlans ? "bulkDescription" : "completeYourOrder")}</p>
 
-      <div className={styles.checkoutGrid}>
-        {bulkPlans ? (
-          <section className={styles.card}>
+      {!planInfo ? (
+        <div role="status" className="flex flex-col items-center gap-4 py-32 text-(--mc-muted)">
+          <Spinner className="text-(--mc-accent)" />
+          {t("loadingPlanInfo")}
+        </div>
+      ) : (
+        <div className={styles.checkoutGrid}>
+          {bulkPlans ? (
             <BulkOrderSummary
               plans={bulkPlans}
               planId={planId}
               onPlanChange={id => {
                 setBulkPlanId(id);
                 setPaymentMethod(undefined);
-                track("plan_click", { plan_id: id, bulk: true });
               }}
               quantity={quantity}
               onQuantityChange={setQuantity}
+              invalid={invalidCount}
               disabled={bulkLocked}
-              priceInfo={planInfo ? priceInfo : undefined}
+              priceInfo={priceInfo}
             />
-          </section>
-        ) : (
-          planInfo && (
+          ) : (
             <section className={styles.card}>
               <OrderSummaryCard
                 planInfo={planInfo}
@@ -270,9 +261,7 @@ export default function Checkout(params: CheckoutProps) {
               />
               <RenewalCdkInput ref={renewalCdkInputRef} value={renewCdk} onChange={setRenewCdk} />
             </section>
-          )
-        )}
-        {planInfo ? (
+          )}
           <section className={styles.card}>
             <PaymentMethodSelector
               planInfo={planInfo}
@@ -282,24 +271,16 @@ export default function Checkout(params: CheckoutProps) {
             />
             <PaymentButton
               onClick={handlePayment}
+              disabled={invalidCount || bulkLocked}
               loading={validatingPayment || paymentLoading}
-              disabled={!validQuantity || bulkLocked}
             />
             <SecurityFooter />
           </section>
-        ) : (
-          <div
-            role="status"
-            className={`flex flex-col items-center gap-4 py-32 text-(--mc-muted) ${!bulkPlans ? "col-span-full" : ""}`}
-          >
-            {planInfoLoading && <Spinner className="text-(--mc-accent)" />}
-            {t(planInfoLoading ? "loadingPlanInfo" : "planUnavailable")}
-          </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {!pendingOrder && !validatingPayment && !paymentLoading && !showInAppWarning && (
-        <PendingOrderRecovery />
+        <PendingOrderRecovery showDialog={!!bulkPlans} />
       )}
       {/* 支付弹窗 */}
       <PaymentModalsContainer
@@ -307,8 +288,8 @@ export default function Checkout(params: CheckoutProps) {
         paymentUrl={paymentUrl}
         paymentHtml={paymentHtml}
         planInfo={planInfo}
-        finalPrice={priceInfo.finalPrice}
-        buyCount={buyCount}
+        rate={params.rate}
+        bulk={buyCount ? { count: buyCount, total: priceInfo.finalPrice } : undefined}
         orderInfo={orderInfo}
         isPolling={isPolling}
         payOnNewPage={payOnNewPage}

@@ -9,18 +9,29 @@
     "dashboard": "Dashboard - MirrorChyan"
   },
   "GetStart": {
+    "slogan": {
+      "a": {
+        "title": "Download and update with MirrorChyan",
+        "description": "One subscription gives you faster downloads across multiple open-source apps and supports their developers."
+      },
+      "b": {
+        "title": "Try it sooner",
+        "description": "Found an app you want to try? Been waiting for a new release? MirrorChyan speeds up the download."
+      },
+      "c": {
+        "title": "Here’s to the next release",
+        "description": "MirrorChyan speeds up this download. Your subscription helps support the people building the next release."
+      },
+      "d": {
+        "title": "Faster downloads that give back",
+        "description": "MirrorChyan speeds up app downloads and updates. Part of your subscription goes to the developers behind the open-source apps you love."
+      }
+    },
     "title": "Update Your Application with MirrorChyan",
     "description": "MirrorChyan is a third-party application distribution platform<br></br>that makes updating open-source applications easier.<br></br>Users pay for access, and the revenue is shared with developers.<br></br>Plus, MirrorChyan itself is open source.",
-    "getKey": "Find CDK",
-    "subscribeCdk": "Subscribe",
     "discussion": "Feedback",
     "disclaimer": "User Agreement",
     "apiDoc": "Integration",
-    "openSource": "MirrorChyan Open Source",
-    "subscribeNow": "Subscribe Now",
-    "buyNow": "Buy Now",
-    "transfer": "Time Transfer",
-    "LimitTimeOffer": "Ends in ",
     "planTitle": {
       "Mirror酱月卡": "Monthly Plan",
       "Mirror酱季卡": "Quarterly Plan",
@@ -28,10 +39,8 @@
     },
     "priceSymbol": "$ ",
     "priceFixed": "2",
-    "more": "More",
     "hide": "Hide",
-    "noPlans": "Plans are unavailable. Refresh the page to try again.",
-    "viewProjects": "🎉 Connected to {appCount}+ Apps"
+    "noPlans": "Plans are unavailable. Refresh the page to try again."
   },
   "Checkout": {
     "checkoutTitle": "Checkout",
@@ -186,12 +195,6 @@
     "CopyButton": {
       "copy": "Click to copy",
       "copied": "Copied"
-    },
-    "Announcement": {
-      "newAnnouncement": "Announcement",
-      "readMore": "Read more",
-      "doNotShow": "Do not show",
-      "close": "Close"
     }
   },
   "BrowserSupport": {
@@ -223,7 +226,6 @@
     "8004": "Invalid version. Select a different version.",
     "8009": "Test CDKs cannot download files. Use a regular CDK.",
     "resourceName": "Resource Name",
-    "os": "os",
     "system": "System",
     "arch": "Architecture",
     "channel": "Version",
@@ -266,6 +268,7 @@
     "allSystems": "All systems",
     "genericResource": "Universal",
     "internalUpdate": "In-app update",
+    "latestStable": "Latest stable {version} · Updated {date}",
     "defaultOrder": "Default app order",
     "resultsCount": "{count, plural, one {# matching app} other {# matching apps}}",
     "loadFailed": "Apps are unavailable. Refresh the page to try again.",
@@ -283,10 +286,6 @@
     "ok": "OK",
     "cancel": "Cancel",
     "close": "Close",
-    "durationDays": "days",
-    "durationHours": "hours",
-    "durationMinutes": "minutes",
-    "durationSeconds": "seconds",
     "networkError": "Network error, please try again later",
     "showCdk": "Show CDK",
     "hideCdk": "Hide CDK"
@@ -383,19 +382,12 @@
     "noSales": "No sales yet"
   },
   "Layout": {
-    "home": "Home",
     "projects": "Apps",
     "navigation": "Main navigation",
     "subscribe": "Plans",
     "lookup": "Find CDK",
     "transfer": "Transfer time",
     "source": "Source code"
-  },
-  "LayoutB": {
-    "allProjects": "All",
-    "applicationProjects": "Apps",
-    "search": "Search app names or descriptions",
-    "contactUs": "Integrate MirrorChyan into your app"
   },
   "LayoutC": {
     "browse": "Browse all apps",
@@ -405,6 +397,12 @@
     "choosePlan": "Choose your plan",
     "planAction": "Subscribe",
     "popular": "Popular",
+    "annualBadge": {
+      "a": "Long-term",
+      "b": "Lowest monthly rate"
+    },
+    "monthlyPrice": "≈ {price} / mo",
+    "monthlyComparison": "{months} monthly plans · {price}",
     "morePlans": "More plans",
     "allProjects": "All",
     "applicationProjects": "Apps",

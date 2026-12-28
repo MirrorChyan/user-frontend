@@ -14,7 +14,7 @@ import {
   ModalHeader,
   useDisclosure,
 } from "@heroui/react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { addToast } from "@/components/AppToast";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { ArrowTopRightOnSquareIcon, EyeIcon, EyeSlashIcon } from "@heroicons/react/16/solid";
@@ -31,7 +31,7 @@ import { copyText } from "@/lib/utils/clipboard";
 import { cn } from "@/lib/utils/css";
 import { DownloadStatus } from "@/components/DownloadModalWrapper";
 import { track } from "@/lib/analytics";
-import StyledSelect from "@/components/StyledSelect";
+import { getLocalTimeZone } from "@/lib/utils/date";
 
 export interface ProjectCardProps {
   type_id: string;
@@ -65,8 +65,8 @@ export interface ProjectCardComponents {
     avatarText: string;
     onOpen: () => void;
   }>;
-  downloadSelect?: ComponentType<ProjectSelectProps>;
-  downloadClassNames?: { intro: string; cdk: string; disclaimer: string };
+  downloadSelect: ComponentType<ProjectSelectProps>;
+  downloadClassNames: { intro: string; cdk: string; disclaimer: string };
 }
 
 // 唯一选项自动锁定。旧链接里的失效值和未选中一样，不能绕过下拉框校验。
@@ -78,51 +78,6 @@ function selectedValue(options: string[], value: string) {
 
 function showPlatformSelect(options: string[]) {
   return options.length > 1 || (options.length === 1 && options[0] !== "any");
-}
-
-const downloadSelectClassNames = {
-  base: styles.selectField,
-  trigger: styles.selectTrigger,
-  label: styles.selectLabel,
-  value: styles.selectValue,
-  chevron: styles.selectChevron,
-  menu: styles.selectMenu,
-  option: styles.selectOption,
-  check: styles.selectCheck,
-};
-
-function DefaultDownloadSelect({
-  label,
-  placeholder,
-  options,
-  formatLabel,
-  value,
-  onChange,
-}: ProjectSelectProps) {
-  // 只有一个选项时沿用原生禁用态，键盘可以直接跳过。
-  if (options.length < 2) {
-    return (
-      <label className={styles.downloadSelect}>
-        <span>{label}</span>
-        <select value={value} disabled>
-          <option value={value}>
-            {value ? (formatLabel ? formatLabel(value) : value) : placeholder}
-          </option>
-        </select>
-      </label>
-    );
-  }
-  return (
-    <StyledSelect
-      label={label}
-      placeholder={placeholder}
-      options={options}
-      formatLabel={formatLabel}
-      value={value}
-      onChange={onChange}
-      classNames={downloadSelectClassNames}
-    />
-  );
 }
 
 type LatestDownloadResult =
@@ -156,6 +111,23 @@ async function fetchLatestDownload(
     return { status: "noUrl", msg };
   }
   return { status: "ok", url: data.url, version: data.version_name };
+}
+
+/** res 记录的稳定版最新版本，取各平台中最新的一个 */
+interface StableVersion {
+  version_name: string;
+  updated_at: string;
+}
+
+async function fetchStableVersion(
+  resource: string,
+  signal: AbortSignal
+): Promise<StableVersion | null> {
+  const query = new URLSearchParams({ rids: resource });
+  const response = await fetch(`${CLIENT_BACKEND}/api/resources/summary?${query}`, { signal });
+  if (!response.ok) return null;
+  const { code, data } = await response.json();
+  return code === 0 ? (data?.[resource]?.stable ?? null) : null;
 }
 
 type SelectionParams = Pick<
@@ -254,7 +226,7 @@ function keepCdkVisible(field: HTMLDivElement | null) {
 
 export default function ProjectCard({
   appearance: Card,
-  downloadSelect: DownloadSelect = DefaultDownloadSelect,
+  downloadSelect: DownloadSelect,
   downloadClassNames,
   ...props
 }: ProjectCardProps & ProjectCardComponents) {
@@ -306,6 +278,21 @@ export default function ProjectCard({
   const t = useTranslations("Download");
   const p = useTranslations("Projects");
   const common = useTranslations("Common");
+  const format = useFormatter();
+
+  // 稳定版的最新版本只在弹窗里显示，打开时再查，不影响页面渲染；undefined 表示还没查过。
+  // 查不到或请求失败都不显示，也不再重试
+  const [stableVersion, setStableVersion] = useState<StableVersion | null>();
+  useEffect(() => {
+    if (!isOpen || stableVersion !== undefined) return;
+    const controller = new AbortController();
+    fetchStableVersion(resource, controller.signal)
+      .then(setStableVersion)
+      .catch(() => {
+        if (!controller.signal.aborted) setStableVersion(null);
+      });
+    return () => controller.abort();
+  }, [isOpen, resource, stableVersion]);
 
   const availableChannel = useMemo(() => {
     return [...new Set(supportOptions.map(item => item.channel))];
@@ -597,7 +584,7 @@ export default function ProjectCard({
                 />
               ) : (
                 <div className="space-y-4">
-                  <div className={cn("flex items-start gap-3", downloadClassNames?.intro)}>
+                  <div className={cn("flex items-start gap-3", downloadClassNames.intro)}>
                     {image ? (
                       <img
                         src={image}
@@ -616,6 +603,18 @@ export default function ProjectCard({
                     )}
                     <div className="min-w-0 self-center text-sm leading-relaxed wrap-anywhere">
                       <p>{desc}</p>
+                      {stableVersion && (
+                        <p className="mt-1 text-(--mc-muted)">
+                          {p("latestStable", {
+                            version: stableVersion.version_name,
+                            // 只在客户端请求到之后渲染，可以按浏览器时区显示
+                            date: format.dateTime(new Date(stableVersion.updated_at), {
+                              dateStyle: "medium",
+                              timeZone: getLocalTimeZone(),
+                            }),
+                          })}
+                        </p>
+                      )}
                       {url && (
                         <a
                           href={url}
@@ -677,7 +676,7 @@ export default function ProjectCard({
                         // 字号小于 16px 时 iOS Safari 聚焦会自动放大页面，弹窗随之缩小
                         classNames={{
                           input: "text-base",
-                          inputWrapper: downloadClassNames?.cdk ?? styles.inputWrapper,
+                          inputWrapper: downloadClassNames.cdk,
                         }}
                         endContent={
                           <button
@@ -713,7 +712,7 @@ export default function ProjectCard({
                       label={t("shareLink")}
                       description={t("copyShareLinkManually")}
                       classNames={{
-                        inputWrapper: downloadClassNames?.cdk ?? styles.inputWrapper,
+                        inputWrapper: downloadClassNames.cdk,
                         input: "text-base",
                         description: "text-sm text-(--mc-muted)",
                       }}
@@ -745,7 +744,7 @@ export default function ProjectCard({
                 <div
                   className={cn(
                     "mt-2 text-sm leading-relaxed text-(--mc-muted)",
-                    downloadClassNames?.disclaimer
+                    downloadClassNames.disclaimer
                   )}
                 >
                   {t.rich("disclaimer", {

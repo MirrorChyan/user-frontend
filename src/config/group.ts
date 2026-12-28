@@ -1,5 +1,8 @@
 export enum Slot {
   PageGroup = "page_group",
+  Slogan = "slogan",
+  PlanCard = "plancard",
+  AnnualBadge = "badge",
 }
 
 export enum ExposureScope {
@@ -8,9 +11,15 @@ export enum ExposureScope {
 }
 
 // 取值是单个小写字母，第一个是默认组
-// 首页和 Projects 共用 page_group，分组值与 design-b、design-c 目录后缀一致。
+// 首页和 Projects 共用 page_group，分组值与 design-* 目录后缀一致。
 export const SLOTS = [
-  { name: Slot.PageGroup, values: ["b", "c"], exposure: ExposureScope.Page },
+  { name: Slot.PageGroup, values: ["c"], exposure: ExposureScope.Page },
+  // 首页文案：原版、品牌、尝鲜、支持开发者、让热爱有回响
+  { name: Slot.Slogan, values: ["o", "a", "b", "c", "d"], exposure: ExposureScope.Page },
+  // 订阅卡：原版、折合月价、对比月卡、收银台划线价
+  { name: Slot.PlanCard, values: ["o", "a", "b", "c"], exposure: ExposureScope.Page },
+  // 年卡角标：推荐、适合长期更新、月均价最低
+  { name: Slot.AnnualBadge, values: ["o", "a", "b"], exposure: ExposureScope.Page },
 ] as const;
 
 // 以下与上报服务端约定，改动需同步

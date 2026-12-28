@@ -1,9 +1,11 @@
-import { SERVER_BACKEND } from "../requests/misc";
+import { getStandardPlans } from "@/lib/utils/plan";
+import { SERVER_BACKEND } from "./misc";
 
 export type Plan = {
   title: string;
   price: string;
   original_price: string;
+  checkout_price?: string;
   popular: number;
   plan_id: string;
 };
@@ -18,7 +20,29 @@ type PlansRes = {
 
 const EMPTY_PLANS = { homePlans: [], morePlans: [] };
 
-export const getPlans = async (type_id?: string) => {
+// 列表的 original_price 与收银台划线价是两个字段。只在划线价组并行读取详情。
+async function withCheckoutPrice(plan: Plan): Promise<Plan> {
+  try {
+    const res = await fetch(`${SERVER_BACKEND}/api/misc/plan/${plan.plan_id}`, {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(1_000),
+    });
+    if (!res.ok) return plan;
+    const { ec, data } = await res.json();
+    if (
+      ec === 200 &&
+      Number(data?.price) === Number(plan.price) &&
+      Number(data.checkout_price) > Number(plan.price)
+    ) {
+      return { ...plan, checkout_price: data.checkout_price };
+    }
+  } catch (error) {
+    console.error("Get checkout price error:", error);
+  }
+  return plan;
+}
+
+export const getPlans = async (type_id?: string, showCheckoutPrices = false) => {
   try {
     const query = type_id ? `?${new URLSearchParams({ type_id })}` : "";
     const res = await fetch(`${SERVER_BACKEND}/api/misc/plan${query}`, {
@@ -32,8 +56,16 @@ export const getPlans = async (type_id?: string) => {
     }
     const { ec, data }: PlansRes = await res.json();
     if (ec !== 200 || !data) return EMPTY_PLANS;
+    const home = Array.isArray(data.home) ? data.home : [];
+    const standard = showCheckoutPrices && getStandardPlans(home);
+    const targets = standard && Object.values(standard);
+    const homePlans = targets
+      ? await Promise.all(
+          home.map(plan => (targets.includes(plan) ? withCheckoutPrice(plan) : plan))
+        )
+      : home;
     return {
-      homePlans: Array.isArray(data.home) ? data.home : [],
+      homePlans,
       morePlans: Array.isArray(data.more) ? data.more : [],
     };
   } catch (error) {

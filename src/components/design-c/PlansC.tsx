@@ -47,7 +47,8 @@ export default function PlansC({
           const months = plan === plans?.annual ? 12 : plan === plans?.quarterly ? 3 : undefined;
           const showDetails =
             testPrices && card !== "o" && (months !== undefined || plan === plans.monthly);
-          const referencePrice = card === "c" ? plan.checkout_price : null;
+          const referencePrice =
+            showDetails && card === "c" ? plan.checkout_price : plan.original_price;
           return (
             <PlanCardC
               key={plan.plan_id}
@@ -55,7 +56,7 @@ export default function PlansC({
               C2URate={C2URate}
               months={showDetails ? months : undefined}
               monthlyPrice={showDetails && card === "b" ? plans.monthly.price : undefined}
-              referencePrice={showDetails ? referencePrice : plan.original_price}
+              referencePrice={referencePrice}
               badge={plan === plans?.annual ? annualBadge : undefined}
             />
           );

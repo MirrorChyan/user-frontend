@@ -43,6 +43,9 @@ async function queryOrder(orderId: string): Promise<OrderQueryResult> {
   if (ec !== 200) {
     return { orderInfo: null, isExpired: false, error: msg };
   }
+  if (data.transferred < 0) {
+    return { orderInfo: null, isExpired: false, error: "transferred" };
+  }
   return { orderInfo: data, isExpired: isPast(data.expired_at), error: null };
 }
 

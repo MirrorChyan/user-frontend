@@ -14,13 +14,10 @@ export function useBulkOrder(order: BulkOrder) {
   const { items, buy_count: total, custom_order_id: id } = batch;
   const ready = items.length === total;
   const available = items.filter(item => !unavailable(item));
-  const remaining = available.filter(item => !item.application).length;
-  const confirming = batch.checking && remaining > 0;
 
-  // 发码和分成归属都以查单结果为准，每 2.5 秒查询一次，约两分钟后停止。
-  const polling = !ready || confirming;
+  // 等待发码时每 2.5 秒查询一次，约两分钟后停止。
   useEffect(() => {
-    if (!polling) return;
+    if (ready) return;
     const controller = new AbortController();
     let attempts = 0;
     async function refresh() {
@@ -39,7 +36,7 @@ export function useBulkOrder(order: BulkOrder) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [id, polling]);
+  }, [id, ready]);
 
-  return { batch, setBatch, ready, available, remaining, confirming, paused: polling && paused };
+  return { batch, ready, available, paused: !ready && paused };
 }

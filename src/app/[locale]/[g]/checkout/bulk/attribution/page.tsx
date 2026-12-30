@@ -113,7 +113,7 @@ function SupportProject({ orderId }: { orderId: string }) {
     return (
       <>
         <p role="status">{t("submitted")}</p>
-        <Link href="/dashboard" className={styles.primary}>
+        <Link href="/dashboard" target="_blank" rel="noopener" className={styles.primary}>
           {t("openDashboard")}
         </Link>
       </>

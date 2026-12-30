@@ -10,6 +10,7 @@ export const bulkLimits = { min: 2, max: 200 };
 interface BulkOrderSummaryProps {
   plans: Plan[];
   planId: string;
+  planTitle: string;
   onPlanChange: (planId: string) => void;
   quantity: string;
   onQuantityChange: (value: string) => void;
@@ -21,6 +22,7 @@ interface BulkOrderSummaryProps {
 export default function BulkOrderSummary({
   plans,
   planId,
+  planTitle,
   onPlanChange,
   quantity,
   onQuantityChange,
@@ -41,7 +43,9 @@ export default function BulkOrderSummary({
         <SelectC
           label={t("bulkPlan")}
           options={plans.map(plan => ({ value: plan.plan_id, label: formatTitle(plan.title) }))}
-          value={planId}
+          // 链接指定的套餐可能不在公开列表里，只显示其名称，不加入可选项。
+          placeholder={formatTitle(planTitle)}
+          value={plans.some(plan => plan.plan_id === planId) ? planId : ""}
           onChange={onPlanChange}
           disabled={disabled}
         />

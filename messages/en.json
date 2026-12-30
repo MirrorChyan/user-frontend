@@ -446,10 +446,11 @@
     "choose": "Choose a project",
     "confirmRid": "Enter the project RID “{rid}” to confirm (case-sensitive)",
     "confirm": "Confirm and submit",
-    "submitting": "Submitting…",
-    "submitted": "Request submitted. Check the developer dashboard later for revenue share records.",
-    "retryLater": "Too many requests. Please try again in two minutes.",
+    "submitting": "Checking, please wait…",
+    "submitted": "Check complete. You can review revenue share records in the dashboard.",
+    "openDashboard": "Open developer dashboard",
+    "retryLater": "You can submit this order once every 20 seconds. Please try again shortly.",
     "unavailableProject": "This project can’t receive revenue shares. Choose another project.",
-    "checkFailed": "Couldn’t submit the request. Please try again later."
+    "checkFailed": "Couldn’t confirm the result. Please try again shortly."
   }
 }

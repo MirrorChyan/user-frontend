@@ -125,6 +125,7 @@ function SupportProject({ orderId }: { orderId: string }) {
 
   async function checkIn() {
     setSubmitting(true);
+    const showReceiptAt = performance.now() + 6_000;
     try {
       const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/batch/check_in`, {
         method: "POST",
@@ -136,7 +137,10 @@ function SupportProject({ orderId }: { orderId: string }) {
         }),
       });
       const { ec, msg } = await response.json();
-      if (ec === 200) {
+      if (response.ok && ec === 200) {
+        // 仅受理成功时给后台处理留一点时间，失败直接提示。
+        const delay = Math.max(0, showReceiptAt - performance.now());
+        await new Promise(resolve => setTimeout(resolve, delay));
         setSubmitted(true);
       } else if (ec === 429) {
         addToast({ type: "danger", title: t("retryLater") });

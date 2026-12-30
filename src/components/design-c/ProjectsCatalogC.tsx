@@ -92,9 +92,9 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
               type="button"
               aria-label={p("clearSearch")}
               className={styles.clearSearch}
-              onClick={() => {
+              onClick={event => {
                 updateFilters({ query: "" });
-                searchInput.current?.focus();
+                if (event.detail === 0) searchInput.current?.focus();
               }}
             >
               <XCircleIcon />

@@ -46,7 +46,9 @@ export default function GetKey() {
               spellCheck={false}
               aria-invalid={missing}
               aria-describedby={missing ? "key-error order-hints" : "order-hints"}
-              onChange={() => setMissing(false)}
+              onChange={event => {
+                if (event.target.value.trim()) setMissing(false);
+              }}
               required
               className={styles.input}
             />

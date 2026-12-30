@@ -441,9 +441,10 @@
     "confirmRid": "请输入项目 RID「{rid}」确认，区分大小写",
     "confirm": "确认提交",
     "submitting": "正在检查，请稍候…",
-    "submitted": "检查已结束。请在开发者看板核对分成记录。",
-    "retryLater": "提交过于频繁，请两分钟后再试。",
+    "submitted": "检查已结束，可前往看板核对分成记录。",
+    "openDashboard": "前往开发者看板",
+    "retryLater": "同一订单每 20 秒可提交一次，请稍后再试。",
     "unavailableProject": "该项目暂不支持分成，请选择其他项目。",
-    "checkFailed": "暂时无法确认处理结果，请两分钟后再试。"
+    "checkFailed": "暂时无法确认处理结果，请稍后重试。"
   }
 }

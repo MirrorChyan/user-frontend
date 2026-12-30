@@ -109,7 +109,16 @@ function SupportProject({ orderId }: { orderId: string }) {
     getProjects(CLIENT_BACKEND).then(setProjects);
   }, []);
 
-  if (submitted) return <p role="status">{t("submitted")}</p>;
+  if (submitted) {
+    return (
+      <>
+        <p role="status">{t("submitted")}</p>
+        <Link href="/dashboard" className={styles.primary}>
+          {t("openDashboard")}
+        </Link>
+      </>
+    );
+  }
   if (projects === null) return <p role="alert">{t("projectsFailed")}</p>;
   if (!projects) return <p role="status">{t("loadingProjects")}</p>;
   if (!projects.length) return <p>{t("noProjects")}</p>;

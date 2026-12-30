@@ -17,6 +17,7 @@ import { DAY_MS, formatExpiry, isPast } from "@/lib/utils/date";
 
 // 输入停止后延迟多久校验 CDK
 const CHECK_DELAY = 2000;
+const MAX_FROM_AGE_DAYS = 7;
 
 // 转移接口的多种错误共用同一个 ec，按 msg 区分并与输入框校验共用文案。
 const transferErrors = new Map([
@@ -26,7 +27,7 @@ const transferErrors = new Map([
   ["from and to are the same", "sameCdk"],
   ["Order not found", "fromNotFound"],
   ["CDK is blocked", "cdkBlocked"],
-  ["Order older than 3 days", "cdkTooOld"],
+  [`Order older than ${MAX_FROM_AGE_DAYS} days`, "cdkTooOld"],
   ["Order already transferred", "alreadyTransferred"],
   ["Reward expired", "rewardExpired"],
   ["Reward not started", "rewardNotStarted"],
@@ -168,8 +169,7 @@ export default function Transmission() {
         setFromCdkDescription(t("cdkExpired"));
         return;
       }
-      // 创建超过 3 天
-      if (isPast(new Date(data.created_at).getTime() + 3 * DAY_MS)) {
+      if (isPast(new Date(data.created_at).getTime() + MAX_FROM_AGE_DAYS * DAY_MS)) {
         setFromCdkDescription(t("cdkTooOld"));
         return;
       }

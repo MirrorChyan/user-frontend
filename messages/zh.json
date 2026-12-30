@@ -177,7 +177,7 @@
     "timeRemain": "剩余时长: {duration}",
     "expireAt": "在 {time} 内可用，共计{duration}",
     "cdkExpired": "CDK 已过期",
-    "cdkTooOld": "仅创建后 3 天内的 CDK 可以转出时长",
+    "cdkTooOld": "仅可在下单后 7 天内转出 CDK 时长",
     "rewardNotStarted": "兑换活动尚未开始",
     "rewardExpired": "兑换活动已过期",
     "rewardFillInLeft": "请将兑换码填入第一个输入框",

@@ -182,7 +182,7 @@
     "timeRemain": "Remaining time: {duration}",
     "expireAt": "Valid within {time}, total {duration}",
     "cdkExpired": "This CDK has expired.",
-    "cdkTooOld": "You can only transfer time from a CDK within 3 days of its creation.",
+    "cdkTooOld": "You can only transfer time from a CDK within 7 days of placing the order.",
     "rewardNotStarted": "Redemption has not started yet.",
     "rewardExpired": "This redemption code has expired.",
     "rewardFillInLeft": "Enter the redemption code in the first field.",

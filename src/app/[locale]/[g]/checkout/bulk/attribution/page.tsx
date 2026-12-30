@@ -77,9 +77,8 @@ function Attribution({ orderId }: { orderId?: string }) {
 
 function OrderAttribution({ order }: { order: BulkOrder }) {
   const t = useTranslations("BulkResult");
-  const { batch, setBatch, ready, remaining, confirming, paused } = useBulkOrder(order);
+  const { batch, ready, available, paused } = useBulkOrder(order);
   const { items, buy_count: total, custom_order_id: id, plan } = batch;
-  const assigned = items.filter(item => item.application);
   return (
     <>
       <div className="rounded-xl bg-(--mc-soft) p-4">
@@ -87,19 +86,10 @@ function OrderAttribution({ order }: { order: BulkOrder }) {
           <PlanTitle title={plan.title} /> × {total}
         </h2>
         <code className="text-sm break-all text-(--mc-muted)">{id}</code>
-        <p role="status" className="mt-2 text-sm wrap-anywhere">
-          {t("attributed", { count: assigned.length, total })}
-          {assigned.length > 0 &&
-            ` · ${[...new Set(assigned.map(item => item.application))].join(", ")}`}
-        </p>
       </div>
       {paused && <p role="alert">{t("paused")}</p>}
       {!paused && !ready && <p role="status">{t("issuing", { count: items.length, total })}</p>}
-      {!paused && confirming && <p role="status">{t("confirming")}</p>}
-      {ready && remaining > 0 && !confirming && (
-        <SupportProject order={batch} remaining={remaining} onChecked={setBatch} />
-      )}
-      {ready && !remaining && assigned.length < total && <p>{t("noneEligible")}</p>}
+      {ready && (available.length ? <SupportProject orderId={id} /> : <p>{t("noneEligible")}</p>)}
       <Link href={{ pathname: "/projects", query: { order_id: id } }} className={styles.secondary}>
         {t("viewOrder")}
       </Link>
@@ -107,25 +97,19 @@ function OrderAttribution({ order }: { order: BulkOrder }) {
   );
 }
 
-function SupportProject({
-  order,
-  remaining,
-  onChecked,
-}: {
-  order: BulkOrder;
-  remaining: number;
-  onChecked: (order: BulkOrder) => void;
-}) {
+function SupportProject({ orderId }: { orderId: string }) {
   const t = useTranslations("BulkResult");
   const [projects, setProjects] = useState<ProjectCardProps[] | null>();
   const [rid, setRid] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     getProjects(CLIENT_BACKEND).then(setProjects);
   }, []);
 
+  if (submitted) return <p role="status">{t("submitted")}</p>;
   if (projects === null) return <p role="alert">{t("projectsFailed")}</p>;
   if (!projects) return <p role="status">{t("loadingProjects")}</p>;
   if (!projects.length) return <p>{t("noProjects")}</p>;
@@ -137,14 +121,16 @@ function SupportProject({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          custom_order_id: order.custom_order_id,
+          custom_order_id: orderId,
           rid,
           confirm_rid: confirmation,
         }),
       });
-      const { ec, data, msg } = await response.json();
+      const { ec, msg } = await response.json();
       if (ec === 200) {
-        onChecked(data);
+        setSubmitted(true);
+      } else if (ec === 429) {
+        addToast({ type: "danger", title: t("retryLater") });
       } else {
         addToast({
           type: "danger",
@@ -160,7 +146,7 @@ function SupportProject({
 
   return (
     <fieldset disabled={submitting} className="grid min-w-0 grid-cols-1 gap-4">
-      <p className="text-sm">{t("supportNote", { count: remaining })}</p>
+      <p className="text-sm">{t("supportNote")}</p>
       <SelectC
         label={t("target")}
         placeholder={t("choose")}
@@ -189,7 +175,7 @@ function SupportProject({
             />
           </label>
           <button className={styles.primary} disabled={confirmation !== rid} onClick={checkIn}>
-            {submitting ? t("checking") : t("confirm", { count: remaining })}
+            {submitting ? t("submitting") : t("confirm")}
           </button>
         </>
       )}

@@ -16,7 +16,7 @@ export default function BulkResult({ order }: { order: BulkOrder }) {
   const t = useTranslations("BulkResult");
   const showKey = useTranslations("ShowKey");
   const format = useFormatter();
-  const { batch, ready, available, remaining, confirming, paused } = useBulkOrder(order);
+  const { batch, ready, available, paused } = useBulkOrder(order);
   const { items, buy_count: total, custom_order_id: id, plan } = batch;
   const codes = available.map(item => item.cdk).join("\n");
   useForgetPendingOrder(ready ? id : undefined);
@@ -63,42 +63,33 @@ export default function BulkResult({ order }: { order: BulkOrder }) {
           >
             <Download /> {t("export")}
           </a>
-        </div>
-      )}
-      {available.length < items.length && (
-        <p className="text-sm text-(--mc-muted)">{t("skipped")}</p>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-x-2">
-        <p role="status" className="text-sm text-(--mc-muted)">
-          {t("attributed", { count: items.filter(item => item.application).length, total })}
-          {confirming && !paused && ` · ${t("confirming")}`}
-        </p>
-        {ready && remaining > 0 && !confirming && (
           <Link
             href={{ pathname: "/checkout/bulk/attribution", query: { order_id: id } }}
             className={styles.secondary}
           >
             {t("support")} <ChevronRight />
           </Link>
-        )}
-      </div>
+        </div>
+      )}
+      {available.length < items.length && (
+        <p className="text-sm text-(--mc-muted)">{t("skipped")}</p>
+      )}
       <ol className="max-h-[40dvh] divide-y divide-(--mc-border) overflow-y-auto overscroll-contain">
         {items.map((item, index) => {
           const reason = unavailable(item);
+          const customExpiry = item.expired_at !== batch.expired_at;
           return (
             <li key={item.cdk} className="flex items-center gap-2 py-2 pr-1">
               <span className="text-sm text-(--mc-muted)">{index + 1}.</span>
               <div className="min-w-0 grow">
                 <code className="text-sm break-all select-all">{item.cdk}</code>
-                <p className="text-sm wrap-anywhere text-(--mc-muted)">
-                  {reason
-                    ? t(reason)
-                    : item.application
-                      ? t("project", { rid: item.application })
-                      : t("unassigned")}
-                  {item.expired_at !== batch.expired_at &&
-                    ` · ${t("expiry", { date: formatExpiry(format, item.expired_at) })}`}
-                </p>
+                {(reason || customExpiry) && (
+                  <p className="text-sm wrap-anywhere text-(--mc-muted)">
+                    {reason && t(reason)}
+                    {reason && customExpiry && " · "}
+                    {customExpiry && t("expiry", { date: formatExpiry(format, item.expired_at) })}
+                  </p>
+                )}
               </div>
               {!reason && (
                 <button

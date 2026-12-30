@@ -15,6 +15,7 @@ interface PaymentModalsContainerProps {
   paymentHtml: string;
   planInfo: PlanInfoDetail | undefined;
   rate: number;
+  bulk?: { count: number; total: string };
   orderInfo: PaidOrder | undefined;
   isPolling: boolean;
   payOnNewPage: boolean;
@@ -27,6 +28,7 @@ export default function PaymentModalsContainer({
   paymentHtml,
   planInfo,
   rate,
+  bulk,
   orderInfo,
   isPolling,
   payOnNewPage,
@@ -44,6 +46,7 @@ export default function PaymentModalsContainer({
             paymentType={t("alipay")}
             planInfo={planInfo}
             rate={rate}
+            bulk={bulk}
             orderInfo={orderInfo}
             isPolling={isPolling}
             onClose={onClose}
@@ -55,6 +58,7 @@ export default function PaymentModalsContainer({
             paymentType={showModal === "wechatPay" ? t("wechatPay") : t("alipay")}
             planInfo={planInfo}
             rate={rate}
+            bulk={bulk}
             orderInfo={orderInfo}
             isPolling={isPolling}
             onClose={onClose}
@@ -78,6 +82,7 @@ export default function PaymentModalsContainer({
             open={showModal === "wechatPay"}
             paymentType={t("wechatPay")}
             paymentUrl={paymentUrl}
+            bulk={bulk}
             isLoading={isPolling}
             orderInfo={orderInfo}
             onClose={onClose}
@@ -86,6 +91,7 @@ export default function PaymentModalsContainer({
             open={showModal === "alipay"}
             paymentType={t("alipay")}
             paymentUrl={paymentUrl}
+            bulk={bulk}
             isLoading={isPolling}
             orderInfo={orderInfo}
             onClose={onClose}

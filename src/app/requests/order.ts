@@ -1,7 +1,25 @@
 import { CLIENT_BACKEND } from "./misc";
 import type { PendingOrder } from "@/lib/utils/pendingOrders";
 
-export interface PaidOrder {
+export interface BulkOrder {
+  custom_order_id: string;
+  buy_count: number;
+  checking: boolean;
+  expired_at: string;
+  plan: { title: string; group: string };
+  items: {
+    cdk: string;
+    application: string;
+    blocked: boolean;
+    transferred: number;
+    expired_at: string;
+  }[];
+}
+
+export type PaidOrder =
+  SinglePaidOrder | { customOrderId: string; is_renewal: false; bulk: BulkOrder };
+
+export interface SinglePaidOrder {
   customOrderId: string;
   cdk: string;
   expired_at?: string;
@@ -20,7 +38,12 @@ export async function queryPaidOrder(
   });
   if (!response.ok) return null;
   const { code, data } = await response.json();
-  if (code !== 0 || typeof data?.cdk !== "string" || !data.cdk.trim()) return null;
+  if (code !== 0) return null;
+  // 已付款但尚未发出第一张码时，items 是空数组。
+  if (Array.isArray(data?.items)) {
+    return { customOrderId: order.customOrderId, is_renewal: false, bulk: data };
+  }
+  if (typeof data?.cdk !== "string" || !data.cdk.trim()) return null;
   return {
     customOrderId: order.customOrderId,
     is_renewal: order.isRenewal,

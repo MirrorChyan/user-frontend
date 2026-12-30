@@ -17,6 +17,7 @@ export interface QRCodePayModalProps {
     price: string;
   };
   rate: number;
+  bulk?: { count: number; total: string };
   isPolling: boolean;
   onClose: () => void;
   children: React.ReactNode;
@@ -29,6 +30,7 @@ export default function QRCodePayModal({
   planInfo,
   isPolling,
   rate,
+  bulk,
   onClose,
   children,
 }: QRCodePayModalProps) {
@@ -38,16 +40,17 @@ export default function QRCodePayModal({
 
   return (
     <AppDialog open={open} title={orderInfo ? t("paymentSuccess") : paymentType} onClose={onClose}>
-      {orderInfo?.cdk ? (
+      {orderInfo ? (
         <ShowKeyInfo info={orderInfo} />
       ) : (
         <div className="text-center">
           <p className="text-sm text-(--mc-muted)">
             {t("productTitle")}: <PlanTitle title={planInfo.title} />
+            {bulk && ` × ${bulk.count}`}
           </p>
           <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
             <span className="sr-only">{t("amountToPay")}</span>
-            {gT("priceSymbol")} {currentPrice}
+            {gT("priceSymbol")} {bulk?.total ?? currentPrice}
           </p>
           <div className="mx-auto my-5 w-fit max-w-full rounded-2xl border border-(--mc-border) bg-white p-2">
             {children}
@@ -63,7 +66,7 @@ export default function QRCodePayModal({
             </div>
           )}
           <div className="mt-6 border-t border-(--mc-border) pt-5 text-sm text-(--mc-muted)">
-            <p>{t("paymentNote")}</p>
+            <p>{bulk ? t("bulkPaymentNote", { count: bulk.count }) : t("paymentNote")}</p>
             <QQGroupLink text={t("paymentIssue")} />
           </div>
         </div>

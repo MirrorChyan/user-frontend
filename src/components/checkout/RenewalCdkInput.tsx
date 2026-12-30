@@ -21,11 +21,13 @@ export interface RenewalCdkInputRef {
 interface CdkValidationResult {
   isValid: boolean;
   ec: number;
+  error?: string;
 }
 
 const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
   ({ value, onChange }, ref) => {
     const t = useTranslations("Checkout");
+    const bulk = useTranslations("BulkResult");
 
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
@@ -40,7 +42,9 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
       try {
         const query = new URLSearchParams({ cdk });
         const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${query}`);
-        const { ec } = await response.json();
+        const { ec, data } = await response.json();
+        // 已转出的奖码不能再续期。
+        if (data?.transferred < 0) return { isValid: false, ec, error: bulk("transferred") };
 
         if (ec === 200) {
           return { isValid: true, ec };
@@ -69,7 +73,7 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
 
           // 显示错误 Modal
           const errorMsg = result.ec === 404 ? t("cdkInvalid") : t("cdkCheckError");
-          setErrorMessage(errorMsg);
+          setErrorMessage(result.error ?? errorMsg);
           setErrorModalOpen(true);
           return false;
         }
@@ -88,7 +92,7 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
 
         // 显示错误 Modal
         const errorMsg = result.ec === 404 ? t("cdkInvalid") : t("cdkCheckError");
-        setErrorMessage(errorMsg);
+        setErrorMessage(result.error ?? errorMsg);
         setErrorModalOpen(true);
         return false;
       },

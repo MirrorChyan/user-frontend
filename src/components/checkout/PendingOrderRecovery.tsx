@@ -31,9 +31,13 @@ interface RecoveryCallbacks {
 function startRecovery(
   returnedOrderId: string | undefined,
   allowUnstoredReturn: boolean,
+  includeBulk: boolean,
   { onPaid, onReturnSettled }: RecoveryCallbacks
 ) {
-  const orders = getPendingOrders();
+  // 普通收银台和首页只找回单买订单，批量订单不占用本次付款的补查机会。
+  const orders = getPendingOrders().filter(
+    order => includeBulk || !/^(ALNB|WeNB)/.test(order.customOrderId)
+  );
   const returned = orders.find(order => order.customOrderId === returnedOrderId);
   const priority =
     returned ??
@@ -116,7 +120,7 @@ export default function PendingOrderRecovery({
   showDialog = false,
 }: {
   returnedOrderId?: string;
-  // 只有项目页展示 CDK 弹窗，其他页面找回后跳转到项目页，由项目页重新查单并展示。
+  // 项目页和批量购买页直接展示 CDK，其他页面找回后跳转到项目页。
   showDialog?: boolean;
 }) {
   const t = useTranslations("Checkout");
@@ -152,7 +156,7 @@ export default function PendingOrderRecovery({
           title: t("checkingPaymentStatus"),
         });
       }
-      stop = startRecovery(id, allowUnstoredReturn, {
+      stop = startRecovery(id, allowUnstoredReturn, showDialog, {
         onPaid: result => {
           if (!showDialog) {
             stop?.();

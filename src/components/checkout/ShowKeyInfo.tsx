@@ -1,7 +1,8 @@
 import styles from "@/components/layout/flow.module.css";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { CheckCircle, Gift, Layers, MessageCircle, TrendingUp } from "lucide-react";
-import type { PaidOrder } from "@/app/requests/order";
+import type { PaidOrder, SinglePaidOrder } from "@/app/requests/order";
+import BulkResult from "./BulkResult";
 import CdkDisplay from "./CdkDisplay";
 import { addToast } from "@/components/AppToast";
 import { QQGroupAnchor } from "@/components/QQGroupLink";
@@ -61,6 +62,11 @@ async function fireConfetti() {
 }
 
 export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
+  if ("bulk" in info) return <BulkResult key={info.customOrderId} order={info.bulk} />;
+  return <SingleKeyInfo info={info} />;
+}
+
+function SingleKeyInfo({ info }: { info: SinglePaidOrder }) {
   const t = useTranslations("ShowKey");
   const layout = useTranslations("Layout");
   const locale = useLocale();

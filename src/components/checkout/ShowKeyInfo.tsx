@@ -5,7 +5,7 @@ import type { PaidOrder, SinglePaidOrder } from "@/app/requests/order";
 import BulkResult from "./BulkResult";
 import CdkDisplay from "./CdkDisplay";
 import { addToast } from "@/components/AppToast";
-import { getGroupUrl } from "@/lib/utils/constant";
+import { QQGroupAnchor } from "@/components/QQGroupLink";
 import { useState } from "react";
 import { DAY_MS, formatExpiry } from "@/lib/utils/date";
 import { Link } from "@/i18n/routing";
@@ -79,10 +79,6 @@ function SingleKeyInfo({ info }: { info: SinglePaidOrder }) {
   const [{ initialExpiredTime, relativeDays }] = useState(() => getInitialExpiry(info.expired_at));
   const expiredTime = initialExpiredTime + extraDays * DAY_MS;
 
-  const handleJoinQQGroup = async () => {
-    window.open(await getGroupUrl(), "_blank");
-  };
-
   const handleViewProjects = () => {
     window.open(`/${locale}/projects`, "_blank");
   };
@@ -145,10 +141,10 @@ function SingleKeyInfo({ info }: { info: SinglePaidOrder }) {
         })}
       </p>
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-        <button onClick={handleJoinQQGroup} className={styles.secondary}>
+        <QQGroupAnchor className={styles.secondary}>
           <MessageCircle />
           {t("joinQQGroup")}
-        </button>
+        </QQGroupAnchor>
         <button onClick={handleViewProjects} className={styles.primary}>
           <Layers />
           {layout("projects")}

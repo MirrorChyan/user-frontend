@@ -14,7 +14,7 @@ import {
   ModalHeader,
   useDisclosure,
 } from "@heroui/react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { addToast } from "@/components/AppToast";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { ArrowTopRightOnSquareIcon, EyeIcon, EyeSlashIcon } from "@heroicons/react/16/solid";
@@ -31,6 +31,7 @@ import { copyText } from "@/lib/utils/clipboard";
 import { cn } from "@/lib/utils/css";
 import { DownloadStatus } from "@/components/DownloadModalWrapper";
 import { track } from "@/lib/analytics";
+import { getLocalTimeZone } from "@/lib/utils/date";
 
 export interface ProjectCardProps {
   type_id: string;
@@ -110,6 +111,23 @@ async function fetchLatestDownload(
     return { status: "noUrl", msg };
   }
   return { status: "ok", url: data.url, version: data.version_name };
+}
+
+/** res 记录的稳定版最新版本，取各平台中最新的一个 */
+interface StableVersion {
+  version_name: string;
+  updated_at: string;
+}
+
+async function fetchStableVersion(
+  resource: string,
+  signal: AbortSignal
+): Promise<StableVersion | null> {
+  const query = new URLSearchParams({ rids: resource });
+  const response = await fetch(`${CLIENT_BACKEND}/api/resources/summary?${query}`, { signal });
+  if (!response.ok) return null;
+  const { code, data } = await response.json();
+  return code === 0 ? (data?.[resource]?.stable ?? null) : null;
 }
 
 type SelectionParams = Pick<
@@ -260,6 +278,21 @@ export default function ProjectCard({
   const t = useTranslations("Download");
   const p = useTranslations("Projects");
   const common = useTranslations("Common");
+  const format = useFormatter();
+
+  // 稳定版的最新版本只在弹窗里显示，打开时再查，不影响页面渲染；undefined 表示还没查过。
+  // 查不到或请求失败都不显示，也不再重试
+  const [stableVersion, setStableVersion] = useState<StableVersion | null>();
+  useEffect(() => {
+    if (!isOpen || stableVersion !== undefined) return;
+    const controller = new AbortController();
+    fetchStableVersion(resource, controller.signal)
+      .then(setStableVersion)
+      .catch(() => {
+        if (!controller.signal.aborted) setStableVersion(null);
+      });
+    return () => controller.abort();
+  }, [isOpen, resource, stableVersion]);
 
   const availableChannel = useMemo(() => {
     return [...new Set(supportOptions.map(item => item.channel))];
@@ -570,6 +603,18 @@ export default function ProjectCard({
                     )}
                     <div className="min-w-0 self-center text-sm leading-relaxed wrap-anywhere">
                       <p>{desc}</p>
+                      {stableVersion && (
+                        <p className="mt-1 text-(--mc-muted)">
+                          {p("latestStable", {
+                            version: stableVersion.version_name,
+                            // 只在客户端请求到之后渲染，可以按浏览器时区显示
+                            date: format.dateTime(new Date(stableVersion.updated_at), {
+                              dateStyle: "medium",
+                              timeZone: getLocalTimeZone(),
+                            }),
+                          })}
+                        </p>
+                      )}
                       {url && (
                         <a
                           href={url}

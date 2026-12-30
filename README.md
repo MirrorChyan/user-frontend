@@ -46,4 +46,4 @@ pnpm dev
 
 遇到订单或 CDK 问题，可以在[查询 CDK](https://mirrorchyan.com/zh/get-key) 页面点击「查询遇到问题？」加入售后 QQ 群。请勿在公开 Issue 或截图中贴出 CDK、订单号或完整下载链接。
 
-[QQ 频道](https://pd.qq.com/g/MirrorChyan) · [B 站](https://space.bilibili.com/3546848463685966) · [官网备站](https://mirrorchyan.net)
+[QQ 群](https://mirrorchyan.com/qq-group) · [B 站](https://space.bilibili.com/3546848463685966) · [官网备站](https://mirrorchyan.net)

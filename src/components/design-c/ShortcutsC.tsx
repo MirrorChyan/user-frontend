@@ -6,6 +6,7 @@ import {
   CreditCardIcon,
 } from "@heroicons/react/24/outline";
 
+import { QQGroupAnchor } from "@/components/QQGroupLink";
 import { Link } from "@/i18n/routing";
 import styles from "./design-c.module.css";
 
@@ -26,9 +27,9 @@ export default async function ShortcutsC({ showSubscribe = false }: { showSubscr
       <Link href="/transfer">
         <ArrowsRightLeftIcon /> {layout("transfer")}
       </Link>
-      <a href="https://pd.qq.com/g/MirrorChyan" target="_blank" rel="noreferrer">
+      <QQGroupAnchor>
         <ChatBubbleLeftRightIcon /> {t("discussion")}
-      </a>
+      </QQGroupAnchor>
     </nav>
   );
 }

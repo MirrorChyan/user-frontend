@@ -1,7 +1,7 @@
 "use client";
 
 import { getGroupUrl, QQ_GROUP } from "@/lib/utils/constant";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { getStorageItem, removeStorageItem, setStorageItem } from "@/lib/utils/storage";
 
 export interface QQGroupProps {
@@ -17,6 +17,20 @@ interface CachedData {
 }
 
 export default function QQGroupLink({ text }: QQGroupProps) {
+  return (
+    <QQGroupAnchor className="inline-flex min-h-11 items-center text-(--mc-accent) hover:underline">
+      {text}
+    </QQGroupAnchor>
+  );
+}
+
+export function QQGroupAnchor({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   const [url, setUrl] = useState(QQ_GROUP);
 
   useEffect(() => {
@@ -69,13 +83,8 @@ export default function QQGroupLink({ text }: QQGroupProps) {
   }, []);
 
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex min-h-11 items-center text-(--mc-accent) hover:underline"
-    >
-      {text}
+    <a href={url} target="_blank" rel="noopener noreferrer" className={className}>
+      {children}
     </a>
   );
 }

@@ -123,10 +123,8 @@ function SupportProject({
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    getProjects(CLIENT_BACKEND).then(list => {
-      setProjects(list?.filter(project => project.type_id === order.plan.group) ?? null);
-    });
-  }, [order.plan.group]);
+    getProjects(CLIENT_BACKEND).then(setProjects);
+  }, []);
 
   if (projects === null) return <p role="alert">{t("projectsFailed")}</p>;
   if (!projects) return <p role="status">{t("loadingProjects")}</p>;

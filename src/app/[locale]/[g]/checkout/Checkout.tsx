@@ -4,7 +4,7 @@ import styles from "@/components/layout/flow.module.css";
 
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/routing";
+import { useRouter, useSearchParams } from "@/i18n/routing";
 import { ArrowLeft } from "lucide-react";
 import {
   isInAppBrowser,
@@ -63,8 +63,10 @@ export default function Checkout(params: CheckoutProps) {
   const router = useRouter();
 
   const { bulkPlans } = params;
-  const [bulkPlanId, setBulkPlanId] = useState(bulkPlans?.[0]?.plan_id);
-  const planId = params.planId?.[0] ?? bulkPlanId ?? "";
+  const searchParams = useSearchParams();
+  const planId = bulkPlans
+    ? (searchParams.get("plan_id") ?? bulkPlans[0]?.plan_id ?? "")
+    : (params.planId?.[0] ?? "");
   const [quantity, setQuantity] = useState("10");
   const buyCount = bulkPlans ? Number(quantity) : undefined;
   const invalidCount =
@@ -242,8 +244,11 @@ export default function Checkout(params: CheckoutProps) {
             <BulkOrderSummary
               plans={bulkPlans}
               planId={planId}
+              planTitle={planInfo.title}
               onPlanChange={id => {
-                setBulkPlanId(id);
+                const url = new URL(window.location.href);
+                url.searchParams.set("plan_id", id);
+                window.history.replaceState(null, "", url);
                 setPaymentMethod(undefined);
               }}
               quantity={quantity}

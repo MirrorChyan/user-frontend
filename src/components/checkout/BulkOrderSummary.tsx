@@ -9,6 +9,7 @@ export const bulkLimits = { min: 2, max: 200 };
 interface BulkOrderSummaryProps {
   plans: Plan[];
   planId: string;
+  planTitle: string;
   onPlanChange: (planId: string) => void;
   quantity: string;
   onQuantityChange: (value: string) => void;
@@ -20,6 +21,7 @@ interface BulkOrderSummaryProps {
 export default function BulkOrderSummary({
   plans,
   planId,
+  planTitle,
   onPlanChange,
   quantity,
   onQuantityChange,
@@ -43,6 +45,11 @@ export default function BulkOrderSummary({
             value={planId}
             onChange={event => onPlanChange(event.target.value)}
           >
+            {!plans.some(plan => plan.plan_id === planId) && (
+              <option value={planId} hidden disabled>
+                <PlanTitle title={planTitle} />
+              </option>
+            )}
             {plans.map(plan => (
               <option key={plan.plan_id} value={plan.plan_id}>
                 <PlanTitle title={plan.title} />

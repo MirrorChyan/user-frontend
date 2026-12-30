@@ -116,6 +116,7 @@
     "loading": "正在查询……",
     "errorOrderFormat": "请检查订单号格式",
     "inputPlaceholder": "请输入订单号或 CDK",
+    "required": "订单号或 CDK 不能为空",
     "wechatOrderId": "微信-米诺斯工作室：商户单号（WeN开头）",
     "alipayOrderId": "支付宝-米诺斯工作室：商家订单号（ALN开头）"
   },
@@ -280,6 +281,7 @@
     "noResults": "没有找到匹配的应用",
     "noResultsHint": "请调整关键词、应用分类或系统筛选。",
     "clearFilters": "清除筛选",
+    "clearSearch": "清空搜索",
     "pagination": "应用分页",
     "pageNumber": "第 {page} 页",
     "previousPage": "上一页",

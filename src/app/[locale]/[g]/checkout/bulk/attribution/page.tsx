@@ -7,6 +7,7 @@ import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { queryPaidOrder, type BulkOrder } from "@/app/requests/order";
 import { getProjects } from "@/app/requests/project";
 import { addToast } from "@/components/AppToast";
+import SelectC from "@/components/design-c/SelectC";
 import PlanTitle from "@/components/PlanTitle";
 import type { ProjectCardProps } from "@/components/ProjectCard";
 import styles from "@/components/layout/flow.module.css";
@@ -162,26 +163,20 @@ function SupportProject({
   return (
     <fieldset disabled={submitting} className="grid min-w-0 grid-cols-1 gap-4">
       <p className="text-sm">{t("supportNote", { count: remaining })}</p>
-      <label>
-        <span className={styles.label}>{t("target")}</span>
-        <select
-          className={styles.input}
-          value={rid}
-          onChange={event => {
-            setRid(event.target.value);
-            setConfirmation("");
-          }}
-        >
-          <option value="" disabled>
-            {t("choose")}
-          </option>
-          {projects.map(project => (
-            <option key={project.resource} value={project.resource}>
-              {project.resource} - {project.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SelectC
+        label={t("target")}
+        placeholder={t("choose")}
+        options={projects.map(project => ({
+          value: project.resource,
+          label: `${project.resource} - ${project.name}`,
+        }))}
+        value={rid}
+        onChange={value => {
+          setRid(value);
+          setConfirmation("");
+        }}
+        disabled={submitting}
+      />
       {rid && (
         <>
           <label>

@@ -1,7 +1,8 @@
 import { ReceiptText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Plan } from "@/app/requests/plan";
-import PlanTitle from "@/components/PlanTitle";
+import { usePlanTitle } from "@/components/PlanTitle";
+import SelectC from "@/components/design-c/SelectC";
 import styles from "@/components/layout/flow.module.css";
 
 export const bulkLimits = { min: 2, max: 200 };
@@ -28,6 +29,7 @@ export default function BulkOrderSummary({
   priceInfo,
 }: BulkOrderSummaryProps) {
   const t = useTranslations("Checkout");
+  const formatTitle = usePlanTitle();
   const symbol = useTranslations("GetStart")("priceSymbol");
   return (
     <section className={styles.card}>
@@ -36,20 +38,13 @@ export default function BulkOrderSummary({
         {t("orderSummary")}
       </h2>
       <fieldset className="mb-5 min-w-0 space-y-4" disabled={disabled}>
-        <label className="block">
-          <span className={styles.label}>{t("bulkPlan")}</span>
-          <select
-            className={styles.input}
-            value={planId}
-            onChange={event => onPlanChange(event.target.value)}
-          >
-            {plans.map(plan => (
-              <option key={plan.plan_id} value={plan.plan_id}>
-                <PlanTitle title={plan.title} />
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectC
+          label={t("bulkPlan")}
+          options={plans.map(plan => ({ value: plan.plan_id, label: formatTitle(plan.title) }))}
+          value={planId}
+          onChange={onPlanChange}
+          disabled={disabled}
+        />
         <label className="block">
           <span className={styles.label}>{t("bulkQuantity")}</span>
           <input

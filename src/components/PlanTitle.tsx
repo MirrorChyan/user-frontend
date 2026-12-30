@@ -1,8 +1,12 @@
 import { useTranslations } from "next-intl";
 
-export default function PlanTitle({ title }: { title: string }) {
+export function usePlanTitle() {
   const t = useTranslations("GetStart");
-  return t.has(`planTitle.${title}`)
-    ? t(`planTitle.${title}`)
-    : title.replace(/^Mirror酱/, "Mirror 酱");
+  return (title: string) =>
+    t.has(`planTitle.${title}`) ? t(`planTitle.${title}`) : title.replace(/^Mirror酱/, "Mirror 酱");
+}
+
+export default function PlanTitle({ title }: { title: string }) {
+  const formatTitle = usePlanTitle();
+  return formatTitle(title);
 }

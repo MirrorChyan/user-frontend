@@ -23,11 +23,20 @@
 }
 
 .announcement summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
   cursor: pointer;
   min-height: 44px;
   padding-block: 10px;
   color: var(--mc-accent);
   font-weight: 550;
+}
+
+.announcement summary::-webkit-details-marker {
+  display: none;
 }
 
 .announcement > :not(summary) {
@@ -448,6 +457,7 @@
   cursor: pointer;
 }
 
+.announcement[open] summary svg,
 .morePlans[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }

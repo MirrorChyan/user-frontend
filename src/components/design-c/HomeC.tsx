@@ -1,4 +1,4 @@
-import { ChevronRightIcon } from "@heroicons/react/20/solid";
+import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/20/solid";
 import { CloudArrowDownIcon } from "@heroicons/react/24/solid";
 import { getLocale, getTranslations } from "next-intl/server";
 import ReactMarkdown from "react-markdown";
@@ -45,7 +45,10 @@ export default async function HomeC({
       <main className={styles.homeMain}>
         {announcement && (
           <details className={styles.announcement}>
-            <summary>{announcement.summary}</summary>
+            <summary>
+              {announcement.summary}
+              <ChevronDownIcon />
+            </summary>
             <ReactMarkdown>{announcement.details}</ReactMarkdown>
           </details>
         )}

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { SERVER_BACKEND } from "@/app/requests/misc";
 
+const FALLBACK_QQ_GROUP_URL = "https://qm.qq.com/q/2IdJVeOgi4"; // Mirror 酱西大院
+
 export async function GET() {
   const headers = { "Cache-Control": "no-store" };
   try {
@@ -18,8 +20,5 @@ export async function GET() {
     console.error("Failed to get QQ group link:", error);
   }
 
-  return new Response(
-    "暂时无法获取 QQ 群链接，请稍后刷新重试。\nThe QQ group link is temporarily unavailable. Please refresh to try again.",
-    { status: 503, headers }
-  );
+  return NextResponse.redirect(FALLBACK_QQ_GROUP_URL, { headers });
 }

@@ -121,6 +121,7 @@
     "loading": "Querying please wait...",
     "errorOrderFormat": "Check the format of your order ID.",
     "inputPlaceholder": "Enter your order ID or CDK",
+    "required": "An order ID or CDK is required.",
     "wechatOrderId": "WeChat Pay (米诺斯工作室): Merchant order number (starts with WeN)",
     "alipayOrderId": "Alipay (米诺斯工作室): Merchant order number (starts with ALN)"
   },
@@ -286,6 +287,7 @@
     "noResults": "No matching apps",
     "noResultsHint": "Try another keyword, category, or system.",
     "clearFilters": "Clear filters",
+    "clearSearch": "Clear search",
     "pagination": "App pagination",
     "pageNumber": "Page {page}",
     "previousPage": "Previous page",

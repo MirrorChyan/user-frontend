@@ -349,7 +349,20 @@
   height: 20px;
   flex-shrink: 0;
   margin-inline-start: auto;
-  accent-color: var(--mc-accent);
+  cursor: inherit;
+}
+
+@media (forced-colors: none) {
+  .paymentOption input {
+    appearance: none;
+    border: 2px solid var(--mc-muted);
+    border-radius: 50%;
+    background: var(--mc-bg);
+  }
+
+  .paymentOption input:checked {
+    border: 6px solid var(--mc-accent);
+  }
 }
 
 .dialog {

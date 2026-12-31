@@ -350,6 +350,7 @@
     "refundedCount": "(Refunded: {count} deals)",
     "refundedAmount": "(Refunded: {amount} RMB)",
     "estimatedRevenue": "Estimated Revenue",
+    "dismissNotice": "Dismiss notice",
     "clickToViewDetail": "View details",
     "estimatedRevenueDetail": {
       "platform": "Platform",

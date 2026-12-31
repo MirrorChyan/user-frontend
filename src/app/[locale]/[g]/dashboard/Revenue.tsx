@@ -12,13 +12,15 @@ import {
 import styles from "@/components/dashboard/dashboard.module.css";
 import { Popover, PopoverContent, PopoverTrigger } from "@heroui/react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip, TooltipContentProps } from "recharts";
-import { RevenueType, StatData } from "@/app/[locale]/[g]/dashboard/page";
+import { RevenueResponse, RevenueType, StatData } from "@/app/[locale]/[g]/dashboard/page";
+import RevenueNotice from "./RevenueNotice";
 import SalesList from "@/app/[locale]/[g]/dashboard/SalesList";
 import SalesLineChart from "@/app/[locale]/[g]/dashboard/SalesLineChart";
 import StatLineChart from "@/app/[locale]/[g]/dashboard/StatLineChart";
 import { cn } from "@/lib/utils/css";
 import {
   CHART_COLORS,
+  estimateRevenue,
   formatDashboardDayKeyFromDate,
   getDashboardMonth,
   parseDashboardAmount,
@@ -29,6 +31,7 @@ type RevenueProps = {
   date: string;
   onLogOut: () => void;
   revenueData: RevenueType[];
+  notice?: RevenueResponse["notice"];
   rid: string;
   statData: StatData;
 };
@@ -51,13 +54,6 @@ type SalesPieChartProps = {
   onToggle: (field: FilterField, value: string) => void;
   /** 变化时重播入场动画（见 globals.css 的 sales-pie-chart） */
   animationCycle: number;
-};
-
-const PLATFORM_FEE_RATES: Record<string, number> = {
-  yimapay: 0.02,
-  afdian: 0.06,
-  weixin: 0.01,
-  alipay: 0.006,
 };
 
 function csvCell(value: string | number | boolean | Date | null | undefined) {
@@ -182,7 +178,14 @@ function SalesPieChart({
   );
 }
 
-export default function Revenue({ revenueData, statData, onLogOut, rid, date }: RevenueProps) {
+export default function Revenue({
+  revenueData,
+  notice,
+  statData,
+  onLogOut,
+  rid,
+  date,
+}: RevenueProps) {
   const t = useTranslations("Dashboard");
   const [activeTab, setActiveTab] = useState<string>("sales");
   // 请求统计首次打开后保持挂载，之后切换标签页只切换显示，不再重建图表
@@ -293,58 +296,14 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
     return calculatePercentages(data);
   }, [filteredData]);
 
-  const estimatedRevenue = useMemo(() => {
-    const platformMap = new Map<
-      string,
-      { amount: number; fee: number; received: number; dividend: number; feeRate: number }
-    >();
-
-    filteredData.forEach(item => {
-      if (item.blocked) return;
-
-      const platform = String(item.platform);
-      const amount = parseDashboardAmount(item.amount);
-      const feeRate = Object.hasOwn(PLATFORM_FEE_RATES, platform)
-        ? PLATFORM_FEE_RATES[platform]
-        : 0;
-      const d = platformMap.get(platform) ?? {
-        amount: 0,
-        fee: 0,
-        received: 0,
-        dividend: 0,
-        feeRate,
-      };
-
-      d.amount += amount;
-      d.fee += amount * feeRate;
-      d.received += amount * (1 - feeRate);
-      d.dividend += amount * (1 - feeRate) * 0.5;
-      platformMap.set(platform, d);
-    });
-
-    const platforms = [...platformMap]
-      .map(([name, d]) => ({
-        name,
-        label: Object.hasOwn(PLATFORM_FEE_RATES, name) ? t(`platforms.${name}`) : name,
-        amount: parseFloat(d.amount.toFixed(2)),
-        fee: parseFloat(d.fee.toFixed(2)),
-        received: parseFloat(d.received.toFixed(2)),
-        dividend: parseFloat(d.dividend.toFixed(2)),
-        feeRate: d.feeRate,
-      }))
-      .sort((a, b) => b.amount - a.amount);
-
-    const total = parseFloat(platforms.reduce((sum, d) => sum + d.dividend, 0).toFixed(2));
-
-    return { platforms, total };
-  }, [filteredData, t]);
+  const estimatedRevenue = useMemo(() => estimateRevenue(filteredData), [filteredData]);
 
   // 在点击回调中同步触发下载，Safari 才不会拦截
   const handleExport = () => {
     const filename = `MirrorChyan Sales ${rid} ${date}.csv`;
     const csvContent =
       "\uFEFF" +
-      "activated_at,application,plan,user_agent,source,platform,amount,blocked\n" +
+      "activated_at,application,plan,user_agent,source,platform,amount,blocked,order_year\n" +
       filteredData
         .map(d =>
           [
@@ -356,6 +315,7 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
             d.platform,
             d.amount,
             d.blocked ? 1 : 0,
+            d.order_year,
           ]
             .map(csvCell)
             .join(",")
@@ -460,6 +420,7 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
         </div>
       )}
       <div className={cn(!isSalesTab && INACTIVE_PANEL_CLASS)} inert={!isSalesTab}>
+        {notice && <RevenueNotice key={notice.id} notice={notice} />}
         <div className={styles.summary}>
           <div>
             <span>{t(hasFilters ? "count" : "monthlyCount")}</span>
@@ -501,7 +462,7 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
                         <th scope="col">{t("estimatedRevenueDetail.platform")}</th>
                         {platforms.map(p => (
                           <th key={p.name} scope="col">
-                            {p.label}
+                            {p.knownPlatform ? t(`platforms.${p.name}`) : p.name}
                           </th>
                         ))}
                       </tr>
@@ -510,7 +471,7 @@ export default function Revenue({ revenueData, statData, onLogOut, rid, date }: 
                       <tr>
                         <th scope="row">{t("estimatedRevenueDetail.feeRate")}</th>
                         {platforms.map(p => (
-                          <td key={p.name}>{(p.feeRate * 100).toFixed(1)}%</td>
+                          <td key={p.name}>{p.feeRates}</td>
                         ))}
                       </tr>
                       <tr>

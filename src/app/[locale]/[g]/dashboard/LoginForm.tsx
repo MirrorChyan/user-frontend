@@ -11,10 +11,10 @@ import { Waypoints } from "lucide-react";
 import { addToast, closeAll } from "@/components/AppToast";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import YearMonthPicker from "@/components/YearMonthPicker";
-import { RevenueResponse, RevenueType, StatData } from "@/app/[locale]/[g]/dashboard/page";
+import { RevenueResponse, StatData } from "@/app/[locale]/[g]/dashboard/page";
 
 type LoginFormProps = {
-  onLoginSuccess: (data: RevenueType[], rid: string, date: string, statData: StatData) => void;
+  onLoginSuccess: (data: RevenueResponse, rid: string, date: string, statData: StatData) => void;
 };
 
 type StatResponse = { ec: number; data?: StatData };
@@ -114,7 +114,12 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
     const statRes = result.statRes;
     const statData: StatData = statRes?.ec === 200 ? (statRes.data ?? {}) : {};
     const revenueData = Array.isArray(revenueRes.data) ? revenueRes.data : [];
-    onLoginSuccess(revenueData, rid, month, statData);
+    onLoginSuccess(
+      { ec: revenueRes.ec, data: revenueData, notice: revenueRes.notice },
+      rid,
+      month,
+      statData
+    );
   };
 
   return (

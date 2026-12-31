@@ -11,7 +11,9 @@ const Revenue = dynamic(() => import("@/app/[locale]/[g]/dashboard/Revenue"), {
 });
 
 export type RevenueType = {
-  activated_at: Date;
+  activated_at: string;
+  order_year?: number;
+  fee_rate?: number;
   amount: string;
   application: string;
   buy_count: number;
@@ -24,6 +26,7 @@ export type RevenueType = {
 
 export type RevenueResponse = {
   data: RevenueType[];
+  notice?: { id: string; zh: string; en: string };
   ec: number;
 };
 
@@ -31,32 +34,30 @@ export type StatDayStat = { request: number; count: number };
 export type StatData = Record<string, Record<string, StatDayStat>>;
 
 export default function Dashboard() {
-  const [isLogin, setIsLogin] = useState<boolean>(false);
-  const [revenueData, setRevenueData] = useState<RevenueType[]>([]);
+  const [revenue, setRevenue] = useState<RevenueResponse | null>(null);
   const [statData, setStatData] = useState<StatData>({});
   const [currentRid, setCurrentRid] = useState<string>("");
   const [currentDate, setCurrentDate] = useState<string>("");
 
-  const handleLoginSuccess = (data: RevenueType[], rid: string, date: string, stat: StatData) => {
-    setRevenueData(data);
+  const handleLoginSuccess = (data: RevenueResponse, rid: string, date: string, stat: StatData) => {
+    setRevenue(data);
     setStatData(stat);
     setCurrentRid(rid);
     setCurrentDate(date);
-    setIsLogin(true);
   };
 
   const handleLogOut = () => {
-    setIsLogin(false);
-    setRevenueData([]);
+    setRevenue(null);
     setCurrentRid("");
     setCurrentDate("");
   };
 
-  if (isLogin) {
+  if (revenue) {
     return (
       <Revenue
         onLogOut={handleLogOut}
-        revenueData={revenueData}
+        revenueData={revenue.data}
+        notice={revenue.notice}
         statData={statData}
         date={currentDate}
         rid={currentRid}

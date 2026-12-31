@@ -344,6 +344,8 @@
     "refundedCount": "（已退款：{count}份）",
     "refundedAmount": "（已退款：{amount}元）",
     "estimatedRevenue": "预计收益",
+    "dismissNotice": "关闭公告",
+    "missingFeeRate": "缺少费率，暂无法预估",
     "clickToViewDetail": "查看明细",
     "estimatedRevenueDetail": {
       "platform": "平台",

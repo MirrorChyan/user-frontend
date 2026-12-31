@@ -97,10 +97,18 @@ export default function Checkout(params: CheckoutProps) {
 
   const reportedPaidOrder = useRef<string>(undefined);
   useEffect(() => {
-    // 批量单金额是整批总价，上报会拉偏单买的金额指标。
-    if (!orderInfo || "bulk" in orderInfo) return;
-    if (!customOrderId || reportedPaidOrder.current === customOrderId) return;
+    if (!orderInfo || !customOrderId || reportedPaidOrder.current === customOrderId) return;
     reportedPaidOrder.current = customOrderId;
+    // 批量购买的人群和入口与单买不同，用单独的事件名，不计入现有实验指标。
+    if ("bulk" in orderInfo) {
+      track("bulk_pay_success", {
+        plan_id: planId,
+        count: orderInfo.bulk.buy_count,
+        amount: Number(priceInfo.finalPriceCny),
+        pay: paymentMethod,
+      });
+      return;
+    }
     track("pay_success", {
       plan_id: planId,
       amount: Number(priceInfo.finalPriceCny),
@@ -110,6 +118,15 @@ export default function Checkout(params: CheckoutProps) {
   }, [orderInfo, customOrderId, planId, priceInfo.finalPriceCny, paymentMethod]);
 
   const reportOrderCreate = () => {
+    if (buyCount !== undefined) {
+      track("bulk_order_create", {
+        plan_id: planId,
+        count: buyCount,
+        amount: Number(priceInfo.finalPriceCny),
+        pay: paymentMethod,
+      });
+      return;
+    }
     track("order_create", { plan_id: planId, pay: paymentMethod, renew: renewCdk.length > 0 });
   };
 

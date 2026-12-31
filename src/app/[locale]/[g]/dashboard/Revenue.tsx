@@ -442,20 +442,14 @@ export default function Revenue({
           </div>
           <Popover placement="bottom-end">
             <PopoverTrigger>
-              <button type="button" disabled={estimatedRevenue.total === null}>
+              <button type="button">
                 <span>{t("estimatedRevenue")}</span>
                 <strong>
-                  {estimatedRevenue.total?.toFixed(2) ?? "—"}
+                  {estimatedRevenue.total.toFixed(2)}
                   <small>{t("unit.amount")}</small>
                 </strong>
                 <small>
-                  {estimatedRevenue.total === null ? (
-                    t("missingFeeRate")
-                  ) : (
-                    <>
-                      {t("clickToViewDetail")} <ChevronRightIcon />
-                    </>
-                  )}
+                  {t("clickToViewDetail")} <ChevronRightIcon />
                 </small>
               </button>
             </PopoverTrigger>
@@ -517,7 +511,7 @@ export default function Revenue({
               <div className="flex w-full flex-wrap justify-between gap-2 pt-2 font-semibold">
                 {t("estimatedRevenueDetail.total")}
                 <span>
-                  {estimatedRevenue.total?.toFixed(2) ?? "—"} {t("unit.amount")}
+                  {estimatedRevenue.total.toFixed(2)} {t("unit.amount")}
                 </span>
               </div>
               <p>{t("estimatedRevenueDetail.disclaimer")}</p>

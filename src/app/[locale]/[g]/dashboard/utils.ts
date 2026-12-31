@@ -42,20 +42,29 @@ export function parseDashboardCount(value: unknown) {
   return Number.isFinite(count) ? count : 0;
 }
 
+const DEFAULT_FEE_RATE = 0.01;
 const PLATFORM_FEE_RATES: Record<string, number> = {
   yimapay: 0.02,
   afdian: 0.06,
-  weixin: 0.01,
-  alipay: 0.006,
+  weixin: DEFAULT_FEE_RATE,
+  alipay: DEFAULT_FEE_RATE,
 };
 
 function getFeeRate(item: RevenueType) {
-  const { platform, fee_rate: rate } = item;
-  if (rate != null) return Number.isFinite(rate) && rate >= 0 && rate <= 1 ? rate : null;
+  const { platform, fee_rate: rate, order_year: year, activated_at: activatedAt } = item;
+  if (rate != null && Number.isFinite(rate) && rate >= 0 && rate <= 1) return rate;
 
-  // 旧接口没有逐单费率。激活可能跨年，不能用激活年份推断新订单费率。
-  if (platform === "alipay" && !(Number(item.activated_at.slice(0, 4)) < 2027)) return null;
-  return Object.hasOwn(PLATFORM_FEE_RATES, platform) ? PLATFORM_FEE_RATES[platform] : 0;
+  if (platform === "alipay") {
+    // 下单年份优先。旧接口只给激活时间时，只有优惠期内激活的订单能确定享受优惠。
+    if (year != null && Number.isInteger(year) && year >= 1000) {
+      return year < 2027 ? 0.006 : DEFAULT_FEE_RATE;
+    }
+    const time = /(?:Z|[+-]\d\d:\d\d)$/.test(activatedAt) ? activatedAt : `${activatedAt}+08:00`;
+    if (Date.parse(time) < Date.parse("2027-01-01T00:00:00+08:00")) return 0.006;
+  }
+  return Object.hasOwn(PLATFORM_FEE_RATES, platform)
+    ? PLATFORM_FEE_RATES[platform]
+    : DEFAULT_FEE_RATE;
 }
 
 export function estimateRevenue(filteredData: RevenueType[]) {
@@ -70,7 +79,6 @@ export function estimateRevenue(filteredData: RevenueType[]) {
     const platform = String(item.platform);
     const amount = parseDashboardAmount(item.amount);
     const feeRate = getFeeRate(item);
-    if (feeRate === null) return { platforms: [], total: null };
     const d = platformMap.get(platform) ?? {
       amount: 0,
       fee: 0,

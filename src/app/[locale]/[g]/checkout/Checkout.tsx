@@ -97,7 +97,9 @@ export default function Checkout(params: CheckoutProps) {
 
   const reportedPaidOrder = useRef<string>(undefined);
   useEffect(() => {
-    if (!orderInfo || !customOrderId || reportedPaidOrder.current === customOrderId) return;
+    // 批量单金额是整批总价，上报会拉偏单买的金额指标。
+    if (!orderInfo || "bulk" in orderInfo) return;
+    if (!customOrderId || reportedPaidOrder.current === customOrderId) return;
     reportedPaidOrder.current = customOrderId;
     track("pay_success", {
       plan_id: planId,

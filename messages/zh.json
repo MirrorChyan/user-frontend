@@ -432,7 +432,7 @@
     "support": "设置分成归属",
     "viewOrder": "查看订单和 CDK",
     "noneEligible": "这笔订单中没有可用的 CDK。",
-    "supportNote": "请选择这批 CDK 的分成归属项目。确认后无法更改，中奖者仍可使用其他应用。",
+    "supportNote": "请选择这批 CDK 的分成归属项目。分成一旦归属就无法更改，不影响中奖者使用其他应用。",
     "loadingProjects": "正在加载项目…",
     "projectsFailed": "项目加载失败，请刷新重试",
     "noProjects": "暂无可选项目",

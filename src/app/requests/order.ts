@@ -38,7 +38,7 @@ export async function queryPaidOrder(
   const { code, data } = await response.json();
   if (code !== 0) return null;
   // 已付款但尚未发出第一张码时，items 是空数组。
-  if (Array.isArray(data?.items)) {
+  if (Array.isArray(data?.items) && data.buy_count > 1) {
     return { customOrderId: order.customOrderId, is_renewal: false, bulk: data };
   }
   if (typeof data?.cdk !== "string" || !data.cdk.trim()) return null;

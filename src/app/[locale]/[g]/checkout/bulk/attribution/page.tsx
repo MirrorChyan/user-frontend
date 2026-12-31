@@ -103,16 +103,16 @@ function SupportProject({ orderId }: { orderId: string }) {
   const [rid, setRid] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
 
   useEffect(() => {
     getProjects(CLIENT_BACKEND).then(setProjects);
   }, []);
 
-  if (submitted) {
+  if (isCompleted) {
     return (
       <>
-        <p role="status">{t("submitted")}</p>
+        <p role="status">{t("completed")}</p>
         <Link href="/dashboard" target="_blank" rel="noopener" className={styles.primary}>
           {t("openDashboard")}
         </Link>
@@ -125,7 +125,6 @@ function SupportProject({ orderId }: { orderId: string }) {
 
   async function checkIn() {
     setSubmitting(true);
-    const showReceiptAt = performance.now() + 6_000;
     try {
       const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/batch/check_in`, {
         method: "POST",
@@ -136,12 +135,9 @@ function SupportProject({ orderId }: { orderId: string }) {
           confirm_rid: confirmation,
         }),
       });
-      const { ec, msg } = await response.json();
-      if (response.ok && ec === 200) {
-        // 仅受理成功时给后台处理留一点时间，失败直接提示。
-        const delay = Math.max(0, showReceiptAt - performance.now());
-        await new Promise(resolve => setTimeout(resolve, delay));
-        setSubmitted(true);
+      const { ec, msg, completed } = await response.json();
+      if (response.ok && ec === 200 && completed === true) {
+        setIsCompleted(true);
       } else if (ec === 429) {
         addToast({ type: "danger", title: t("retryLater") });
       } else {

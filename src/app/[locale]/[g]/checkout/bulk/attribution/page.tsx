@@ -103,13 +103,14 @@ function SupportProject({ orderId }: { orderId: string }) {
   const [rid, setRid] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [isCompleted, setIsCompleted] = useState(false);
+  const [result, setResult] = useState<"completed" | "noneEligible">();
 
   useEffect(() => {
     getProjects(CLIENT_BACKEND).then(setProjects);
   }, []);
 
-  if (isCompleted) {
+  if (result === "noneEligible") return <p role="status">{t("noneEligible")}</p>;
+  if (result === "completed") {
     return (
       <>
         <p role="status">{t("completed")}</p>
@@ -137,7 +138,9 @@ function SupportProject({ orderId }: { orderId: string }) {
       });
       const { ec, msg, completed } = await response.json();
       if (response.ok && ec === 200 && completed === true) {
-        setIsCompleted(true);
+        setResult("completed");
+      } else if (ec === 409 && msg === "No eligible codes") {
+        setResult("noneEligible");
       } else if (ec === 429) {
         addToast({ type: "danger", title: t("retryLater") });
       } else {

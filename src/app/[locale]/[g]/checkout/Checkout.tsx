@@ -4,7 +4,7 @@ import styles from "@/components/layout/flow.module.css";
 
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/routing";
+import { useRouter, useSearchParams } from "@/i18n/routing";
 import { ArrowLeft } from "lucide-react";
 import {
   isInAppBrowser,
@@ -12,6 +12,8 @@ import {
   shouldUseQRCodePayment,
 } from "@/lib/utils/browserDetection";
 import NoOrder from "@/app/[locale]/[g]/checkout/NoOrder";
+import type { Plan } from "@/app/requests/plan";
+import BulkOrderSummary, { bulkLimits } from "@/components/checkout/BulkOrderSummary";
 import RenewalCdkInput, { RenewalCdkInputRef } from "@/components/checkout/RenewalCdkInput";
 import OrderSummaryCard from "@/components/checkout/OrderSummaryCard";
 import PaymentMethodSelector from "@/components/checkout/PaymentMethodSelector";
@@ -35,7 +37,8 @@ import { track } from "@/lib/analytics";
 import { rememberPendingOrder, type PendingOrder } from "@/lib/utils/pendingOrders";
 
 export interface CheckoutProps {
-  planId: Array<string>;
+  planId?: string[];
+  bulkPlans?: Plan[];
   rate: number;
 }
 
@@ -59,7 +62,17 @@ export default function Checkout(params: CheckoutProps) {
   const t = useTranslations("Checkout");
   const router = useRouter();
 
-  const planId = params.planId[0] ?? "";
+  const { bulkPlans } = params;
+  const searchParams = useSearchParams();
+  const planId = bulkPlans
+    ? (searchParams.get("plan_id") ?? bulkPlans[0]?.plan_id ?? "")
+    : (params.planId?.[0] ?? "");
+  const [quantity, setQuantity] = useState("10");
+  const buyCount = bulkPlans ? Number(quantity) : undefined;
+  const invalidCount =
+    buyCount !== undefined &&
+    (!/^\d+$/.test(quantity) || buyCount < bulkLimits.min || buyCount > bulkLimits.max);
+
   // 用户手动选择的支付方式，未选择时使用套餐的默认支付方式
   const [selectedPaymentMethod, setPaymentMethod] = useState<PaymentMethod>();
   const [showModal, setShowModal] = useState<ShowedType>("none");
@@ -79,13 +92,23 @@ export default function Checkout(params: CheckoutProps) {
   const { planInfo, loading: planInfoLoading, hasError } = usePlanInfo({ planId });
   const paymentMethod: PaymentMethod =
     selectedPaymentMethod ?? (planInfo ? getDefaultPaymentMethod(planInfo) : "alipay");
-  const priceInfo = usePriceCalculation({ planInfo, rate: params.rate });
-  const { orderInfo, isPolling } = useOrderPolling(pendingOrder);
+  const priceInfo = usePriceCalculation({ planInfo, rate: params.rate, buyCount });
+  const { orderInfo, isPolling, renewingOrderId } = useOrderPolling(pendingOrder);
 
   const reportedPaidOrder = useRef<string>(undefined);
   useEffect(() => {
     if (!orderInfo || !customOrderId || reportedPaidOrder.current === customOrderId) return;
     reportedPaidOrder.current = customOrderId;
+    // 批量购买的人群和入口与单买不同，用单独的事件名，不计入现有实验指标。
+    if ("bulk" in orderInfo) {
+      track("bulk_pay_success", {
+        plan_id: planId,
+        count: orderInfo.bulk.buy_count,
+        amount: Number(priceInfo.finalPriceCny),
+        pay: paymentMethod,
+      });
+      return;
+    }
     track("pay_success", {
       plan_id: planId,
       amount: Number(priceInfo.finalPriceCny),
@@ -95,6 +118,15 @@ export default function Checkout(params: CheckoutProps) {
   }, [orderInfo, customOrderId, planId, priceInfo.finalPriceCny, paymentMethod]);
 
   const reportOrderCreate = () => {
+    if (buyCount !== undefined) {
+      track("bulk_order_create", {
+        plan_id: planId,
+        count: buyCount,
+        amount: Number(priceInfo.finalPriceCny),
+        pay: paymentMethod,
+      });
+      return;
+    }
     track("order_create", { plan_id: planId, pay: paymentMethod, renew: renewCdk.length > 0 });
   };
 
@@ -104,7 +136,10 @@ export default function Checkout(params: CheckoutProps) {
     paymentMethod: paymentMethod as ApiPaymentMethod,
     canTryH5,
     renewCdk,
+    buyCount,
   });
+
+  const bulkLocked = !!bulkPlans && (validatingPayment || paymentLoading || !!pendingOrder);
 
   const startOrder = (customOrderId: string) => {
     const order = { customOrderId, isRenewal: renewCdk.length > 0 };
@@ -193,12 +228,12 @@ export default function Checkout(params: CheckoutProps) {
     setPaymentMethod("wechatPay");
   };
 
-  const invalidOrder = params.planId.length !== 1 || hasError;
+  const invalidOrder = (bulkPlans ? !planId : params.planId?.length !== 1) || hasError;
   if (invalidOrder || (!planInfoLoading && !planInfo)) {
     return (
       <>
         <NoOrder unavailable={!invalidOrder} />
-        <PendingOrderRecovery />
+        <PendingOrderRecovery showDialog={!!bulkPlans} />
       </>
     );
   }
@@ -206,7 +241,7 @@ export default function Checkout(params: CheckoutProps) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h1 className={styles.title}>{t("checkoutTitle")}</h1>
+        <h1 className={styles.title}>{t(bulkPlans ? "bulkTitle" : "checkoutTitle")}</h1>
         <button
           onClick={() => router.replace("/")}
           className="flex min-h-11 cursor-pointer items-center gap-1.5 text-(--mc-accent) hover:underline"
@@ -215,7 +250,7 @@ export default function Checkout(params: CheckoutProps) {
           {t("backToPlans")}
         </button>
       </div>
-      <p className={styles.description}>{t("completeYourOrder")}</p>
+      <p className={styles.description}>{t(bulkPlans ? "bulkDescription" : "completeYourOrder")}</p>
 
       {!planInfo ? (
         <div role="status" className="flex flex-col items-center gap-4 py-32 text-(--mc-muted)">
@@ -224,28 +259,52 @@ export default function Checkout(params: CheckoutProps) {
         </div>
       ) : (
         <div className={styles.checkoutGrid}>
-          <section className={styles.card}>
-            <OrderSummaryCard
-              planInfo={planInfo}
-              paymentMethod={paymentMethod}
+          {bulkPlans ? (
+            <BulkOrderSummary
+              plans={bulkPlans}
+              planId={planId}
+              planTitle={planInfo.title}
+              onPlanChange={id => {
+                const url = new URL(window.location.href);
+                url.searchParams.set("plan_id", id);
+                window.history.replaceState(null, "", url);
+                setPaymentMethod(undefined);
+              }}
+              quantity={quantity}
+              onQuantityChange={setQuantity}
+              invalid={invalidCount}
+              disabled={bulkLocked}
               priceInfo={priceInfo}
             />
-            <RenewalCdkInput ref={renewalCdkInputRef} value={renewCdk} onChange={setRenewCdk} />
-          </section>
+          ) : (
+            <section className={styles.card}>
+              <OrderSummaryCard
+                planInfo={planInfo}
+                paymentMethod={paymentMethod}
+                priceInfo={priceInfo}
+              />
+              <RenewalCdkInput ref={renewalCdkInputRef} value={renewCdk} onChange={setRenewCdk} />
+            </section>
+          )}
           <section className={styles.card}>
             <PaymentMethodSelector
               planInfo={planInfo}
               value={paymentMethod}
               onChange={setPaymentMethod}
+              disabled={bulkLocked}
             />
-            <PaymentButton onClick={handlePayment} loading={validatingPayment || paymentLoading} />
+            <PaymentButton
+              onClick={handlePayment}
+              disabled={invalidCount || bulkLocked}
+              loading={validatingPayment || paymentLoading}
+            />
             <SecurityFooter />
           </section>
         </div>
       )}
 
       {!pendingOrder && !validatingPayment && !paymentLoading && !showInAppWarning && (
-        <PendingOrderRecovery />
+        <PendingOrderRecovery showDialog={!!bulkPlans} />
       )}
       {/* 支付弹窗 */}
       <PaymentModalsContainer
@@ -254,7 +313,9 @@ export default function Checkout(params: CheckoutProps) {
         paymentHtml={paymentHtml}
         planInfo={planInfo}
         rate={params.rate}
+        bulk={buyCount ? { count: buyCount, total: priceInfo.finalPrice } : undefined}
         orderInfo={orderInfo}
+        renewingOrderId={renewingOrderId}
         isPolling={isPolling}
         payOnNewPage={payOnNewPage}
         onClose={handleCloseModal}

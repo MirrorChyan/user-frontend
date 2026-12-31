@@ -9,16 +9,18 @@ interface PaymentMethodSelectorProps {
   planInfo: PlanInfoDetail;
   value: PaymentMethod;
   onChange: (method: PaymentMethod) => void;
+  disabled?: boolean;
 }
 
 export default function PaymentMethodSelector({
   planInfo,
   value,
   onChange,
+  disabled,
 }: PaymentMethodSelectorProps) {
   const t = useTranslations("Checkout");
   return (
-    <fieldset className="mb-6 min-w-0 space-y-3">
+    <fieldset className="mb-6 min-w-0 space-y-3" disabled={disabled}>
       <legend className={styles.sectionTitle}>
         <CreditCard className="size-5" />
         {t("paymentMethod")}

@@ -6,15 +6,7 @@ import { copyText } from "@/lib/utils/clipboard";
 import { forgetPendingOrder } from "@/lib/utils/pendingOrders";
 import styles from "@/components/layout/flow.module.css";
 
-export default function CdkDisplay({
-  cdk,
-  customOrderId,
-}: {
-  cdk: string;
-  customOrderId?: string;
-}) {
-  const t = useTranslations("ShowKey");
-
+export function useForgetPendingOrder(customOrderId?: string) {
   // 支付 App 在前台时，原标签页可能已经拿到 CDK。等弹窗内容在前台渲染才清理。
   useEffect(() => {
     if (!customOrderId) return;
@@ -39,6 +31,17 @@ export default function CdkDisplay({
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [customOrderId]);
+}
+
+export default function CdkDisplay({
+  cdk,
+  customOrderId,
+}: {
+  cdk: string;
+  customOrderId?: string;
+}) {
+  const t = useTranslations("ShowKey");
+  useForgetPendingOrder(customOrderId);
 
   const copy = async () => {
     const copied = await copyText(cdk);

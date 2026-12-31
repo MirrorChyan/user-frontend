@@ -113,6 +113,7 @@
 }
 
 .searchForm {
+  position: relative;
   width: min(100%, 360px);
   justify-self: end;
 }
@@ -141,6 +142,31 @@
   min-height: 44px;
   min-width: 0;
   font-size: 1rem;
+}
+
+.search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.searchForm:has(.clearSearch) .search {
+  padding-inline-end: 44px;
+}
+
+.clearSearch {
+  position: absolute;
+  inset-inline-end: 2px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--mc-muted);
+}
+
+.clearSearch:hover {
+  color: var(--mc-ink);
 }
 
 .search:focus-within {

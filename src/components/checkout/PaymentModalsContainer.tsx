@@ -15,7 +15,9 @@ interface PaymentModalsContainerProps {
   paymentHtml: string;
   planInfo: PlanInfoDetail | undefined;
   rate: number;
+  bulk?: { count: number; total: string };
   orderInfo: PaidOrder | undefined;
+  renewingOrderId: string | undefined;
   isPolling: boolean;
   payOnNewPage: boolean;
   onClose: () => void;
@@ -27,7 +29,9 @@ export default function PaymentModalsContainer({
   paymentHtml,
   planInfo,
   rate,
+  bulk,
   orderInfo,
+  renewingOrderId,
   isPolling,
   payOnNewPage,
   onClose,
@@ -44,7 +48,9 @@ export default function PaymentModalsContainer({
             paymentType={t("alipay")}
             planInfo={planInfo}
             rate={rate}
+            bulk={bulk}
             orderInfo={orderInfo}
+            renewingOrderId={renewingOrderId}
             isPolling={isPolling}
             onClose={onClose}
           >
@@ -55,7 +61,9 @@ export default function PaymentModalsContainer({
             paymentType={showModal === "wechatPay" ? t("wechatPay") : t("alipay")}
             planInfo={planInfo}
             rate={rate}
+            bulk={bulk}
             orderInfo={orderInfo}
+            renewingOrderId={renewingOrderId}
             isPolling={isPolling}
             onClose={onClose}
           >
@@ -78,16 +86,20 @@ export default function PaymentModalsContainer({
             open={showModal === "wechatPay"}
             paymentType={t("wechatPay")}
             paymentUrl={paymentUrl}
+            bulk={bulk}
             isLoading={isPolling}
             orderInfo={orderInfo}
+            renewingOrderId={renewingOrderId}
             onClose={onClose}
           />
           <WaitForPayModal
             open={showModal === "alipay"}
             paymentType={t("alipay")}
             paymentUrl={paymentUrl}
+            bulk={bulk}
             isLoading={isPolling}
             orderInfo={orderInfo}
+            renewingOrderId={renewingOrderId}
             onClose={onClose}
           />
         </>
@@ -99,6 +111,7 @@ export default function PaymentModalsContainer({
           paymentUrl={paymentUrl}
           isLoading={isPolling}
           orderInfo={orderInfo}
+          renewingOrderId={renewingOrderId}
           onClose={onClose}
         />
       )}

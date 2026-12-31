@@ -1,10 +1,11 @@
 import styles from "@/components/layout/flow.module.css";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { CheckCircle, Gift, Layers, MessageCircle, TrendingUp } from "lucide-react";
-import type { PaidOrder } from "@/app/requests/order";
+import type { PaidOrder, SinglePaidOrder } from "@/app/requests/order";
+import BulkResult from "./BulkResult";
 import CdkDisplay from "./CdkDisplay";
 import { addToast } from "@/components/AppToast";
-import { getGroupUrl } from "@/lib/utils/constant";
+import { QQGroupAnchor } from "@/components/QQGroupLink";
 import { useState } from "react";
 import { DAY_MS, formatExpiry } from "@/lib/utils/date";
 import { Link } from "@/i18n/routing";
@@ -61,6 +62,11 @@ async function fireConfetti() {
 }
 
 export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
+  if ("bulk" in info) return <BulkResult key={info.customOrderId} order={info.bulk} />;
+  return <SingleKeyInfo info={info} />;
+}
+
+function SingleKeyInfo({ info }: { info: SinglePaidOrder }) {
   const t = useTranslations("ShowKey");
   const layout = useTranslations("Layout");
   const locale = useLocale();
@@ -72,10 +78,6 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
   // 到期时间和剩余天数只在首次渲染时计算
   const [{ initialExpiredTime, relativeDays }] = useState(() => getInitialExpiry(info.expired_at));
   const expiredTime = initialExpiredTime + extraDays * DAY_MS;
-
-  const handleJoinQQGroup = async () => {
-    window.open(await getGroupUrl(), "_blank");
-  };
 
   const handleViewProjects = () => {
     window.open(`/${locale}/projects`, "_blank");
@@ -139,10 +141,10 @@ export default function ShowKeyInfo({ info }: { info: PaidOrder }) {
         })}
       </p>
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-        <button onClick={handleJoinQQGroup} className={styles.secondary}>
+        <QQGroupAnchor className={styles.secondary}>
           <MessageCircle />
           {t("joinQQGroup")}
-        </button>
+        </QQGroupAnchor>
         <button onClick={handleViewProjects} className={styles.primary}>
           <Layers />
           {layout("projects")}

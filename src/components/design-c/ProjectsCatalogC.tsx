@@ -3,6 +3,7 @@
 import { useRef, type MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 import { MagnifyingGlassIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
+import { XCircleIcon } from "@heroicons/react/20/solid";
 
 import type { ProjectCardProps } from "@/components/ProjectCard";
 import ProjectCardView from "@/components/ProjectCardView";
@@ -86,6 +87,19 @@ export default function ProjectsCatalogC({ projects }: { projects: ProjectCardPr
               onChange={event => updateFilters({ query: event.target.value })}
             />
           </label>
+          {query && (
+            <button
+              type="button"
+              aria-label={p("clearSearch")}
+              className={styles.clearSearch}
+              onClick={event => {
+                updateFilters({ query: "" });
+                if (event.detail === 0) searchInput.current?.focus();
+              }}
+            >
+              <XCircleIcon />
+            </button>
+          )}
         </form>
         <ProjectSelectC
           field="filter"

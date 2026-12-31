@@ -7,6 +7,7 @@ import { useRouter } from "@/i18n/routing";
 import { useEffect, useState } from "react";
 import { queryPaidOrder, type PaidOrder } from "@/app/requests/order";
 import AppDialog from "@/components/AppDialog";
+import { isKnownStalled } from "@/hooks/checkout/useBulkOrder";
 import {
   getPendingOrders,
   hasPendingOrder,
@@ -25,15 +26,19 @@ function currentReturnId() {
 
 interface RecoveryCallbacks {
   onPaid: (order: PaidOrder) => void;
-  onReturnSettled?: (paid: boolean) => void;
+  onReturnSettled?: (paid: boolean, renewing?: boolean) => void;
 }
 
 function startRecovery(
   returnedOrderId: string | undefined,
   allowUnstoredReturn: boolean,
+  includeBulk: boolean,
   { onPaid, onReturnSettled }: RecoveryCallbacks
 ) {
-  const orders = getPendingOrders();
+  // 普通收银台和首页只找回单买订单，批量订单不占用本次付款的补查机会。
+  const orders = getPendingOrders().filter(
+    order => includeBulk || !/^(ALNB|WeNB)/.test(order.customOrderId)
+  );
   const returned = orders.find(order => order.customOrderId === returnedOrderId);
   const priority =
     returned ??
@@ -49,10 +54,11 @@ function startRecovery(
   const requests = new Map<string, { controller: AbortController; paid: Promise<boolean> }>();
   let stopped = false;
   let returnSettled = false;
+  let renewing = false;
   function settleReturn(paid: boolean) {
     if (!watchReturn || returnSettled || stopped) return;
     returnSettled = true;
-    onReturnSettled?.(paid);
+    onReturnSettled?.(paid, renewing);
   }
 
   const timers = RETRY_AT_MS.map((delay, index) =>
@@ -84,6 +90,10 @@ function startRecovery(
         clearTimeout(timeout);
         requests.delete(id);
         if (!result || stopped || !pending()) return false;
+        if ("renewing" in result) {
+          if (id === priorityId) renewing = true;
+          return false;
+        }
         if (id === priorityId) {
           timers.forEach(clearTimeout);
           settleReturn(true);
@@ -116,7 +126,7 @@ export default function PendingOrderRecovery({
   showDialog = false,
 }: {
   returnedOrderId?: string;
-  // 只有项目页展示 CDK 弹窗，其他页面找回后跳转到项目页，由项目页重新查单并展示。
+  // 项目页和批量购买页直接展示 CDK，其他页面找回后跳转到项目页。
   showDialog?: boolean;
 }) {
   const t = useTranslations("Checkout");
@@ -152,8 +162,9 @@ export default function PendingOrderRecovery({
           title: t("checkingPaymentStatus"),
         });
       }
-      stop = startRecovery(id, allowUnstoredReturn, {
+      stop = startRecovery(id, allowUnstoredReturn, showDialog, {
         onPaid: result => {
+          if ("bulk" in result && isKnownStalled(result.bulk)) return;
           if (!showDialog) {
             stop?.();
             router.push("/projects");
@@ -165,7 +176,7 @@ export default function PendingOrderRecovery({
               : [...queue, result]
           );
         },
-        onReturnSettled: paid => {
+        onReturnSettled: (paid, renewing) => {
           // 每次回到前台都会重新补查，警告只在本页首次得出结论时提示一次。
           const firstSettle = !returnSettled;
           returnSettled = true;
@@ -173,8 +184,10 @@ export default function PendingOrderRecovery({
           if (!firstSettle || paid || !id) return;
           addToast({
             type: "warning",
-            title: t("paymentNotConfirmed"),
-            description: t("paymentNotConfirmedDesc", { orderId: id }),
+            title: t(renewing ? "renewalPending" : "paymentNotConfirmed"),
+            description: t(renewing ? "renewalPendingDesc" : "paymentNotConfirmedDesc", {
+              orderId: id,
+            }),
             timeout: 0,
           });
         },

@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { Button, Modal, ModalBody, ModalContent, ModalFooter } from "@heroui/react";
-import { getGroupUrl } from "@/lib/utils/constant";
+import { QQGroupAnchor } from "@/components/QQGroupLink";
 import { isInAppBrowser } from "@/lib/utils/browserDetection";
 import InAppDownloadNotice from "@/components/InAppDownloadNotice";
 
@@ -188,18 +188,10 @@ export function DownloadStatus({
             <p className="mt-1 text-(--mc-muted)">{t("downloadWarning")}</p>
           </div>
         </div>
-        <button
-          type="button"
-          className="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-2 border-t border-(--mc-border) pt-3 text-left text-(--mc-accent) hover:underline"
-          onClick={() => {
-            getGroupUrl().then(url => {
-              window.open(url, "_blank");
-            });
-          }}
-        >
+        <QQGroupAnchor className="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-2 border-t border-(--mc-border) pt-3 text-left text-(--mc-accent) hover:underline">
           {t("downloadProblems")} {t("troubleshoot1")}
           <ArrowUpRightIcon className="size-4" />
-        </button>
+        </QQGroupAnchor>
       </div>
     </div>
   );

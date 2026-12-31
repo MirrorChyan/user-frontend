@@ -10,13 +10,14 @@ import PlanTitle from "@/components/PlanTitle";
 import styles from "@/components/layout/flow.module.css";
 import { copyText } from "@/lib/utils/clipboard";
 import { formatExpiry } from "@/lib/utils/date";
+import BulkProgress from "./BulkProgress";
 import { useForgetPendingOrder } from "./CdkDisplay";
 
 export default function BulkResult({ order }: { order: BulkOrder }) {
   const t = useTranslations("BulkResult");
   const showKey = useTranslations("ShowKey");
   const format = useFormatter();
-  const { batch, ready, available, paused } = useBulkOrder(order);
+  const { batch, ready, available, stalled } = useBulkOrder(order);
   const { items, buy_count: total, custom_order_id: id, plan } = batch;
   const codes = available.map(item => item.cdk).join("\n");
   useForgetPendingOrder(ready ? id : undefined);
@@ -49,9 +50,8 @@ export default function BulkResult({ order }: { order: BulkOrder }) {
         </div>
         <p className="text-sm text-(--mc-muted)">{t("privateOrder")}</p>
       </div>
-      {!ready && <p role="status">{t("issuing", { count: items.length, total })}</p>}
-      {paused && <p role="alert">{t("paused")}</p>}
-      {ready && codes && (
+      {!ready && <BulkProgress count={items.length} total={total} stalled={stalled} />}
+      {(ready || stalled) && codes && (
         <div className="flex flex-wrap gap-2">
           <button className={`${styles.primary} grow`} onClick={() => copy(codes)}>
             <Copy /> {t("copyAll", { count: available.length })}
@@ -63,12 +63,14 @@ export default function BulkResult({ order }: { order: BulkOrder }) {
           >
             <Download /> {t("export")}
           </a>
-          <Link
-            href={{ pathname: "/checkout/bulk/attribution", query: { order_id: id } }}
-            className={styles.secondary}
-          >
-            {t("support")} <ChevronRight />
-          </Link>
+          {ready && (
+            <Link
+              href={{ pathname: "/checkout/bulk/attribution", query: { order_id: id } }}
+              className={styles.secondary}
+            >
+              {t("support")} <ChevronRight />
+            </Link>
+          )}
         </div>
       )}
       {available.length < items.length && (

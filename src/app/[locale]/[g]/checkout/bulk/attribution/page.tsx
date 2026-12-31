@@ -7,6 +7,7 @@ import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { queryPaidOrder, type BulkOrder } from "@/app/requests/order";
 import { getProjects } from "@/app/requests/project";
 import { addToast } from "@/components/AppToast";
+import BulkProgress from "@/components/checkout/BulkProgress";
 import SelectC from "@/components/design-c/SelectC";
 import PlanTitle from "@/components/PlanTitle";
 import type { ProjectCardProps } from "@/components/ProjectCard";
@@ -77,7 +78,7 @@ function Attribution({ orderId }: { orderId?: string }) {
 
 function OrderAttribution({ order }: { order: BulkOrder }) {
   const t = useTranslations("BulkResult");
-  const { batch, ready, available, paused } = useBulkOrder(order);
+  const { batch, ready, available, stalled } = useBulkOrder(order);
   const { items, buy_count: total, custom_order_id: id, plan } = batch;
   return (
     <>
@@ -87,8 +88,7 @@ function OrderAttribution({ order }: { order: BulkOrder }) {
         </h2>
         <code className="text-sm break-all text-(--mc-muted)">{id}</code>
       </div>
-      {paused && <p role="alert">{t("paused")}</p>}
-      {!paused && !ready && <p role="status">{t("issuing", { count: items.length, total })}</p>}
+      {!ready && <BulkProgress count={items.length} total={total} stalled={stalled} />}
       {ready && (available.length ? <SupportProject orderId={id} /> : <p>{t("noneEligible")}</p>)}
       <Link href={{ pathname: "/projects", query: { order_id: id } }} className={styles.secondary}>
         {t("viewOrder")}

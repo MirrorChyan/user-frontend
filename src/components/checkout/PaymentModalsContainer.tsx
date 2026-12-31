@@ -17,6 +17,7 @@ interface PaymentModalsContainerProps {
   rate: number;
   bulk?: { count: number; total: string };
   orderInfo: PaidOrder | undefined;
+  renewingOrderId: string | undefined;
   isPolling: boolean;
   payOnNewPage: boolean;
   onClose: () => void;
@@ -30,6 +31,7 @@ export default function PaymentModalsContainer({
   rate,
   bulk,
   orderInfo,
+  renewingOrderId,
   isPolling,
   payOnNewPage,
   onClose,
@@ -48,6 +50,7 @@ export default function PaymentModalsContainer({
             rate={rate}
             bulk={bulk}
             orderInfo={orderInfo}
+            renewingOrderId={renewingOrderId}
             isPolling={isPolling}
             onClose={onClose}
           >
@@ -60,6 +63,7 @@ export default function PaymentModalsContainer({
             rate={rate}
             bulk={bulk}
             orderInfo={orderInfo}
+            renewingOrderId={renewingOrderId}
             isPolling={isPolling}
             onClose={onClose}
           >
@@ -85,6 +89,7 @@ export default function PaymentModalsContainer({
             bulk={bulk}
             isLoading={isPolling}
             orderInfo={orderInfo}
+            renewingOrderId={renewingOrderId}
             onClose={onClose}
           />
           <WaitForPayModal
@@ -94,6 +99,7 @@ export default function PaymentModalsContainer({
             bulk={bulk}
             isLoading={isPolling}
             orderInfo={orderInfo}
+            renewingOrderId={renewingOrderId}
             onClose={onClose}
           />
         </>
@@ -105,6 +111,7 @@ export default function PaymentModalsContainer({
           paymentUrl={paymentUrl}
           isLoading={isPolling}
           orderInfo={orderInfo}
+          renewingOrderId={renewingOrderId}
           onClose={onClose}
         />
       )}

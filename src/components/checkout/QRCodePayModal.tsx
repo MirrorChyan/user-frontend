@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import AppDialog from "@/components/AppDialog";
 import PlanTitle from "@/components/PlanTitle";
 import ShowKeyInfo from "@/components/checkout/ShowKeyInfo";
+import RenewalPending from "./RenewalPending";
 import Spinner from "./Spinner";
 import QQGroupLink from "@/components/QQGroupLink";
 import type { PaidOrder } from "@/app/requests/order";
@@ -12,6 +13,7 @@ export interface QRCodePayModalProps {
   open: boolean;
   paymentType: string;
   orderInfo?: PaidOrder;
+  renewingOrderId?: string;
   planInfo: {
     title: string;
     price: string;
@@ -27,6 +29,7 @@ export default function QRCodePayModal({
   open,
   paymentType,
   orderInfo,
+  renewingOrderId,
   planInfo,
   isPolling,
   rate,
@@ -39,9 +42,15 @@ export default function QRCodePayModal({
   const currentPrice = (+(planInfo.price ?? 0) * rate).toFixed(2);
 
   return (
-    <AppDialog open={open} title={orderInfo ? t("paymentSuccess") : paymentType} onClose={onClose}>
+    <AppDialog
+      open={open}
+      title={orderInfo || renewingOrderId ? t("paymentSuccess") : paymentType}
+      onClose={onClose}
+    >
       {orderInfo ? (
         <ShowKeyInfo info={orderInfo} />
+      ) : renewingOrderId ? (
+        <RenewalPending orderId={renewingOrderId} />
       ) : (
         <div className="text-center">
           <p className="text-sm text-(--mc-muted)">

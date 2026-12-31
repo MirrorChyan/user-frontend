@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "@/components/layout/flow.module.css";
+import RenewalPending from "./RenewalPending";
 import Spinner from "./Spinner";
 import { useTranslations } from "next-intl";
 import AppDialog from "@/components/AppDialog";
@@ -17,6 +18,7 @@ interface WaitForPayModalProps {
   isLoading?: boolean;
   onClose?: () => void;
   orderInfo?: PaidOrder;
+  renewingOrderId?: string;
 }
 
 export default function WaitForPayModal({
@@ -27,6 +29,7 @@ export default function WaitForPayModal({
   isLoading = true,
   onClose,
   orderInfo,
+  renewingOrderId,
 }: WaitForPayModalProps) {
   const t = useTranslations("Checkout");
   const gT = useTranslations("GetStart");
@@ -34,7 +37,9 @@ export default function WaitForPayModal({
 
   return (
     <AppDialog open={open} title={paymentType} onClose={onClose}>
-      {isLoading || !orderInfo ? (
+      {renewingOrderId ? (
+        <RenewalPending orderId={renewingOrderId} />
+      ) : isLoading || !orderInfo ? (
         <div className="text-center text-sm text-(--mc-muted)">
           {bulk && (
             <p>

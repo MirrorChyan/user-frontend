@@ -16,6 +16,9 @@ export function useOrderPolling(order: PendingOrder | undefined) {
   const [paidOrder, setPaidOrder] = useState<PaidOrder>();
   const orderInfo = paidOrder?.customOrderId === order?.customOrderId ? paidOrder : undefined;
   const isPolling = !!order && !orderInfo;
+  const [renewingId, setRenewingId] = useState<string>();
+  const renewingOrderId =
+    isPolling && renewingId === order.customOrderId ? order.customOrderId : undefined;
 
   useEffect(() => {
     if (!order) return;
@@ -30,9 +33,12 @@ export function useOrderPolling(order: PendingOrder | undefined) {
         const result = await queryPaidOrder(order, controller.signal);
         if (controller.signal.aborted) return;
         if (result) {
-          setPaidOrder(result);
           clearTimeout(reloadTimer);
-          return;
+          if (!("renewing" in result)) {
+            setPaidOrder(result);
+            return;
+          }
+          setRenewingId(order.customOrderId);
         }
       } catch {
         if (controller.signal.aborted) return;
@@ -53,5 +59,5 @@ export function useOrderPolling(order: PendingOrder | undefined) {
     };
   }, [order, t]);
 
-  return { orderInfo, isPolling };
+  return { orderInfo, isPolling, renewingOrderId };
 }

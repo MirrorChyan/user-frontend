@@ -93,7 +93,7 @@ export default function Checkout(params: CheckoutProps) {
   const paymentMethod: PaymentMethod =
     selectedPaymentMethod ?? (planInfo ? getDefaultPaymentMethod(planInfo) : "alipay");
   const priceInfo = usePriceCalculation({ planInfo, rate: params.rate, buyCount });
-  const { orderInfo, isPolling } = useOrderPolling(pendingOrder);
+  const { orderInfo, isPolling, renewingOrderId } = useOrderPolling(pendingOrder);
 
   const reportedPaidOrder = useRef<string>(undefined);
   useEffect(() => {
@@ -296,6 +296,7 @@ export default function Checkout(params: CheckoutProps) {
         rate={params.rate}
         bulk={buyCount ? { count: buyCount, total: priceInfo.finalPrice } : undefined}
         orderInfo={orderInfo}
+        renewingOrderId={renewingOrderId}
         isPolling={isPolling}
         payOnNewPage={payOnNewPage}
         onClose={handleCloseModal}

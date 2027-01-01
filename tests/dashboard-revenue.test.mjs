@@ -14,9 +14,26 @@ const sale = {
 };
 
 test("100 张奖码中一张续费后退款，只扣续费单，保留停用奖码和另外 99 张的分成", () => {
-  const gift = { ...sale, platform: "weixin", buy_count: 1, amount: "1.23", refunded: false };
+  const gift = {
+    ...sale,
+    application: "MAA",
+    plan: "月卡",
+    user_agent: "mirrorchyan_batch",
+    source: "web",
+    platform: "weixin",
+    buy_count: 1,
+    amount: "1.23",
+    order_year: 2028,
+    refunded: false,
+  };
   const gifts = Array.from({ length: 100 }, (_, i) => ({ ...gift, blocked: i === 0 }));
-  const renewal = { ...gift, platform: "alipay", blocked: true, refunded: true };
+  const renewal = {
+    ...gift,
+    platform: "alipay",
+    user_agent: "mirrorchyan_renew",
+    blocked: true,
+    refunded: true,
+  };
   const rows = [...gifts, renewal];
 
   const summary = revenueTotals(rows);
@@ -27,13 +44,17 @@ test("100 张奖码中一张续费后退款，只扣续费单，保留停用奖�
   assert.equal(platforms.length, 1);
   assert.equal(platforms[0].name, "weixin");
   assert.equal(platforms[0].amount, 123);
-  assert.equal(total, estimateRevenue(Array(100).fill(gift)).total);
+  assert.equal(total, 60.88); // 微信 123 元扣 1% 手续费，分成一半，沿用按平台舍入。
 
   const [header, ...lines] = revenueCsv(rows).split("\n");
-  assert.ok(header.endsWith("blocked,order_year,refunded"));
-  assert.equal(lines.length, 101);
-  assert.ok(lines.slice(0, 100).every(line => line.endsWith(",0,,0")));
-  assert.ok(lines[100].endsWith(",1,,1"));
+  assert.equal(
+    header,
+    "\uFEFFactivated_at,application,plan,user_agent,source,platform,amount,blocked,order_year,refunded"
+  );
+  assert.deepEqual(lines, [
+    ...Array(100).fill("2028-01-01T00:00:00,MAA,月卡,mirrorchyan_batch,web,weixin,1.23,0,2028,0"),
+    "2028-01-01T00:00:00,MAA,月卡,mirrorchyan_renew,web,alipay,1.23,1,2028,1",
+  ]);
 });
 
 test("没有 refunded 的旧账单按 blocked 统计和导出", () => {

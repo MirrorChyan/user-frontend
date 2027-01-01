@@ -34,10 +34,13 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
     const [errorMessage, setErrorMessage] = useState("");
 
     const performValidation = async (cdk: string): Promise<CdkValidationResult> => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10_000);
       try {
         const query = new URLSearchParams({ cdk });
         const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${query}`, {
           cache: "no-store",
+          signal: controller.signal,
         });
         const { ec, data } = await response.json();
         if (ec === 200) {
@@ -51,6 +54,8 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
       } catch (error) {
         console.error("CDK validation error:", error);
         return { isValid: false, ec: 0 };
+      } finally {
+        clearTimeout(timeout);
       }
     };
 

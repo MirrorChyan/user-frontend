@@ -4,6 +4,11 @@ export function isAlipayOrderId(value: unknown): value is string {
   return typeof value === "string" && /^ALN[a-zA-Z0-9]{29}$/.test(value);
 }
 
+// 查已转出的普通卡会返回接收卡，查已转出的奖码仍返回原码。
+export function isTransferredCdk(input: string, order: { cdk: string; transferred: number }) {
+  return order.transferred < 0 || order.cdk.toLowerCase() !== input.toLowerCase();
+}
+
 export type PaymentMethod = "alipay" | "wechatPay" | "afdian";
 
 // 用于 API 支付创建的支付方式（不包括 afdian，因为它有独立的处理流程）

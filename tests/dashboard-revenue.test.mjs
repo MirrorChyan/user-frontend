@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { estimateRevenue } from "../src/app/[locale]/[g]/dashboard/utils.ts";
+import {
+  estimateRevenue,
+  revenueCsv,
+  revenueTotals,
+} from "../src/app/[locale]/[g]/dashboard/utils.ts";
 
 const sale = {
   platform: "alipay",
@@ -8,6 +12,35 @@ const sale = {
   amount: "100.00",
   blocked: false,
 };
+
+test("100 张奖码中一张续费后退款，只扣续费单，保留停用奖码和另外 99 张的分成", () => {
+  const gift = { ...sale, platform: "weixin", buy_count: 1, amount: "1.23", refunded: false };
+  const gifts = Array.from({ length: 100 }, (_, i) => ({ ...gift, blocked: i === 0 }));
+  const renewal = { ...gift, platform: "alipay", blocked: true, refunded: true };
+  const rows = [...gifts, renewal];
+
+  const summary = revenueTotals(rows);
+  assert.equal(summary.totalCount, 101);
+  assert.equal(summary.refundedCount, 1);
+  assert.equal(summary.refundedAmount, 1.23);
+  const { platforms, total } = estimateRevenue(rows);
+  assert.equal(platforms.length, 1);
+  assert.equal(platforms[0].name, "weixin");
+  assert.equal(platforms[0].amount, 123);
+  assert.equal(total, estimateRevenue(Array(100).fill(gift)).total);
+
+  const [header, ...lines] = revenueCsv(rows).split("\n");
+  assert.ok(header.endsWith("blocked,order_year,refunded"));
+  assert.equal(lines.length, 101);
+  assert.ok(lines.slice(0, 100).every(line => line.endsWith(",0,,0")));
+  assert.ok(lines[100].endsWith(",1,,1"));
+});
+
+test("没有 refunded 的旧账单按 blocked 统计和导出", () => {
+  const rows = [{ ...sale, blocked: true, buy_count: 1, order_year: 2026 }];
+  assert.equal(revenueTotals(rows).refundedAmount, 100);
+  assert.ok(revenueCsv(rows).endsWith(",1,2026,1"));
+});
 
 test("同月激活的订单按各自费率计费，按平台汇总、舍入并排除退款", () => {
   // 这里用模拟费率检查混合汇总，实际费率由收益接口给出。

@@ -18,6 +18,7 @@ export type RevenueType = {
   application: string;
   buy_count: number;
   blocked: boolean;
+  refunded?: boolean;
   plan: string;
   user_agent: string;
   platform: string;

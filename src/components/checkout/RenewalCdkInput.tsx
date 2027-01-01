@@ -6,8 +6,9 @@ import AppDialog from "@/components/AppDialog";
 import { Accordion, AccordionItem, Button, Input } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
-import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useCallback, useImperativeHandle, useState } from "react";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
+import { isTransferredCdk } from "@/lib/utils/payment";
 
 interface RenewalCdkInputProps {
   value: string;
@@ -27,26 +28,22 @@ interface CdkValidationResult {
 const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
   ({ value, onChange }, ref) => {
     const t = useTranslations("Checkout");
-    const bulk = useTranslations("BulkResult");
+    const transfer = useTranslations("Transmission");
 
     const [errorModalOpen, setErrorModalOpen] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
-    const lastValidatedValueRef = useRef<string>("");
-    const lastValidationResultRef = useRef<CdkValidationResult | null>(null);
 
     const performValidation = async (cdk: string): Promise<CdkValidationResult> => {
-      if (!cdk || cdk.length === 0) {
-        return { isValid: false, ec: 0 };
-      }
-
       try {
         const query = new URLSearchParams({ cdk });
-        const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${query}`);
+        const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${query}`, {
+          cache: "no-store",
+        });
         const { ec, data } = await response.json();
-        // 已转出的奖码不能再续期。
-        if (data?.transferred < 0) return { isValid: false, ec, error: bulk("transferred") };
-
         if (ec === 200) {
+          if (isTransferredCdk(cdk, data)) {
+            return { isValid: false, ec, error: transfer("transferredCdk") };
+          }
           return { isValid: true, ec };
         }
 
@@ -60,31 +57,12 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
     // 暴露验证方法给父组件
     useImperativeHandle(ref, () => ({
       validate: async () => {
-        if (!value || value.length === 0) {
+        if (!value) {
           return true; // 空值视为有效（可选字段）
         }
 
-        if (lastValidatedValueRef.current === value && lastValidationResultRef.current) {
-          const result = lastValidationResultRef.current;
-
-          if (result.isValid) {
-            return true;
-          }
-
-          // 显示错误 Modal
-          const errorMsg = result.ec === 404 ? t("cdkInvalid") : t("cdkCheckError");
-          setErrorMessage(result.error ?? errorMsg);
-          setErrorModalOpen(true);
-          return false;
-        }
-
+        // 两次下单之间可能已转出，每次付款前重新确认。
         const result = await performValidation(value);
-
-        // 网络错误不缓存，下次支付时重新校验
-        if (result.ec !== 0) {
-          lastValidatedValueRef.current = value;
-          lastValidationResultRef.current = result;
-        }
 
         if (result.isValid) {
           return true;
@@ -97,15 +75,6 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
         return false;
       },
     }));
-
-    const handleChange = useCallback(
-      (newValue: string) => {
-        onChange(newValue);
-        lastValidatedValueRef.current = "";
-        lastValidationResultRef.current = null;
-      },
-      [onChange]
-    );
 
     const handleCloseErrorModal = useCallback(() => {
       setErrorModalOpen(false);
@@ -137,7 +106,7 @@ const RenewalCdkInput = forwardRef<RenewalCdkInputRef, RenewalCdkInputProps>(
               autoCapitalize="none"
               autoComplete="off"
               spellCheck="false"
-              onChange={e => handleChange(e.target.value.trim())}
+              onChange={e => onChange(e.target.value.trim())}
               classNames={{ input: "text-base", inputWrapper: styles.inputWrapper }}
             />
           </AccordionItem>

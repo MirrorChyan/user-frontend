@@ -25,6 +25,8 @@ import {
   getDashboardMonth,
   parseDashboardAmount,
   parseDashboardCount,
+  revenueCsv,
+  revenueTotals,
 } from "@/app/[locale]/[g]/dashboard/utils";
 
 type RevenueProps = {
@@ -55,15 +57,6 @@ type SalesPieChartProps = {
   /** 变化时重播入场动画（见 globals.css 的 sales-pie-chart） */
   animationCycle: number;
 };
-
-function csvCell(value: string | number | boolean | Date | null | undefined) {
-  let text = value == null ? "" : String(value);
-  // 防止 source 等外部字段被表格软件当公式执行，合法数字保持原样
-  if (/^[=+\-@\t\r]/.test(text) && !Number.isFinite(Number(text))) {
-    text = "'" + text;
-  }
-  return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
-}
 
 // Function to prepare chart data by grouping
 function prepareChartData(data: RevenueType[], key: keyof RevenueType): ChartDataItem[] {
@@ -250,25 +243,10 @@ export default function Revenue({
     return data;
   }, [revenueData, filters, filterDate]);
 
-  const { totalCount, totalAmount, refundedCount, refundedAmount } = useMemo(() => {
-    return filteredData.reduce(
-      (acc, cur) => {
-        const buyCount = parseDashboardCount(cur.buy_count);
-        const amount = parseDashboardAmount(cur.amount);
-
-        acc.totalCount += buyCount;
-        acc.totalAmount += amount;
-
-        if (cur.blocked) {
-          acc.refundedCount += buyCount;
-          acc.refundedAmount += amount;
-        }
-
-        return acc;
-      },
-      { totalCount: 0, totalAmount: 0, refundedCount: 0, refundedAmount: 0 }
-    );
-  }, [filteredData]);
+  const { totalCount, totalAmount, refundedCount, refundedAmount } = useMemo(
+    () => revenueTotals(filteredData),
+    [filteredData]
+  );
   useEffect(() => {
     if (!revenueData) {
       onLogOut();
@@ -301,28 +279,7 @@ export default function Revenue({
   // 在点击回调中同步触发下载，Safari 才不会拦截
   const handleExport = () => {
     const filename = `MirrorChyan Sales ${rid} ${date}.csv`;
-    const csvContent =
-      "\uFEFF" +
-      "activated_at,application,plan,user_agent,source,platform,amount,blocked,order_year\n" +
-      filteredData
-        .map(d =>
-          [
-            d.activated_at,
-            d.application,
-            d.plan,
-            d.user_agent,
-            d.source,
-            d.platform,
-            d.amount,
-            d.blocked ? 1 : 0,
-            d.order_year,
-          ]
-            .map(csvCell)
-            .join(",")
-        )
-        .join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv" });
+    const blob = new Blob([revenueCsv(filteredData)], { type: "text/csv" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = filename;

@@ -14,6 +14,7 @@ import styles from "@/components/layout/flow.module.css";
 import { useRouter } from "@/i18n/routing";
 import { CLIENT_BACKEND } from "@/app/requests/misc";
 import { DAY_MS, formatExpiry, isPast } from "@/lib/utils/date";
+import { isTransferredCdk } from "@/lib/utils/payment";
 
 // 输入停止后延迟多久校验 CDK
 const CHECK_DELAY = 2000;
@@ -29,6 +30,8 @@ const transferErrors = new Map([
   ["CDK is blocked", "cdkBlocked"],
   [`Order older than ${MAX_FROM_AGE_DAYS} days`, "cdkTooOld"],
   ["Order already transferred", "alreadyTransferred"],
+  ["Transfer pending", "transferPending"],
+  ["Transfer sync failed", "transferSyncFailed"],
   ["Reward expired", "rewardExpired"],
   ["Reward not started", "rewardNotStarted"],
   ["Reward remaining <= 0", "rewardUsedUp"],
@@ -39,7 +42,9 @@ const transferErrors = new Map([
 
 async function queryOrder(cdk: string) {
   const params = new URLSearchParams({ cdk });
-  const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${params}`);
+  const response = await fetch(`${CLIENT_BACKEND}/api/billing/order/query?${params}`, {
+    cache: "no-store",
+  });
   return response.json();
 }
 
@@ -89,7 +94,6 @@ function CdkField({
 export default function Transmission() {
   const format = useFormatter();
   const t = useTranslations("Transmission");
-  const bulk = useTranslations("BulkResult");
   const router = useRouter();
 
   const [fromCdk, setFromCdk] = useState("");
@@ -199,8 +203,8 @@ export default function Transmission() {
     const { ec, data } = await queryOrder(cdk);
     if (cdk !== toCdkRef.current) return;
     if (ec === 200) {
-      if (data.transferred < 0) {
-        setToCdkDescription(bulk("transferred"));
+      if (isTransferredCdk(cdk, data)) {
+        setToCdkDescription(t("transferredCdk"));
         setToCdkValid(false);
         return;
       }

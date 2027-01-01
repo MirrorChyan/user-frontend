@@ -42,6 +42,65 @@ export function parseDashboardCount(value: unknown) {
   return Number.isFinite(count) ? count : 0;
 }
 
+// 旧版 Billing 只返回 blocked。新版关联卡可能停用，但该笔付款没有退款。
+function isRefunded(item: RevenueType) {
+  return item.refunded ?? item.blocked;
+}
+
+export function revenueTotals(data: RevenueType[]) {
+  return data.reduce(
+    (acc, cur) => {
+      const buyCount = parseDashboardCount(cur.buy_count);
+      const amount = parseDashboardAmount(cur.amount);
+
+      acc.totalCount += buyCount;
+      acc.totalAmount += amount;
+
+      if (isRefunded(cur)) {
+        acc.refundedCount += buyCount;
+        acc.refundedAmount += amount;
+      }
+
+      return acc;
+    },
+    { totalCount: 0, totalAmount: 0, refundedCount: 0, refundedAmount: 0 }
+  );
+}
+
+function csvCell(value: string | number | boolean | Date | null | undefined) {
+  let text = value == null ? "" : String(value);
+  // 防止 source 等外部字段被表格软件当公式执行，合法数字保持原样
+  if (/^[=+\-@\t\r]/.test(text) && !Number.isFinite(Number(text))) {
+    text = "'" + text;
+  }
+  return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+}
+
+export function revenueCsv(data: RevenueType[]) {
+  const rows = data.map(d => {
+    // 旧结算脚本用 blocked 扣退款，保留列位置并与 refunded 同步。
+    const refunded = isRefunded(d) ? 1 : 0;
+    return [
+      d.activated_at,
+      d.application,
+      d.plan,
+      d.user_agent,
+      d.source,
+      d.platform,
+      d.amount,
+      refunded,
+      d.order_year,
+      refunded,
+    ]
+      .map(csvCell)
+      .join(",");
+  });
+  return (
+    "\uFEFFactivated_at,application,plan,user_agent,source,platform,amount,blocked,order_year,refunded\n" +
+    rows.join("\n")
+  );
+}
+
 const DEFAULT_FEE_RATE = 0.01;
 const PLATFORM_FEE_RATES: Record<string, number> = {
   yimapay: 0.02,
@@ -74,7 +133,7 @@ export function estimateRevenue(filteredData: RevenueType[]) {
   >();
 
   for (const item of filteredData) {
-    if (item.blocked) continue;
+    if (isRefunded(item)) continue;
 
     const platform = String(item.platform);
     const amount = parseDashboardAmount(item.amount);
